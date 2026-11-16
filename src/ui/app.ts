@@ -1,5 +1,5 @@
 import type { AppState, Screen, Store } from '../state/store';
-import { renderPlanScreen } from './screens/plan';
+import { leftPlanScreen, renderPlanScreen } from './screens/plan';
 import { renderScheduleScreen } from './screens/schedule';
 import { renderSettingsScreen, isSettingsOpen } from './screens/settings';
 import { renderStepsScreen } from './screens/steps';
@@ -89,6 +89,7 @@ export function mountApp(root: HTMLElement, store: Store): () => void {
     if (isSettingsOpen()) {
       root.replaceChildren(...(banner ? [banner] : []), renderSettingsScreen(state), versionFooter());
       startAtTopOnNewView('settings');
+      leftPlanScreen();
       return;
     }
     const screen = screens[state.progress.screen](state);
@@ -97,7 +98,10 @@ export function mountApp(root: HTMLElement, store: Store): () => void {
     const choice = renderShareChoice();
     if (choice instanceof Node) (screen.querySelector('h1') ?? screen).after(choice);
     root.replaceChildren(...(banner ? [banner] : []), screen, versionFooter());
-    startAtTopOnNewView(`${state.progress.screen}:${state.progress.currentStepId ?? ''}`);
+    // Feature 003 FR-019: each wizard slide is a new view, so it starts at the top too.
+    const where = state.progress.screen === 'plan' ? `slide-${state.wizard.slide}` : (state.progress.currentStepId ?? '');
+    startAtTopOnNewView(`${state.progress.screen}:${where}`);
+    if (state.progress.screen !== 'plan') leftPlanScreen();
   };
   installTimerEffects(store);
   installAlertEffects(store);

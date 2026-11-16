@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations, expectTapTargets, useFakeClock } from './helpers';
+import { answerWizard, backButton, goToWhen, nextButton, tile } from './steps-helpers';
 
 // Sunday 15 Nov 2026, 10:00 local. Tomorrow dinner bakes Monday 7:30 pm; the first step starts Sunday 7:37 pm.
 const NOW_ISO = '2026-11-15T10:00:00';
@@ -7,16 +8,12 @@ const NOW = new Date(NOW_ISO).getTime();
 const MIN = 60_000;
 const TO_FIRST_STEP = (9 * 60 + 37) * MIN;
 
-const chip = (page: Page, text: string) =>
-  page.locator('label.chip').filter({ has: page.locator('.chip-line', { hasText: new RegExp(`^${text}$`) }) });
 const done = (page: Page) => page.getByRole('button', { name: 'Done, next step' });
 
 async function makePlan(page: Page): Promise<void> {
   await useFakeClock(page, NOW_ISO);
   await page.goto('/');
-  await chip(page, 'Sat').click();
-  await chip(page, 'Dinner').click();
-  await page.getByRole('button', { name: 'Make my plan' }).click();
+  await answerWizard(page, { day: 'Sat', time: 'Dinner' });
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
 }
 
@@ -30,9 +27,7 @@ async function reloadAt(page: Page, offsetMs: number): Promise<void> {
 async function openStepsTomorrow(page: Page): Promise<void> {
   await useFakeClock(page, NOW_ISO);
   await page.goto('/');
-  await chip(page, 'Tomorrow').click();
-  await chip(page, 'Dinner').click();
-  await page.getByRole('button', { name: 'Make my plan' }).click();
+  await answerWizard(page, { day: 'Tomorrow', time: 'Dinner' });
   await page.clock.fastForward(TO_FIRST_STEP);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
   await expect(page.getByText('Step 1 of 14')).toBeVisible();
@@ -120,11 +115,11 @@ test('US6.6: Start a new plan asks to confirm, clears the plan and keeps mute', 
   await expect(page.getByText('Start a new plan?')).toHaveCount(0);
   await page.getByRole('button', { name: 'Start a new plan' }).click();
   await page.getByRole('button', { name: 'Yes, start a new plan' }).click();
-  await expect(page.locator('[data-screen="plan"]')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Make my plan' })).toBeDisabled();
+  await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
+  await expect(nextButton(page)).toBeVisible();
   await page.reload();
-  await expect(page.locator('[data-screen="plan"]')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Make my plan' })).toBeDisabled();
+  await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
+  await expect(nextButton(page)).toBeVisible();
   await openSettings(page);
   await expect(page.getByRole('switch', { name: 'Mute sound' })).toBeChecked();
 });
@@ -162,8 +157,8 @@ test('missing, broken or unknown saved data shows the start screen with no error
     }
   });
   await page.goto('/');
-  await expect(page.locator('[data-screen="plan"]')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Make my plan' })).toBeDisabled();
+  await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
+  await expect(nextButton(page)).toBeVisible();
   await page.evaluate(() => localStorage.setItem('pdp:v1', JSON.stringify({ version: 99, preferences: {} })));
   await page.reload();
   await expect(page.locator('[data-screen="plan"]')).toBeVisible();
@@ -183,7 +178,7 @@ test('the settings menu is reachable from every screen and goes back', async ({ 
 test('theme choice applies and is remembered', async ({ page }) => {
   await makePlan(page);
   await openSettings(page);
-  await chip(page, 'Dark').click();
+  await tile(page, 'Dark').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -212,22 +207,29 @@ test('US6.2: Share this plan shows a link that restores the four choices elsewhe
   const p2 = await other.newPage();
   await useFakeClock(p2, NOW_ISO);
   await p2.goto(`/${url.search}`);
-  await expect(p2.locator('[data-screen="plan"]')).toBeVisible();
-  await expect(chip(p2, '14"').locator('input')).toBeChecked();
-  await expect(p2.locator('.stepper-value')).toHaveText('4');
-  await expect(chip(p2, 'Sat').locator('input')).toBeChecked();
-  await expect(chip(p2, 'Dinner').locator('input')).toBeChecked();
+  // Spec 003 FR-024: a link with all four answers opens the last question, ready to plan.
+  await expect(p2.locator('[data-screen="plan"][data-slide="3"]')).toBeVisible();
+  await expect(tile(p2, 'Sat').locator('input')).toBeChecked();
+  await expect(tile(p2, 'Dinner').locator('input')).toBeChecked();
   await expect(p2.getByRole('button', { name: 'Make my plan' })).toBeEnabled();
+  await backButton(p2).click();
+  await expect(p2.locator('input[name="pizzas"]:checked')).toHaveValue('4');
+  await backButton(p2).click();
+  await expect(tile(p2, '14"').locator('input')).toBeChecked();
   await other.close();
 });
 
 test('a link with a past or far day keeps the other choices and leaves the day unset', async ({ page }) => {
   await useFakeClock(page, NOW_ISO);
   await page.goto('/?s=16&n=6&d=2026-11-10&t=lunch');
-  await expect(chip(page, '16"').locator('input')).toBeChecked();
-  await expect(page.locator('.stepper-value')).toHaveText('6');
-  await expect(chip(page, 'Lunch').locator('input')).toBeChecked();
+  await expect(page.locator('[data-screen="plan"][data-slide="3"]')).toBeVisible();
+  await expect(tile(page, 'Lunch').locator('input')).toBeChecked();
+  await expect(page.locator('input[name="day"]:checked')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Make my plan' })).toBeDisabled();
+  await backButton(page).click();
+  await expect(page.locator('input[name="pizzas"]:checked')).toHaveValue('6');
+  await backButton(page).click();
+  await expect(tile(page, '16"').locator('input')).toBeChecked();
 });
 
 test('a shared link with saved data present asks once, and either answer works', async ({ page }) => {
@@ -244,8 +246,10 @@ test('a shared link with saved data present asks once, and either answer works',
   await page.goto(share);
   await expect(page.getByText('Open the shared plan or keep your current one?')).toBeVisible();
   await page.getByRole('button', { name: 'Open the shared plan' }).click();
-  await expect(page.locator('[data-screen="plan"]')).toBeVisible();
-  await expect(chip(page, '12"').locator('input')).toBeChecked();
-  await expect(page.locator('.stepper-value')).toHaveText('2');
-  await expect(chip(page, 'Lunch').locator('input')).toBeChecked();
+  await expect(page.locator('[data-screen="plan"][data-slide="3"]')).toBeVisible();
+  await expect(tile(page, 'Lunch').locator('input')).toBeChecked();
+  await backButton(page).click();
+  await expect(page.locator('input[name="pizzas"]:checked')).toHaveValue('2');
+  await backButton(page).click();
+  await expect(tile(page, '12"').locator('input')).toBeChecked();
 });

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectEmojiIsDecoration, expectNoAxeViolations, expectTapTargets, expectTextSizes, useFakeClock } from './helpers';
+import { answerWizard, backButton, goToWhen, nextButton, tile } from './steps-helpers';
 
 // Quickstart scenario 13 (FR-030 to FR-036, SC-008) and the reduced-motion rule (FR-035).
 // Sunday 15 Nov 2026, 10:00 local. Tomorrow dinner bakes Monday 7:30 pm; the first step starts Sunday 7:37 pm.
@@ -7,18 +8,13 @@ const NOW = '2026-11-15T10:00:00';
 const MIN = 60_000;
 const TO_FIRST_STEP = (9 * 60 + 37) * MIN;
 
-const chip = (page: Page, text: string) =>
-  page.locator('label.chip').filter({ has: page.locator('.chip-line', { hasText: new RegExp(`^${text}$`) }) });
 // The step card's own button (the timer alert has one too, spec 002).
 const done = (page: Page) => page.getByRole('article').getByRole('button', { name: 'Done, next step' });
 
 async function makePlan(page: Page, now = NOW, day = 'Tomorrow', time = 'Dinner'): Promise<void> {
   await useFakeClock(page, now);
   await page.goto('/');
-  await chip(page, day).click();
-  await chip(page, time).click();
-  await page.getByRole('button', { name: 'Make my plan' }).click();
-  await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
+  await answerWizard(page, { day, time });
 }
 
 async function openSteps(page: Page): Promise<void> {
@@ -51,18 +47,24 @@ async function tabTo(page: Page, describe: string, match: (el: Element) => boole
 
 // ---------- every screen and state ----------
 
-test('plan screen: tap, text and contrast rules in both themes', async ({ page }) => {
+test('plan wizard: tap, text and contrast rules in both themes on all three questions', async ({ page }) => {
   await useFakeClock(page, NOW);
   await page.goto('/');
-  await expect(page.locator('[data-screen="plan"]')).toBeVisible();
+  await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
+  await checkScreen(page);
+  await nextButton(page).click();
+  await page.getByRole('button', { name: 'More' }).click();
+  await checkScreen(page);
+  await nextButton(page).click();
   await checkScreen(page);
 });
 
 test('plan screen with a choice made and the too-soon banner', async ({ page }) => {
   await useFakeClock(page, '2026-11-20T18:00:00');
   await page.goto('/');
-  await chip(page, 'Tomorrow').click();
-  await chip(page, 'Lunch').click();
+  await goToWhen(page);
+  await tile(page, 'Tomorrow').click();
+  await tile(page, 'Lunch').click();
   await expect(page.locator('.banner .banner-title')).toHaveText('Not enough time for Saturday 12:30 pm');
   await checkScreen(page);
 });
@@ -71,8 +73,9 @@ test('plan screen with a choice made and the too-soon banner', async ({ page }) 
 test('schedule screen reached from the too-soon banner', async ({ page }) => {
   await useFakeClock(page, '2026-11-20T18:00:00');
   await page.goto('/');
-  await chip(page, 'Tomorrow').click();
-  await chip(page, 'Lunch').click();
+  await goToWhen(page);
+  await tile(page, 'Tomorrow').click();
+  await tile(page, 'Lunch').click();
   await expect(page.getByRole('button', { name: 'Make my plan' })).toBeDisabled();
   await page.getByRole('button', { name: 'Use Saturday 6:00 pm' }).click();
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
@@ -146,6 +149,11 @@ test('SC-008: a keyboard-only user can complete a plan and the first step', asyn
   await page.goto('/');
   await expect(page.locator('[data-screen="plan"]')).toBeVisible();
 
+  await tabTo(page, 'Next', (el) => el.textContent === 'Next');
+  await page.keyboard.press('Enter');
+  await tabTo(page, 'Next', (el) => el.textContent === 'Next');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-screen="plan"][data-slide="3"]')).toBeVisible();
   await tabTo(page, 'a bake day radio', (el) => el instanceof HTMLInputElement && el.name === 'day');
   await page.keyboard.press('Space');
   await tabTo(page, 'a ready time radio', (el) => el instanceof HTMLInputElement && el.name === 'time');
@@ -170,32 +178,36 @@ test('FR-033: the focused control always shows a visible focus indicator', async
   await useFakeClock(page, NOW);
   await page.goto('/');
   const seen = new Set<string>();
-  for (let i = 0; i < 40; i++) {
-    await page.keyboard.press(tabKey(page));
-    const info = await page.evaluate(() => {
-      const el = document.activeElement as HTMLElement | null;
-      if (!el || el === document.body) return null;
-      // Chips and ingredient rows hide the real input and draw the ring on the face beside it.
-      const target =
-        el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')
-          ? ((el.nextElementSibling as HTMLElement | null) ?? el)
-          : el;
-      // The text field draws its ring on the wrapper (:focus-within).
-      const wrap = el.closest('.field-wrap');
-      const wrapCs = wrap ? getComputedStyle(wrap) : null;
-      const cs = getComputedStyle(target);
-      const own = getComputedStyle(el);
-      const hasRing =
-        (parseFloat(cs.outlineWidth) > 0 && cs.outlineStyle !== 'none') ||
-        (parseFloat(own.outlineWidth) > 0 && own.outlineStyle !== 'none') ||
-        cs.boxShadow !== 'none' ||
-        (wrapCs !== null && parseFloat(wrapCs.outlineWidth) > 0 && wrapCs.outlineStyle !== 'none');
-      return { key: el.dataset.key ?? el.tagName + (el.getAttribute('aria-label') ?? el.textContent ?? ''), hasRing };
-    });
-    if (info === null) break;
-    if (seen.has(info.key)) break;
-    seen.add(info.key);
-    expect(info.hasRing, `no focus indicator on ${info.key}`).toBe(true);
+  // Walk every question of the wizard: each slide has its own controls.
+  for (const slide of [1, 2, 3]) {
+    if (slide > 1) await nextButton(page).click();
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press(tabKey(page));
+      const info = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (!el || el === document.body) return null;
+        // Chips and ingredient rows hide the real input and draw the ring on the face beside it.
+        const target =
+          el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')
+            ? ((el.nextElementSibling as HTMLElement | null) ?? el)
+            : el;
+        // The text field draws its ring on the wrapper (:focus-within).
+        const wrap = el.closest('.field-wrap');
+        const wrapCs = wrap ? getComputedStyle(wrap) : null;
+        const cs = getComputedStyle(target);
+        const own = getComputedStyle(el);
+        const hasRing =
+          (parseFloat(cs.outlineWidth) > 0 && cs.outlineStyle !== 'none') ||
+          (parseFloat(own.outlineWidth) > 0 && own.outlineStyle !== 'none') ||
+          cs.boxShadow !== 'none' ||
+          (wrapCs !== null && parseFloat(wrapCs.outlineWidth) > 0 && wrapCs.outlineStyle !== 'none');
+        return { key: el.dataset.key ?? el.tagName + (el.getAttribute('aria-label') ?? el.textContent ?? ''), hasRing };
+      });
+      if (info === null) break;
+      if (seen.has(info.key)) break;
+      seen.add(info.key);
+      expect(info.hasRing, `no focus indicator on ${info.key}`).toBe(true);
+    }
   }
   expect(seen.size).toBeGreaterThan(5);
 });
@@ -229,9 +241,7 @@ test('FR-033: every control has an accessible name on every screen', async ({ pa
   await useFakeClock(page, NOW);
   await page.goto('/');
   expect(await unnamed(page)).toEqual([]);
-  await chip(page, 'Tomorrow').click();
-  await chip(page, 'Dinner').click();
-  await page.getByRole('button', { name: 'Make my plan' }).click();
+  await answerWizard(page, { day: 'Tomorrow', time: 'Dinner' });
   expect(await unnamed(page)).toEqual([]);
   await page.clock.fastForward(TO_FIRST_STEP);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
@@ -246,11 +256,12 @@ test('FR-034: selected, done, running, paused and too-soon each carry more than 
   await useFakeClock(page, '2026-11-20T18:00:00');
   await page.goto('/');
 
-  // Selected: a tick shape appears inside the chosen chip and is hidden on the others.
-  await chip(page, 'Tomorrow').click();
-  await chip(page, 'Lunch').click();
+  // Selected: a tick shape appears inside the chosen tile and is hidden on the others.
+  await goToWhen(page);
+  await tile(page, 'Tomorrow').click();
+  await tile(page, 'Lunch').click();
   const tick = async (text: string) =>
-    chip(page, text).locator('.chip-check').evaluate((e) => getComputedStyle(e).display);
+    tile(page, text).locator('.tile-check').evaluate((e) => getComputedStyle(e).display);
   expect(await tick('Lunch')).not.toBe('none');
   expect(await tick('Dinner')).toBe('none');
 
@@ -258,7 +269,7 @@ test('FR-034: selected, done, running, paused and too-soon each carry more than 
   const banner = page.locator('.banner[role=status]');
   await expect(banner.locator('svg.banner-icon')).toHaveCount(1);
   await expect(banner.locator('.banner-title')).toContainText('Not enough time');
-  await expect(chip(page, 'Lunch').locator('.chip-sub')).toContainText('Too soon');
+  await expect(tile(page, 'Lunch').locator('.tile-sub')).toContainText('Too soon');
 
   // Ticked ingredient: a check drawn in the box and a line through the name.
   await page.getByRole('button', { name: 'Use Saturday 6:00 pm' }).click();

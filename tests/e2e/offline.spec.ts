@@ -1,10 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { answerWizard, backButton, goToWhen, nextButton, tile } from './steps-helpers';
 
 // Quickstart scenario 11 and spec US6.3. Runs against the production build (the service worker is
 // only registered there). The real clock is used, so the last bake-day chip is always valid.
 
-const chip = (page: Page, text: string) =>
-  page.locator('label.chip').filter({ has: page.locator('.chip-line', { hasText: new RegExp(`^${text}$`) }) });
 
 test('load once, go offline, reload, plan and follow the steps', async ({ page, context }) => {
   await page.goto('/');
@@ -24,9 +23,10 @@ test('load once, go offline, reload, plan and follow the steps', async ({ page, 
   await expect(page.locator('[data-screen="plan"]')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pizza Dough Planner');
 
-  const days = page.locator('fieldset', { hasText: 'Bake day' }).locator('label.chip');
+  await goToWhen(page);
+  const days = page.locator('fieldset', { hasText: 'Day' }).locator('label.tile');
   await days.last().click();
-  await chip(page, 'Dinner').click();
+  await tile(page, 'Dinner').click();
   await page.getByRole('button', { name: 'Make my plan' }).click();
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your steps' })).toBeVisible();

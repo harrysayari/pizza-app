@@ -5,9 +5,10 @@ import { copy } from '../../platform/calendar-file';
 import { setMuted } from '../../state/actions/timer';
 import { reminderServiceEnabled } from '../../state/actions/notify';
 import { clearSavedData, startNewPlan } from '../../state/hydrate';
+import { renderTileGroup, resetNumberTiles } from '../components/tile';
+import { resetSentence } from '../slots/sentence';
 import { writeLink } from '../../state/share-link';
 import { store, type AppState, type Theme } from '../../state/store';
-import { renderChipGroup } from '../components/chip';
 import { renderToggle } from '../components/toggle';
 import { renderNotifyControl } from '../slots/notify-control';
 
@@ -126,6 +127,8 @@ function resetSection(): HTMLElement {
         'Start a new plan?',
         'Your choices, ticked ingredients, steps and timers are cleared. Your sound and theme settings stay.',
         button('Yes, start a new plan', 'btn btn-primary', 'new-yes', () => {
+          resetSentence();
+          resetNumberTiles();
           startNewPlan();
           set({ open: false, confirming: null });
         }),
@@ -138,6 +141,8 @@ function resetSection(): HTMLElement {
         'Clear saved data?',
         'Everything this page remembers on this device is removed, including your sound and theme settings.',
         button('Yes, clear everything', 'btn btn-primary', 'clear-yes', () => {
+          resetSentence();
+          resetNumberTiles();
           clearSavedData();
           set({ open: false, confirming: null });
         }),
@@ -174,9 +179,11 @@ export function renderSettingsScreen(state: AppState): HTMLElement {
       key: 'mute',
       onChange: (muted) => setMuted(muted),
     }),
-    renderChipGroup({
+    renderTileGroup({
       legend: 'Theme',
       name: 'theme',
+      size: 'md',
+      columns: 3,
       selected: state.preferences.theme,
       options: [
         { value: 'system', label: 'System' },

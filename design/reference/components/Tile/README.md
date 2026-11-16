@@ -1,4 +1,4 @@
-Tile is the one single-choice control in design system v2: pizza size, number of pizzas, day and time of day. It replaces Chip and Stepper.
+Tile is the one single-choice control in design system v2: pizza size, number of pizzas, day and time of day. It replaces Chip and Stepper, which were removed from the code and this reference in v2.
 
 **Markup:** a `<fieldset class="tileset">` with a `<legend>`, a grid (`tiles-3` for size and time, `tiles-4` for numbers, `tiles-row` for days) of `label.tile > input[type=radio] + .tile-face`. Inside the face: an optional decorative drawing, `.tile-main`, an optional `.tile-sub`, and `.tile-check`. Sizes: `tile-md` (64px tall) and `tile-lg` (112px tall). Built by `renderTileGroup` and `renderNumberTiles` in `src/ui/components/tile.ts`.
 

@@ -30,7 +30,6 @@
 }
 
 @media (min-width: 768px) {
-  .screen-plan,
   .screen-schedule {
     max-width: 960px;
     grid-template-columns: repeat(2, minmax(0, 440px));
@@ -38,7 +37,6 @@
     align-items: start;
     column-gap: var(--space-6);
   }
-  .screen-plan > h1,
   .screen-schedule > h1 { grid-column: 1 / -1; }
   .screen-steps { max-width: 560px; }
 }
@@ -132,3 +130,25 @@
 .app-version { margin: var(--space-5) auto 0; padding: 0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 16px; line-height: 24px; color: var(--ink-muted); }
 .app-version p { margin: 0; }
 .app-copyright { font-weight: 700; }
+
+/* ---------- Plan wizard (feature 003, look from feature 004) ---------- */
+/* One centred column at every width; generous space; one question per slide. */
+.screen-plan { max-width: 480px; }
+.slide { display: grid; gap: var(--space-6); padding-top: var(--space-5); }
+.slide .question { font-family: var(--font-display); font-size: 32px; line-height: 40px; font-weight: 500; }
+.slide .question:focus { outline: none; }
+.slide .question:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.wizard-hint { margin-top: calc(var(--space-4) * -1); }
+.wizard-actions { display: flex; gap: var(--tap-gap); align-items: stretch; }
+.wizard-actions .btn-secondary { flex: none; }
+.wizard-actions .btn-block { flex: 1; }
+.tiles-more[hidden] { display: none; }
+@media (min-width: 768px) {
+  .slide .question { font-size: 40px; line-height: 48px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slide[data-direction="forward"] { animation: slide-in-forward var(--motion-base) var(--ease-out); }
+  .slide[data-direction="back"] { animation: slide-in-back var(--motion-base) var(--ease-out); }
+}
+@keyframes slide-in-forward { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes slide-in-back { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }

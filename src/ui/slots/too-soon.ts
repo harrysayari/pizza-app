@@ -1,4 +1,4 @@
-// US3 slot: "too soon" banner with the earliest ready time, and "Too soon" labels on the chips
+// US3 slot: "too soon" banner with the earliest ready time, and "Too soon" labels on the tiles
 // that cannot work. Shown above the Make-my-plan button and above the timeline.
 
 import { earliestReady, isTooSoon } from '../../domain/earliest';
@@ -15,16 +15,16 @@ function dayTime(instant: number): string {
   return `${DAY_NAMES[new Date(instant).getDay()]} ${formatClock(instant)}`;
 }
 
-function labelChips(now: number, day: string | null): void {
+function labelTiles(now: number, day: string | null): void {
   const mark = (name: string, value: string): void => {
     const face = document
       .querySelector<HTMLInputElement>(`input[name="${name}"][value="${value}"]`)
       ?.closest('label')
-      ?.querySelector('.chip-face');
+      ?.querySelector('.tile-face');
     if (!face) return;
-    face.querySelector('.chip-sub')?.remove();
+    face.querySelector('.tile-sub')?.remove();
     const sub = document.createElement('span');
-    sub.className = 'chip-sub';
+    sub.className = 'tile-sub';
     sub.textContent = 'Too soon';
     face.append(sub);
   };
@@ -41,8 +41,8 @@ export function renderTooSoon(): string | Node {
   const choices = currentChoices(undefined, now);
   const onSchedule = getState().progress.screen === 'schedule';
 
-  // The shell builds the screen first and attaches it after, so label the chips once it is in place.
-  if (!onSchedule) queueMicrotask(() => labelChips(now, choices.day));
+  // The shell builds the screen first and attaches it after, so label the tiles once it is in place.
+  if (!onSchedule) queueMicrotask(() => labelTiles(now, choices.day));
 
   let plan: Plan | null;
   if (onSchedule) {

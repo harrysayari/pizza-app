@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAxeViolations, expectTapTargets, expectTextSizes, useFakeClock } from './helpers';
-import { MIN, NOW, TO_FIRST_STEP, chip, done, nextSteps, openSteps, rec, setVisibility, startRest, stubBrowser } from './steps-helpers';
+import { MIN, NOW, TO_FIRST_STEP, answerWizard, backButton, done, goToWhen, nextButton, nextSteps, openSteps, rec, setVisibility, startRest, stubBrowser, tile } from './steps-helpers';
 
 test('scenario 4: the 15 minute rest ends with "Time is up", one chime and one vibration at first', async ({ page }) => {
   await startRest(page);

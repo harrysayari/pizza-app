@@ -1,18 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { useFakeClock } from './helpers';
+import { answerWizard, backButton, goToWhen, nextButton, tile } from './steps-helpers';
 
 // Sunday 15 Nov 2026, 10:00 local. Saturday dinner is the 21st.
 const NOW = '2026-11-15T10:00:00';
 
-const chip = (page: Page, text: string) =>
-  page.locator('label.chip').filter({ has: page.locator('.chip-line', { hasText: new RegExp(`^${text}$`) }) });
 
 async function planSaturdayDinner(page: Page): Promise<void> {
   await useFakeClock(page, NOW);
   await page.goto('/');
-  await chip(page, 'Sat').click();
-  await chip(page, 'Dinner').click();
-  await page.getByRole('button', { name: 'Make my plan' }).click();
+  await answerWizard(page, { day: 'Sat', time: 'Dinner' });
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
 }
 

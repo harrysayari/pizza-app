@@ -1,0 +1,110 @@
+import { expect, test, type Page } from '@playwright/test';
+import { useFakeClock } from './helpers';
+import { NOW, nextButton, tile } from './steps-helpers';
+
+// Feature 004 T020: the minimalist planning slides (FR-002, FR-003, FR-005 to FR-008, SC-001).
+async function open(page: Page, width = 360, height = 640): Promise<void> {
+  await page.setViewportSize({ width, height });
+  // Measure the settled layout, not a slide halfway through its slide-in.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await useFakeClock(page, NOW);
+  await page.goto('/');
+  await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
+}
+
+/** What a slide shows: questions, choice groups, primary buttons and other controls outside the allowed set. */
+async function inventory(page: Page) {
+  return page.locator('.slide').evaluate((slide) => {
+    const allowed = '.wizard-actions .btn-secondary, .field, .field *, [data-slot="menu"], [data-slot="menu"] *, .banner, .banner *';
+    const groups = slide.querySelectorAll('fieldset.tileset');
+    const primaries = slide.querySelectorAll('.btn-primary');
+    const extra = [...slide.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href]')].filter(
+      (el) => !el.closest('fieldset.tileset') && !el.matches('.btn-primary') && !el.matches(allowed),
+    );
+    return {
+      questions: slide.querySelectorAll('h2').length,
+      groups: groups.length,
+      primaries: primaries.length,
+      extra: extra.map((e) => e.outerHTML.slice(0, 80)),
+    };
+  });
+}
+
+test('FR-002: each slide shows one question, its group(s) of choices and one main button', async ({ page }) => {
+  await open(page);
+  expect(await inventory(page)).toEqual({ questions: 1, groups: 1, primaries: 1, extra: [] });
+  await nextButton(page).click();
+  expect(await inventory(page)).toEqual({ questions: 1, groups: 1, primaries: 1, extra: [] });
+  await nextButton(page).click();
+  expect(await inventory(page)).toEqual({ questions: 1, groups: 2, primaries: 1, extra: [] });
+});
+
+test('SC-001: on 360 by 640, the question, the tiles and the main button need no scrolling (slides 1 and 2)', async ({ page }) => {
+  await open(page);
+  for (const slide of [1, 2]) {
+    if (slide === 2) await nextButton(page).click();
+    const fits = await page.evaluate(() => {
+      const bottom = (sel: string) => Math.max(...[...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect().bottom));
+      return { tiles: bottom('.slide fieldset.tileset'), button: bottom('.wizard-actions .btn-primary'), heading: bottom('.slide h2'), vh: window.innerHeight };
+    });
+    expect(fits.heading).toBeLessThanOrEqual(fits.vh);
+    expect(fits.tiles).toBeLessThanOrEqual(fits.vh);
+    expect(fits.button, `slide ${slide}: main button below the fold`).toBeLessThanOrEqual(fits.vh);
+  }
+});
+
+test('FR-003: groups are at least 32px apart and the side margins at least 24px at 360px', async ({ page }) => {
+  await open(page);
+  await nextButton(page).click();
+  await nextButton(page).click();
+  const m = await page.evaluate(() => {
+    const groups = [...document.querySelectorAll('.slide fieldset.tileset')].map((e) => e.getBoundingClientRect());
+    const slide = document.querySelector('.slide')!.getBoundingClientRect();
+    return { gap: groups[1]!.top - groups[0]!.bottom, left: slide.left, right: window.innerWidth - slide.right };
+  });
+  expect(m.gap).toBeGreaterThanOrEqual(32);
+  expect(m.left).toBeGreaterThanOrEqual(24);
+  expect(m.right).toBeGreaterThanOrEqual(24);
+});
+
+test('FR-005: three size tiles with round drawings that grow with the size', async ({ page }) => {
+  await open(page);
+  const r = await page.locator('input[name="size"]').evaluateAll((els) =>
+    els.map((e) => Number(e.closest('label')!.querySelector('svg circle')!.getAttribute('r'))),
+  );
+  expect(r).toEqual([24, 28, 32]);
+  await expect(tile(page, '12"')).toContainText('280 g ball');
+});
+
+test('FR-006 and FR-007: no plus or minus; time tiles carry a sun high, a sun low and a moon', async ({ page }) => {
+  await open(page);
+  await nextButton(page).click();
+  await expect(page.locator('.stepper, [aria-label*="One more"], [aria-label*="One fewer"]')).toHaveCount(0);
+  await nextButton(page).click();
+  for (const t of ['Lunch', 'Early dinner', 'Dinner']) await expect(tile(page, t).locator('svg[aria-hidden="true"]')).toHaveCount(1);
+  await expect(tile(page, 'Lunch')).toContainText('12:30');
+});
+
+test('FR-008: a selected tile shows a tick as well as colour', async ({ page }) => {
+  await open(page);
+  const tickShown = (text: string) => tile(page, text).locator('.tile-check').evaluate((e) => getComputedStyle(e).display !== 'none');
+  expect(await tickShown('14"')).toBe(true);
+  expect(await tickShown('12"')).toBe(false);
+  await tile(page, '12"').click();
+  expect(await tickShown('12"')).toBe(true);
+  const edge = await tile(page, '12"').locator('.tile-face').evaluate((e) => parseFloat(getComputedStyle(e).borderTopWidth));
+  expect(edge).toBeGreaterThanOrEqual(2);
+});
+
+test('FR-015: with normal motion a new slide slides in, and with reduced motion it does not move', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await useFakeClock(page, NOW);
+  await page.goto('/');
+  await nextButton(page).click();
+  const animation = () => page.locator('.slide').evaluate((e) => getComputedStyle(e).animationName);
+  expect(await animation()).toBe('slide-in-forward');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await nextButton(page).click();
+  expect(await animation()).toBe('none');
+});

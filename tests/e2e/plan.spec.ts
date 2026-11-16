@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations, expectTapTargets, expectTextSizes, useFakeClock } from './helpers';
+import { answerWizard, backButton, goToWhen, nextButton, tile } from './steps-helpers';
 
-// Sunday 15 Nov 2026, 10:00 local. Saturday is the sixth day after tomorrow's chip.
+// Sunday 15 Nov 2026, 10:00 local. Saturday is the sixth day after tomorrow's tile.
 const NOW = '2026-11-15T10:00:00';
 
 async function start(page: Page): Promise<void> {
@@ -10,37 +11,37 @@ async function start(page: Page): Promise<void> {
   await expect(page.locator('[data-screen="plan"]')).toBeVisible();
 }
 
-const chip = (page: Page, text: string) =>
-  page.locator('label.chip').filter({ has: page.locator('.chip-line', { hasText: new RegExp(`^${text}$`) }) });
 const makePlan = (page: Page) => page.getByRole('button', { name: 'Make my plan' });
 
-async function choose(page: Page, ...labels: string[]): Promise<void> {
-  for (const l of labels) await chip(page, l).click();
-}
+/** The chosen number of pizzas, read from the number tiles on question 2. */
+const chosenCount = (page: Page) => page.locator('input[name="pizzas"]:checked');
 
 async function planSaturdayDinner(page: Page): Promise<void> {
   await start(page);
-  await choose(page, 'Sat', 'Dinner');
-  await makePlan(page).click();
-  await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
+  await answerWizard(page, { day: 'Sat', time: 'Dinner' });
 }
 
 test('Make my plan stays disabled until a day and time are chosen, with defaults 14" and 4', async ({ page }) => {
   await start(page);
-  await expect(chip(page, '14"').locator('input')).toBeChecked();
-  await expect(page.locator('.stepper-value')).toHaveText('4');
+  await expect(tile(page, '14"').locator('input')).toBeChecked();
+  await nextButton(page).click();
+  await expect(chosenCount(page)).toHaveValue('4');
+  await nextButton(page).click();
   await expect(makePlan(page)).toBeDisabled();
-  await expect(page.getByText('Choose a day and a time to make your plan.')).toBeVisible();
-  await chip(page, 'Sat').click();
+  await expect(page.getByText('Choose a day and a time')).toBeVisible();
+  await tile(page, 'Sat').click();
   await expect(makePlan(page)).toBeDisabled();
-  await chip(page, 'Dinner').click();
+  await tile(page, 'Dinner').click();
   await expect(makePlan(page)).toBeEnabled();
 });
 
 test('offers Tomorrow plus six weekday names, never dates', async ({ page }) => {
   await start(page);
-  const labels = await page.locator('fieldset', { hasText: 'Bake day' }).locator('label.chip').allInnerTexts();
-  expect(labels.map((l) => l.trim())).toEqual(['Tomorrow', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+  await goToWhen(page);
+  const labels = await page.locator('input[name="day"]').evaluateAll((els) =>
+    els.map((e) => e.closest('label')!.querySelector('.tile-main')!.textContent!.trim()),
+  );
+  expect(labels).toEqual(['Tomorrow', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
   await expect(page.locator('input[type=date]')).toHaveCount(0);
 });
 
@@ -68,15 +69,16 @@ test('scenario 1: 14", 4 pizzas, Saturday dinner', async ({ page }) => {
 test('scenario 2 and US1.2: changing size and count updates amounts without restarting', async ({ page }) => {
   await planSaturdayDinner(page);
   await page.getByRole('button', { name: 'Change choices' }).click();
-  await expect(page.locator('[data-screen="plan"]')).toBeVisible();
+  await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
   // Choices are kept.
-  await expect(chip(page, '14"').locator('input')).toBeChecked();
-  await expect(chip(page, 'Sat').locator('input')).toBeChecked();
-  await expect(chip(page, 'Dinner').locator('input')).toBeChecked();
-  await expect(page.locator('.stepper-value')).toHaveText('4');
-  await page.getByRole('button', { name: 'One more pizza' }).click();
-  await page.getByRole('button', { name: 'One more pizza' }).click();
-  await chip(page, '16"').click();
+  await expect(tile(page, '14"').locator('input')).toBeChecked();
+  await tile(page, '16"').click();
+  await nextButton(page).click();
+  await expect(chosenCount(page)).toHaveValue('4');
+  await tile(page, '6').click();
+  await nextButton(page).click();
+  await expect(tile(page, 'Sat').locator('input')).toBeChecked();
+  await expect(tile(page, 'Dinner').locator('input')).toBeChecked();
   await expect(makePlan(page)).toBeEnabled();
   await makePlan(page).click();
   const summary = page.getByRole('group', { name: 'Plan summary' });
@@ -85,10 +87,11 @@ test('scenario 2 and US1.2: changing size and count updates amounts without rest
   await expect(summary).toContainText('2,100 g');
 });
 
-test('US1.3: a different time chip shifts every step and the last still ends at the bake time', async ({ page }) => {
+test('US1.3: a different time tile shifts every step and the last still ends at the bake time', async ({ page }) => {
   await planSaturdayDinner(page);
   await page.getByRole('button', { name: 'Change choices' }).click();
-  await chip(page, 'Lunch').click();
+  await goToWhen(page);
+  await tile(page, 'Lunch').click();
   await makePlan(page).click();
   await expect(page.getByText('Ready to bake Sat 12:30 pm')).toBeVisible();
   const items = page.locator('li.tl-item');
@@ -104,20 +107,27 @@ test('US1.4: a ticked ingredient stays ticked while the time changes', async ({ 
   await water().check();
   await expect(water()).toBeChecked();
   await page.getByRole('button', { name: 'Change choices' }).click();
-  await chip(page, 'Early dinner').click();
+  await goToWhen(page);
+  await tile(page, 'Early dinner').click();
   await makePlan(page).click();
   await expect(water()).toBeChecked();
   await water().uncheck();
   await expect(water()).not.toBeChecked();
 });
 
+test('spec 003: choices on the plan screen change nothing until Make my plan', async ({ page }) => {
+  await planSaturdayDinner(page);
+  await page.getByRole('button', { name: 'Change choices' }).click();
+  await tile(page, '16"').click();
+  await page.waitForTimeout(500); // the save is debounced
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pdp:v1') ?? '{}'));
+  expect(saved.request.size).toBe(14);
+  expect(saved.wizard.size).toBe(16);
+});
+
 test('scenario 2: 12" and 1 pizza show one decimal for yeast and honey, whole grams for flour', async ({ page }) => {
   await start(page);
-  await choose(page, '12"', 'Sat', 'Dinner');
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'One fewer pizza' }).click();
-  await expect(page.locator('.stepper-value')).toHaveText('1');
-  await expect(page.getByRole('button', { name: 'One fewer pizza' })).toBeDisabled();
-  await makePlan(page).click();
+  await answerWizard(page, { size: '12"', pizzas: 1, day: 'Sat', time: 'Dinner' });
   const poolish = page.locator('.ing-list').nth(0);
   await expect(poolish.locator('label.ing', { hasText: 'Yeast' })).toContainText('1.1 g');
   await expect(poolish.locator('label.ing', { hasText: 'Honey' })).toContainText('1.1 g');
@@ -128,30 +138,44 @@ test('scenario 2: 12" and 1 pizza show one decimal for yeast and honey, whole gr
 // Added by lane J (T071): FR-001 and FR-002 had no direct test of the bounds.
 test('FR-001: exactly three sizes are offered, one tap each, and each sets the ball weight', async ({ page }) => {
   await start(page);
-  const sizes = page.locator('fieldset', { hasText: 'Pizza size' }).locator('label.chip');
+  const sizes = page.locator('input[name="size"]');
   await expect(sizes).toHaveCount(3);
   for (const [label, grams] of [['12"', '280 g'], ['16"', '350 g'], ['14"', '310 g']] as const) {
-    await chip(page, label).click();
-    await expect(chip(page, label).locator('input')).toBeChecked();
-    await expect(chip(page, label)).toContainText(grams);
+    await tile(page, label).click();
+    await expect(tile(page, label).locator('input')).toBeChecked();
+    await expect(tile(page, label)).toContainText(grams);
   }
 });
 
-test('FR-002: the stepper stops at 1 and counts by taps, with no typing', async ({ page }) => {
+// FR-002 (amended by feature 004): number tiles, 1 to 12 by taps, no plus or minus, no typing.
+test('FR-002: the number tiles offer 1 to 6 and More for 7 to 12, by taps, with no typing', async ({ page }) => {
   await start(page);
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'One fewer pizza' }).click();
-  await expect(page.locator('.stepper-value')).toHaveText('1');
-  await expect(page.getByRole('button', { name: 'One fewer pizza' })).toBeDisabled();
-  await page.getByRole('button', { name: 'One more pizza' }).click();
-  await expect(page.locator('.stepper-value')).toHaveText('2');
-  await expect(page.locator('.stepper input[type=text], .stepper input[type=number]')).toHaveCount(0);
+  await nextButton(page).click();
+  const values = () => page.locator('input[name="pizzas"]').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
+  expect(await values()).toEqual(['1', '2', '3', '4', '5', '6']);
+  await expect(page.getByRole('button', { name: /one more|one fewer/i })).toHaveCount(0);
+  await expect(page.locator('input[type=text], input[type=number]').filter({ hasNot: page.locator('#type-it') })).toHaveCount(0);
+  await tile(page, '1').click();
+  await expect(chosenCount(page)).toHaveValue('1');
+  const more = page.getByRole('button', { name: 'More' });
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await more.click();
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  expect(await values()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']);
+  await tile(page, '12').click();
+  await expect(chosenCount(page)).toHaveValue('12');
 });
 
-test('the stepper stops at 12', async ({ page }) => {
+test('a number above 6 stays visible and chosen after a reload', async ({ page }) => {
   await start(page);
-  for (let i = 0; i < 8; i++) await page.getByRole('button', { name: 'One more pizza' }).click();
-  await expect(page.locator('.stepper-value')).toHaveText('12');
-  await expect(page.getByRole('button', { name: 'One more pizza' })).toBeDisabled();
+  await nextButton(page).click();
+  await page.getByRole('button', { name: 'More' }).click();
+  await tile(page, '9').click();
+  await page.waitForTimeout(500); // the save is debounced
+  await page.reload();
+  await expect(page.locator('[data-screen="plan"][data-slide="2"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'More' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(chosenCount(page)).toHaveValue('9');
 });
 
 // FR-041: the steps are grouped in four collapsible parts with their hours.
@@ -224,10 +248,7 @@ test('FR-041: part headers are at least 48px tall, text is 16px or more, and axe
 // Added for the analysis findings C1 and C2.
 test('C1: a batch over 3,000 g shows a plain note, a normal batch does not', async ({ page }) => {
   await start(page);
-  await choose(page, '16"', 'Sat', 'Dinner');
-  for (let i = 0; i < 8; i++) await page.getByRole('button', { name: 'One more pizza' }).click();
-  await makePlan(page).click();
-  await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
+  await answerWizard(page, { size: '16"', pizzas: 12, day: 'Sat', time: 'Dinner' });
   const note = page.locator('[data-slot="large-batch"]');
   await expect(note).toBeVisible();
   await expect(note).toContainText('home mixer or bowl may not hold it');
@@ -239,9 +260,9 @@ test('C1: no large-batch note for 4 pizzas at 14"', async ({ page }) => {
   await expect(page.locator('[data-slot="large-batch"]')).toHaveCount(0);
 });
 
-test('C2: size chip captions that carry ball weights are at least 16px', async ({ page }) => {
+test('C2: size tile captions that carry ball weights are at least 16px', async ({ page }) => {
   await start(page);
-  const sizes = await page.locator('fieldset', { hasText: 'Pizza size' }).locator('.chip-sub').evaluateAll(
+  const sizes = await page.locator('fieldset', { hasText: 'Pizza size' }).locator('.tile-sub').evaluateAll(
     (els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)),
   );
   expect(sizes).toHaveLength(3);
@@ -256,9 +277,13 @@ for (const width of [360, 430]) {
     expect(await overflows()).toBe(false);
     await expectTapTargets(page);
     await expectTextSizes(page);
-    await choose(page, 'Sat', 'Dinner');
+    await goToWhen(page);
+    await tile(page, 'Sat').click();
+    await tile(page, 'Dinner').click();
+    expect(await overflows()).toBe(false);
     await expectTapTargets(page);
-    // Chips fade their background; axe must not sample a theme switch mid-transition.
+    await expectTextSizes(page);
+    // Tiles fade their background; axe must not sample a theme switch mid-transition.
     await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
     await expectNoAxeViolations(page);
     await makePlan(page).click();

@@ -80,8 +80,44 @@ export async function setVisibility(page: Page, state: 'hidden' | 'visible'): Pr
   }, state);
 }
 
-export const chip = (page: Page, text: string) =>
-  page.locator('label.chip').filter({ has: page.locator('.chip-line', { hasText: new RegExp(`^${text}$`) }) });
+/** A choice tile (design system v2) by its main label, for example '14"', '6', 'Tomorrow', 'Dinner'. */
+export const tile = (page: Page, text: string) =>
+  page.locator('label.tile').filter({ has: page.locator('.tile-main', { hasText: new RegExp(`^${text}$`) }) });
+
+/** The wizard's Next and Back buttons. */
+export const nextButton = (page: Page) => page.getByRole('button', { name: 'Next', exact: true });
+export const backButton = (page: Page) => page.getByRole('button', { name: 'Back', exact: true });
+
+/** From the first question, go to "When do you want to eat?" keeping 14" and 4 pizzas. */
+export async function goToWhen(page: Page): Promise<void> {
+  await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
+  await nextButton(page).click();
+  await nextButton(page).click();
+  await expect(page.locator('[data-screen="plan"][data-slide="3"]')).toBeVisible();
+}
+
+export interface WizardAnswers {
+  size?: '12"' | '14"' | '16"';
+  pizzas?: number;
+  day?: string;
+  time?: string;
+}
+
+/** Answer the three questions by tapping, then Make my plan. Size and count keep their defaults when not given. */
+export async function answerWizard(page: Page, a: WizardAnswers = {}): Promise<void> {
+  await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
+  if (a.size) await tile(page, a.size).click();
+  await nextButton(page).click();
+  if (a.pizzas !== undefined) {
+    if (a.pizzas > 6 && (await tile(page, String(a.pizzas)).count()) === 0) await page.getByRole('button', { name: 'More' }).click();
+    await tile(page, String(a.pizzas)).click();
+  }
+  await nextButton(page).click();
+  await tile(page, a.day ?? 'Tomorrow').click();
+  await tile(page, a.time ?? 'Dinner').click();
+  await page.getByRole('button', { name: 'Make my plan' }).click();
+  await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
+}
 /** The step card's own button (the timer alert has one too). */
 export const done = (page: Page) => page.getByRole('article').getByRole('button', { name: 'Done, next step' });
 
@@ -89,10 +125,7 @@ export async function openSteps(page: Page, wake: 'ok' | 'refuse' = 'ok'): Promi
   await stubBrowser(page, wake);
   await useFakeClock(page, NOW);
   await page.goto('/');
-  await chip(page, 'Tomorrow').click();
-  await chip(page, 'Dinner').click();
-  await page.getByRole('button', { name: 'Make my plan' }).click();
-  await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
+  await answerWizard(page);
   await page.clock.fastForward(TO_FIRST_STEP);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
   await expect(page.locator('[data-screen="steps"]')).toBeVisible();

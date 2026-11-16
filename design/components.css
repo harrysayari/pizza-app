@@ -29,7 +29,7 @@ button, input { font: inherit; color: inherit; }
 .state-label { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .muted { color: var(--ink-muted); }
-.clock, .amount, .timer-digits, .stepper-value { font-variant-numeric: tabular-nums; }
+.clock, .amount, .timer-digits { font-variant-numeric: tabular-nums; }
 
 /* ---------- Dough ball: the signature motif ---------- */
 .dough-ball {
@@ -90,7 +90,7 @@ button, input { font: inherit; color: inherit; }
 .tiles-row .tile { flex: 1 0 auto; min-width: 72px; }
 .tile { position: relative; display: block; min-width: var(--tap-min); }
 .tile input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
-button.tile { appearance: none; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: inherit; }
+button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radius-xl); background: none; font: inherit; color: inherit; cursor: pointer; text-align: inherit; }
 .tile-face {
   position: relative;
   display: grid;
@@ -146,8 +146,7 @@ button.tile { appearance: none; padding: 0; border: 0; background: none; font: i
   color: var(--ink-muted);
   border-style: dashed;
 }
-.tile input:focus-visible + .tile-face, button.tile:focus-visible .tile-face, .tile-face.is-focus { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-button.tile:focus-visible { outline: none; }
+.tile input:focus-visible + .tile-face, .tile-face.is-focus { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .tile-more .tile-main { font-size: 16px; }
 
 /* ---------- Icons and emoji, design system v2 ---------- */
@@ -179,78 +178,7 @@ button.tile:focus-visible { outline: none; }
 .progress-dots i.is-done { background: var(--dough); }
 .progress-dots i.is-current { width: 18px; height: 18px; background: var(--dough); border-color: var(--ink); border-width: 2px; }
 
-/* ---------- Chip (radio) ---------- */
-.chipset { border: 0; display: grid; gap: var(--space-2); min-width: 0; }
-.chipset legend { padding: 0; margin-bottom: var(--space-2); font-weight: 700; }
-.chips { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
-.chip { position: relative; display: inline-flex; }
-.chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.chip-face {
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 72px;
-  min-height: var(--tap-comfort);
-  padding: var(--space-2) var(--space-4);
-  border: 2px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  color: var(--ink);
-  box-shadow: var(--shadow-key-neutral);
-  font-weight: 700;
-  line-height: 20px;
-  text-align: center;
-  transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
-}
-.chip-line { display: inline-flex; align-items: center; gap: var(--space-1); }
-.chip-sub { font-size: 16px; line-height: 20px; font-weight: 400; color: var(--ink-muted); }
-.chip-check { display: none; width: 6px; height: 12px; margin-right: var(--space-1); border: solid currentColor; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
-.chip-lg .chip-face { min-width: 96px; min-height: 80px; }
-.chip-lg .chip-main { font-family: var(--font-display); font-size: 26px; line-height: 32px; font-weight: 600; }
-.chip input:checked + .chip-face, .chip-face.is-selected {
-  background: var(--tomato);
-  color: var(--on-tomato);
-  border-color: var(--tomato-pressed);
-  box-shadow: var(--shadow-key-tomato);
-}
-.chip input:checked + .chip-face .chip-sub, .chip-face.is-selected .chip-sub { color: var(--on-tomato); }
-.chip input:checked + .chip-face .chip-check, .chip-face.is-selected .chip-check { display: inline-block; }
-.chip input:active + .chip-face, .chip-face.is-pressed { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--border-strong); }
-.chip input:disabled { cursor: not-allowed; }
-.chip input:disabled + .chip-face, .chip-face.is-disabled {
-  background: var(--surface-sunken);
-  color: var(--ink-muted);
-  border-style: dashed;
-  box-shadow: none;
-}
-.chip input:focus-visible + .chip-face, .chip-face.is-focus { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-
-/* ---------- Stepper ---------- */
-.stepper { display: inline-flex; align-items: center; gap: var(--space-3); }
-.stepper-btn {
-  appearance: none;
-  width: var(--tap-comfort);
-  height: var(--tap-comfort);
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
-  color: var(--ink);
-  box-shadow: var(--shadow-key-neutral);
-  font-size: 28px;
-  line-height: 1;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
-}
-.stepper-btn:active, .stepper-btn.is-pressed { transform: translateY(3px); box-shadow: 0 0 0 0 var(--border); background: var(--surface-sunken); }
-.stepper-btn[disabled] { background: var(--surface-sunken); color: var(--ink-muted); border-style: dashed; box-shadow: none; cursor: not-allowed; }
-.stepper-btn.is-focus { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-.stepper-value { min-width: 64px; text-align: center; font-family: var(--font-display); font-size: 40px; line-height: 44px; font-weight: 600; }
-.stepper-unit { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+/* Chip and Stepper were replaced by Tile in design system v2 (feature 004) and removed. */
 
 /* ---------- Text field (typed request; voice input removed 2026-11-16) ---------- */
 .field { display: grid; gap: var(--space-2); }

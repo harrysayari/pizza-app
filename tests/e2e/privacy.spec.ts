@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { useFakeClock } from './helpers';
+import { answerWizard, backButton, goToWhen, nextButton, tile } from './steps-helpers';
 
 // FR-029 and SC-010: nothing is sent anywhere. After the first load the page makes no request at
 // all; the service worker may fill its own cache from the same origin. Nothing ever goes to
@@ -16,8 +17,6 @@ interface Seen {
   phase: 'load' | 'after';
 }
 
-const chip = (page: Page, text: string) =>
-  page.locator('label.chip').filter({ has: page.locator('.chip-line', { hasText: new RegExp(`^${text}$`) }) });
 
 function record(context: BrowserContext, page: Page, phase: { now: 'load' | 'after' }): Seen[] {
   const seen: Seen[] = [];
@@ -80,8 +79,7 @@ test('SC-010: a full plan, step mode, share and calendar flow sends no request o
   // Plan, using the sentence box too.
   await page.getByLabel('Or type it').fill('four 14-inch pizzas for tomorrow dinner');
   await page.getByLabel('Or type it').press('Enter');
-  await chip(page, 'Tomorrow').click();
-  await chip(page, 'Dinner').click();
+  // The sentence fills every answer and lands on the last question (spec 003 FR-021).
   await page.getByRole('button', { name: 'Make my plan' }).click();
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
   await page.locator('.ing-list input[type=checkbox]').first().check();
@@ -157,9 +155,7 @@ test('using the notification control makes no request once the page has loaded',
   const seen = record(context, page, phase);
   await useFakeClock(page, NOW);
   await page.goto('/');
-  await chip(page, 'Tomorrow').click();
-  await chip(page, 'Dinner').click();
-  await page.getByRole('button', { name: 'Make my plan' }).click();
+  await answerWizard(page, { day: 'Tomorrow', time: 'Dinner' });
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });

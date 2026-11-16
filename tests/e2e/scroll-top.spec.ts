@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { useFakeClock } from './helpers';
-import { NOW, TO_FIRST_STEP, chip, done, stubBrowser } from './steps-helpers';
+import { NOW, TO_FIRST_STEP, answerWizard, backButton, done, goToWhen, nextButton, stubBrowser, tile } from './steps-helpers';
 
 // Moving to a new screen or a new step always starts at the top of the page.
 const scrollDown = (page: Page) => page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -14,8 +14,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Make my plan, Start step-by-step, Done and Back each land at the top', async ({ page }) => {
-  await chip(page, 'Tomorrow').click();
-  await chip(page, 'Dinner').click();
+  await goToWhen(page);
+  await tile(page, 'Tomorrow').click();
+  await tile(page, 'Dinner').click();
   await scrollDown(page);
   expect(await scrollY(page)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Make my plan' }).click();
@@ -42,9 +43,7 @@ test('Make my plan, Start step-by-step, Done and Back each land at the top', asy
 });
 
 test('opening and leaving Settings land at the top, but ticking an ingredient does not move the page', async ({ page }) => {
-  await chip(page, 'Tomorrow').click();
-  await chip(page, 'Dinner').click();
-  await page.getByRole('button', { name: 'Make my plan' }).click();
+  await answerWizard(page, { day: 'Tomorrow', time: 'Dinner' });
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
 
   await page.locator('label.ing').first().scrollIntoViewIfNeeded();
@@ -60,9 +59,7 @@ test('opening and leaving Settings land at the top, but ticking an ingredient do
 });
 
 test('Change choices returns to the top of the plan screen', async ({ page }) => {
-  await chip(page, 'Tomorrow').click();
-  await chip(page, 'Dinner').click();
-  await page.getByRole('button', { name: 'Make my plan' }).click();
+  await answerWizard(page, { day: 'Tomorrow', time: 'Dinner' });
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
   await scrollDown(page);
   await page.getByRole('button', { name: 'Change choices' }).scrollIntoViewIfNeeded();

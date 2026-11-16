@@ -23,4 +23,4 @@ Pizza Dough Planner helps a home cook plan and make Neapolitan-style dough on a 
 
 ## Components
 
-Button, Tile, Progress, Icons, TextField, Toggle, TimelineItem, IngredientRow, StepCard, CountdownTimer and Banner cover the screens (design system v2; Tile replaces Chip and Stepper). Their classes live in `components/bundle.css` and are plain CSS with no script required. Use only these components and tokens. If a screen needs a new one, add it here first.
+Button, Tile, Progress, Icons, TextField, Toggle, TimelineItem, IngredientRow, StepCard, CountdownTimer and Banner cover the screens (design system v2; Tile replaced Chip and Stepper, which are removed). Their classes live in `components/bundle.css` and are plain CSS with no script required. Use only these components and tokens. If a screen needs a new one, add it here first.

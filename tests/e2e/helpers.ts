@@ -52,7 +52,7 @@ export async function expectTextSizes(page: Page): Promise<void> {
       if (px(el) < 18) out.push(`.step-text is ${px(el)}px`);
     });
     // rules.md: text under 16px must not carry amounts; chip captions hold ball weights and times.
-    document.querySelectorAll('.chip-sub, .ing-amount, .amount').forEach((el) => {
+    document.querySelectorAll('.tile-sub, .ing-amount, .amount').forEach((el) => {
       if (px(el) < 16) out.push(`${el.className} is ${px(el)}px`);
     });
     document.querySelectorAll('.timer-digits').forEach((el) => {
