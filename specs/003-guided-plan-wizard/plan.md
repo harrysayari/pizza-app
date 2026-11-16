@@ -6,7 +6,7 @@
 
 ## Summary
 
-Replace the one-page Plan form with a three-slide wizard (size, how many, when) that reuses the existing chips, stepper, sentence box, too-soon banner, `buildPlan` and saved state. The answers so far and the slide the user is on become a small `wizard` part of app state, saved with the rest, so a reload returns to the same slide, and a saved plan still reopens on its schedule or step. While the wizard is open, answers edit a draft; the plan is built only when the user taps "Make my plan", which keeps done steps and running timers (spec FR-022). No new dependency, no network, no new colours.
+Replace the one-page Plan form with a three-slide wizard (size, how many, when) that reuses the sentence box, too-soon banner, `buildPlan` and saved state. The answers so far and the slide the user is on become a small `wizard` part of app state, saved with the rest, so a reload returns to the same slide, and a saved plan still reopens on its schedule or step. While the wizard is open, answers edit a draft; the plan is built only when the user taps "Make my plan", which keeps done steps and running timers (spec FR-022). The look (tiles instead of chips and the plus and minus stepper, drawn icons, more space) comes from feature 004, which is built first or together. No new dependency, no network, no new colours.
 
 ## Technical Context
 
@@ -76,7 +76,7 @@ src/
 │       │                      # changeChoices fills the draft from the plan; new next/back/goTo slide actions
 │       └── wizard-history.ts  # NEW the phone's back action (pushState and popstate)
 ├── ui/
-│   ├── screens/plan.ts        # REWRITTEN: renders the current slide
+│   ├── screens/plan.ts        # REWRITTEN: renders the current slide with feature 004's tiles
 │   ├── components/wizard-progress.ts  # NEW "Question 2 of 3" and the three dough-ball dots
 │   ├── slots/sentence.ts      # after a sentence is understood, move to the landing slide
 │   └── app.ts                 # new-view key includes the slide, so each slide starts at the top
