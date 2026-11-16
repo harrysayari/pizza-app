@@ -16,7 +16,7 @@ description: "Task list for the Guided Plan Wizard"
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: can run in parallel (different files, no dependency on unfinished tasks)
-- **[Story]**: US1 first visit (P1), US2 resume (P1), US3 move back and forth (P2), US4 say or type (P2), US5 change later (P3)
+- **[Story]**: US1 first visit (P1), US2 resume (P1), US3 move back and forth (P2), US4 type it (P2), US5 change later (P3)
 - All paths are relative to the repository root `/Users/harrysayari/Code/pizza-app`
 
 ## Conventions for every task
@@ -99,7 +99,7 @@ description: "Task list for the Guided Plan Wizard"
 
 ---
 
-## Phase 6: User Story 4 - Say or type it instead of answering each slide (Priority: P2)
+## Phase 6: User Story 4 - Type it instead of answering each slide (Priority: P2)
 
 **Goal**: the sentence box on slide 1 fills the answers and lands on the right slide.
 

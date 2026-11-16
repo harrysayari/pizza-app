@@ -10,7 +10,7 @@ Write like a calm friend standing next to you at the counter. Short, direct, spe
 - **Amounts.** Number, space, `g`: `202 g`. Round to whole grams. Salt, yeast and honey are shown the same way.
 - **Times.** `7:25 pm`, `Fri`, `Sat`. Durations: `Wait 1 hr`, `Wait 18 hr`, `15 min`.
 - **Problems.** Say what is true and offer the next move. `The earliest it can be ready is Sunday 6:00 pm.` Never `Error`, never an apology.
-- **Voice input.** Show what was heard as tags and let the cook fix it with a tap.
+- **Typed request.** Show what was understood as tags and let the cook fix it with a tap. There is no voice input (removed 2026-11-16).
 - **No** exclamation marks, jokes, or cooking cliches in instructions.
 - **Emoji (v2).** Decoration only, in short friendly copy such as a heading, an empty state or a confirmation: at most one per message, hidden from screen readers, and the words must make full sense without it. Never in a control, a time, an amount or an instruction. Add one with `decor(name)`; the build rejects emoji anywhere else.
 
@@ -26,4 +26,4 @@ Write like a calm friend standing next to you at the counter. Short, direct, spe
 | Wait | `Rest uncovered, 15 min` |
 | Timer finished | `Time is up` |
 | Calendar | `Added to your calendar` / `You will get a reminder for every step.` |
-| Voice not understood | `Try: 4 pizzas, 14 inch, Saturday dinner` |
+| Typed sentence not understood | `Try: 4 pizzas, 14 inch, Saturday dinner` |

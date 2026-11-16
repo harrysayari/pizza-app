@@ -14,6 +14,7 @@
 
 Decisions made by the owner while trying the built app. Each one changed the app first and is recorded here.
 
+- Q: Keep voice input for the request? → A: No. **Voice input is removed** (the mic button and speech recognition): it did not work well. Only typing remains. Do not add it back; the constitution (principle VIII, v1.2.2) forbids it without an amendment.
 - Q: What should sit under the "Step by step" heading? → A: A breadcrumb of the four parts (Poolish › Rest › Final dough › Final rest) with the time for the part you are in, in place of the old on-time or ahead line. The "behind" line stays, shown only when running late.
 - Q: Should the schedule's parts start open or closed? → A: All closed. Where does "Start step-by-step" go? At the top of the steps, above the parts.
 - Q: Where should the page be after "Done, next step" and other moves? → A: At the top, on every new screen or step.
@@ -101,9 +102,9 @@ The cook adds the whole schedule to their calendar so they are reminded of each 
 
 ---
 
-### User Story 5 - Say or type the request (Priority: P5)
+### User Story 5 - Type the request (Priority: P5)
 
-The cook says or types one sentence such as "four 14-inch pizzas for Saturday dinner" and the matching choices are filled in for them to check and edit.
+The cook types one sentence such as "four 14-inch pizzas for Saturday dinner" and the matching choices are filled in for them to check and edit.
 
 **Why this priority**: It saves taps with wet hands, but the tap choices already do the job, so this is an optional shortcut.
 
@@ -114,7 +115,7 @@ The cook says or types one sentence such as "four 14-inch pizzas for Saturday di
 1. **Given** a sentence that names a size, count, day and time, **When** it is submitted, **Then** the matching choices are set and shown as tags the user can check.
 2. **Given** the sentence is only partly understood, **When** it is submitted, **Then** the understood parts are set and the rest are left for the user to choose.
 3. **Given** nothing is understood, **When** it is submitted, **Then** the user sees an example of what to try and no choices change.
-4. **Given** speaking is unavailable on the device, **When** the user opens the box, **Then** only typing is offered, with a hint about the keyboard's dictation.
+4. **Given** any device, **When** the user opens the box, **Then** only typing is offered: there is no microphone button and no speech recognition (voice input was removed on 2026-11-16).
 
 ---
 
@@ -149,7 +150,6 @@ The cook can close the page and return later to the same plan and timers, share 
 - **Sound blocked or muted by the device:** The finished state and vibration still appear.
 - **Page reloaded or tab closed during a timer:** The time left is correct on return, based on the planned end time.
 - **Saved data removed by the device:** Some browsers delete a page's saved data after about a week without a visit, and private windows do not keep it. The product shows the start screen without an error, and a shared link restores the choices.
-- **No microphone or speech support:** Typing is available with a hint; nothing breaks.
 - **Reduced motion requested:** Animation is minimal but timers and states still show.
 
 ## Requirements *(mandatory)*
@@ -162,7 +162,7 @@ The cook can close the page and return later to the same plan and timers, share 
 - **FR-002**: Users MUST be able to set the number of pizzas from 1 to 12 using taps, without typing. (Originally plus and minus buttons; replaced by number tiles in feature 004, FR-006.)
 - **FR-003**: Users MUST be able to choose a bake day from "Tomorrow" and the following weekday names, and a ready-to-bake time of Lunch (12:30 pm), Early dinner (6:00 pm) or Dinner (7:30 pm), all by tapping.
 - **FR-004**: The product MUST NOT ask users to use a date picker.
-- **FR-005**: Users MAY say or type one sentence that sets the same choices; the understood choices MUST be shown visibly and be editable, and MUST NOT replace the tap choices. Where the browser sends speech to its vendor to recognise it, the mic button MUST say so in one line, and typing MUST always work.
+- **FR-005**: Users MAY type one sentence that sets the same choices; the understood choices MUST be shown visibly and be editable, and MUST NOT replace the tap choices. The product MUST NOT offer voice input (no microphone button, no speech recognition): it was removed on 2026-11-16 because it did not work well.
 
 **Dough size and amounts**
 

@@ -33,7 +33,7 @@ Run one e2e spec: `E2E_PORT=4395 npx playwright test tests/e2e/steps.spec.ts` (a
 Four layers under `src/`. Dependencies point one way: `ui` and `state` use `domain` and `platform`; `domain` imports nothing from the others.
 
 - `src/domain/`: pure, deterministic functions with unit tests (recipe, amounts, schedule and `buildPlan`, earliest ready time, timer, running-late estimate, sentence parser, calendar file, saved-state shape). No DOM, no `Date.now()`; the clock is passed in.
-- `src/platform/`: thin adapters over browser APIs (clock, audio, vibration, wake lock, speech, calendar-file hand-off). Each degrades quietly when the API is missing.
+- `src/platform/`: thin adapters over browser APIs (clock, audio, vibration, wake lock, notifications, calendar-file hand-off). There is no speech recognition: voice input was removed on 2026-11-16 because it did not work well, and the constitution (principle VIII) forbids adding it back without an amendment. Each degrades quietly when the API is missing.
 - `src/state/`: the single store (`store.ts`), actions (`actions/plan.ts`, `actions/timer.ts`), persistence to `localStorage` (`persistence.ts`), share-link read and write, and start-up restore (`hydrate.ts`).
 - `src/ui/`: `app.ts` renders the current screen from state; `screens/` (plan, schedule, steps, settings), `components/` (chips, stepper, timers, banner and so on, built from the design system) and `slots/` (menu, too-soon note, sentence box, schedule actions).
 

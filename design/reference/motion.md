@@ -15,7 +15,7 @@ Motion confirms a tap or shows progress. It never decorates. These values are pl
 
 - **Press (v2).** Tiles and buttons scale to 0.97 or 0.98 over `--motion-fast`; nothing sinks any more.
 - **Slide change (v2).** A planning slide fades in and moves 24px over `--motion-base`, forward or back.
-- **Signature moments only.** The dough ball grows with timer progress, and the finished ring pops once. The mic pulses while listening. Apart from the press and slide change above, everything else is still.
-- **Reduced motion.** Under `prefers-reduced-motion: reduce`, all animation and transition durations collapse to near zero, the mic pulse stops, the ball changes size without animating, and slides change without moving.
+- **Signature moments only.** The dough ball grows with timer progress, and the finished ring pops once. Apart from the press and slide change above, everything else is still.
+- **Reduced motion.** Under `prefers-reduced-motion: reduce`, all animation and transition durations collapse to near zero the ball changes size without animating, and slides change without moving.
 - **Never animate layout** (height, width, position of text) and never block a tap behind an animation.
 - **Timers use timestamps.** The visible countdown and ring are drawn from the end time, so a sleeping tab never drifts.

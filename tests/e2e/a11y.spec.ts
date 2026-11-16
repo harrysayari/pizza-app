@@ -67,11 +67,15 @@ test('plan screen with a choice made and the too-soon banner', async ({ page }) 
   await checkScreen(page);
 });
 
-test('schedule screen, with the too-soon banner and without', async ({ page }) => {
-  await makePlan(page, '2026-11-20T18:00:00', 'Tomorrow', 'Lunch');
-  await expect(page.locator('.banner[role=status]')).toHaveCount(1);
-  await checkScreen(page);
+// Spec 003 FR-008: a too-soon plan is never made, so the schedule is reached through the banner's one-tap fix.
+test('schedule screen reached from the too-soon banner', async ({ page }) => {
+  await useFakeClock(page, '2026-11-20T18:00:00');
+  await page.goto('/');
+  await chip(page, 'Tomorrow').click();
+  await chip(page, 'Lunch').click();
+  await expect(page.getByRole('button', { name: 'Make my plan' })).toBeDisabled();
   await page.getByRole('button', { name: 'Use Saturday 6:00 pm' }).click();
+  await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
   await expect(page.locator('.banner')).toHaveCount(0);
   await checkScreen(page);
 });
@@ -325,52 +329,7 @@ async function longestMotionMs(page: Page): Promise<number> {
   });
 }
 
-async function stubSpeech(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    class NeverEnds {
-      onresult = null;
-      onend = null;
-      onerror = null;
-      interimResults = false;
-      continuous = false;
-      lang = '';
-      start(): void {}
-      stop(): void {}
-      abort(): void {}
-    }
-    const w = window as unknown as Record<string, unknown>;
-    w.SpeechRecognition = NeverEnds;
-    w.webkitSpeechRecognition = NeverEnds;
-  });
-}
-
-test('control: with normal motion the listening mic does pulse (so the reduced check can fail)', async ({ page }) => {
-  await stubSpeech(page);
-  await useFakeClock(page, NOW);
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Speak your request' }).click();
-  await expect(page.getByRole('button', { name: 'Speak your request' })).toHaveAttribute('aria-pressed', 'true');
-  expect(await longestMotionMs(page)).toBe(Infinity);
-});
-
-test('FR-035: reduced motion stops the mic pulse and the states still show', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await stubSpeech(page);
-  await useFakeClock(page, NOW);
-  await page.goto('/');
-  const mic = page.getByRole('button', { name: 'Speak your request' });
-  await mic.click();
-  await expect(mic).toHaveAttribute('aria-pressed', 'true');
-  const pulse = await page.evaluate(() => {
-    const cs = getComputedStyle(document.querySelector('.mic')!);
-    return { name: cs.animationName, duration: cs.animationDuration, count: cs.animationIterationCount };
-  });
-  expect(pulse.count, 'mic pulse must not repeat').toBe('1');
-  expect(parseFloat(pulse.duration) * (pulse.duration.endsWith('ms') ? 1 : 1000)).toBeLessThanOrEqual(1);
-  expect(Number.isFinite(await longestMotionMs(page))).toBe(true);
-  // The pressed state still shows without motion: the button is filled and labelled.
-  await expect(mic).toHaveAttribute('aria-pressed', 'true');
-});
+// The mic pulse tests were removed with voice input (2026-11-16); FR-035 is covered by the timer tests below.
 
 test('FR-035: reduced motion collapses the timer ball and the finished ring, and the states still show', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

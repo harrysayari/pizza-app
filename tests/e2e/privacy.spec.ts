@@ -78,8 +78,8 @@ test('SC-010: a full plan, step mode, share and calendar flow sends no request o
   phase.now = 'after';
 
   // Plan, using the sentence box too.
-  await page.getByLabel('Say or type it').fill('four 14-inch pizzas for tomorrow dinner');
-  await page.getByLabel('Say or type it').press('Enter');
+  await page.getByLabel('Or type it').fill('four 14-inch pizzas for tomorrow dinner');
+  await page.getByLabel('Or type it').press('Enter');
   await chip(page, 'Tomorrow').click();
   await chip(page, 'Dinner').click();
   await page.getByRole('button', { name: 'Make my plan' }).click();

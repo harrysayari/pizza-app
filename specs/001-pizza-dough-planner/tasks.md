@@ -243,6 +243,7 @@ Each task was built and tested before being written up here (spec sync). Tests a
 - [x] T088 FR-047: the page and manifest load network-first with an offline fallback; the cache name is a hash of file contents (`public/sw.js`, `vite.config.ts`). Test: `tests/e2e/cache-update.spec.ts`
 - [x] T089 FR-048: relative base and paths, deploy script (`scripts/deploy.mjs`) uploads from a private copy of `dist/`. Tests: `offline.spec.ts`, `tests/unit/deploy.test.ts`
 - [x] T090 Merged into T073 (no separate check)
+- [x] T091 Remove voice input (owner's decision 2026-11-16: it did not work well): deleted `src/platform/speech.ts`, the mic button and listening states in `src/ui/components/text-field.ts` and `src/ui/slots/sentence.ts`, the `.mic` styles and pulse; label is now "Or type it". Recorded in the constitution (VIII, v1.2.2), FR-005, the request contract and `CLAUDE.md` so it is not added back. Test: `sentence.spec.ts` "there is no voice input"
 
 ---
 

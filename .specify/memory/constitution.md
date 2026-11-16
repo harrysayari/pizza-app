@@ -54,9 +54,11 @@ Rationale: kitchens often have poor signal.
 ### VIII. Simple Inputs, Forgiving Behaviour
 Inputs MUST be tap choices (size, number of pizzas, bake day, bake time). The product MUST NOT
 use a date picker. A request that leaves too little time MUST show the earliest possible ready
-time with a one-tap way to use it, and MUST NOT end in an error dead end. Optional voice or
-typed entry MUST fill the same visible choices, which the user can edit, and MUST NOT replace
-them.
+time with a one-tap way to use it, and MUST NOT end in an error dead end. Optional typed
+entry MUST fill the same visible choices, which the user can edit, and MUST NOT replace them.
+Voice input (a microphone button or speech recognition) MUST NOT be offered: it was built and
+removed on 2026-11-16 because it did not work well in the kitchen, and it MUST NOT be added
+back without amending this principle first.
 Rationale: taps are fast with wet hands, and a wrong guess should cost one tap, not a restart.
 
 ### IX. No Backend by Default
@@ -116,4 +118,4 @@ open specs, plans and tasks MUST be checked for conflicts and updated. Complianc
 at each plan (Constitution Check) and each pull request. Runtime guidance for agents lives in
 `CLAUDE.md`.
 
-**Version**: 1.2.1 | **Ratified**: 2026-11-15 | **Last Amended**: 2026-11-15
+**Version**: 1.2.2 | **Ratified**: 2026-11-15 | **Last Amended**: 2026-11-16

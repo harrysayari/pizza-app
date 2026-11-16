@@ -252,7 +252,7 @@ button.tile:focus-visible { outline: none; }
 .stepper-value { min-width: 64px; text-align: center; font-family: var(--font-display); font-size: 40px; line-height: 44px; font-weight: 600; }
 .stepper-unit { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 
-/* ---------- Text field with mic ---------- */
+/* ---------- Text field (typed request; voice input removed 2026-11-16) ---------- */
 .field { display: grid; gap: var(--space-2); }
 .field-label { font-weight: 700; }
 .field-hint, .field-status { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
@@ -270,21 +270,6 @@ button.tile:focus-visible { outline: none; }
 .field-input { flex: 1; min-width: 0; min-height: var(--tap-min); border: 0; background: transparent; font-size: 16px; line-height: 24px; color: var(--ink); }
 .field-input:focus-visible { outline: none; }
 .field-input::placeholder { color: var(--ink-muted); opacity: 1; }
-.mic {
-  appearance: none;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--tap-min);
-  height: var(--tap-min);
-  border: 2px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
-  color: var(--ink);
-  cursor: pointer;
-}
-.mic:active { transform: scale(0.94); }
-.mic[aria-pressed="true"] { background: var(--tomato); border-color: var(--tomato-pressed); color: var(--on-tomato); animation: mic-pulse 1.4s var(--ease-out) infinite; }
 .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tag { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--surface-sunken); border: 2px solid var(--border-strong); font-weight: 700; font-size: 14px; line-height: 20px; }
 
@@ -403,7 +388,6 @@ button.tile:focus-visible { outline: none; }
 .banner-ok .banner-icon, .banner-ok .banner-title { color: var(--basil); }
 
 /* ---------- Motion ---------- */
-@keyframes mic-pulse { 0% { box-shadow: 0 0 0 0 var(--tomato); } 70% { box-shadow: 0 0 0 12px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 @keyframes ring-pop { 0% { transform: scale(0.96); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

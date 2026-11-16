@@ -74,9 +74,9 @@ At any slide the user can see which question they are on and how many there are,
 
 ---
 
-### User Story 4 - Say or type it instead of answering each slide (Priority: P2)
+### User Story 4 - Type it instead of answering each slide (Priority: P2)
 
-The optional say-or-type sentence box from feature 001 still works. A user who types "four 14 inch pizzas Saturday dinner" fills the answers, sees them, and can correct any of them.
+The optional typed sentence box from feature 001 still works (voice input was removed on 2026-11-16). A user who types "four 14 inch pizzas Saturday dinner" fills the answers, sees them, and can correct any of them.
 
 **Why this priority**: It is an existing optional feature that must not be lost, but most users will tap.
 
@@ -84,7 +84,7 @@ The optional say-or-type sentence box from feature 001 still works. A user who t
 
 **Acceptance Scenarios**:
 
-1. **Given** slide 1, **When** it is shown, **Then** the optional say-or-type box is available under the question.
+1. **Given** slide 1, **When** it is shown, **Then** the optional typed sentence box is available under the question.
 2. **Given** a sentence that sets size, count, day and time, **When** it is submitted, **Then** the answers are filled and the last slide shows them, one tap from "Make my plan".
 3. **Given** a sentence that sets only some answers, **When** it is submitted, **Then** the filled answers are kept and the wizard moves to the first slide that still needs an answer.
 4. **Given** a sentence the product cannot understand, **When** it is submitted, **Then** nothing changes and a plain message says so, with the tap choices still available.
@@ -153,9 +153,9 @@ After a plan exists, "Change choices" and "Start a new plan" reopen the wizard w
 - **FR-018**: When a slide changes, keyboard focus MUST move to the new question's heading, and the new question MUST be announced to screen readers.
 - **FR-019**: Each new slide MUST start at the top of the page, as feature 001 FR-045 requires for new screens.
 
-**Say or type**
+**Type it**
 
-- **FR-020**: The optional say-or-type sentence box from feature 001 FR-005 MUST be available on slide 1. The understood answers MUST be shown visibly, be editable, and MUST NOT replace the tap choices.
+- **FR-020**: The optional typed sentence box from feature 001 FR-005 (no voice input) MUST be available on slide 1. The understood answers MUST be shown visibly, be editable, and MUST NOT replace the tap choices.
 - **FR-021**: After a sentence is understood, the wizard MUST go to the first slide that still needs an answer, or to the last slide if all answers are set. A sentence that is not understood MUST change nothing and say so in plain words.
 
 **Changing later**

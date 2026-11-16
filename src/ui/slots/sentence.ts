@@ -1,18 +1,17 @@
-// US5 slot: optional typed or spoken request, shown above the chips. What is understood sets only
-// those choices; the chips stay the source of truth, so a tag is shown only while it still matches.
+// US5 slot: optional typed request. What is understood sets only those choices; the tiles stay the source
+// of truth, so a tag is shown only while it still matches. Voice input was removed on 2026-11-16 (it did not
+// work well) and must not be added back; see the constitution, principle VIII.
 
 import { labelFor, parseRequest, type ParsedRequest } from '../../domain/request';
 import { localDateOf, systemClock } from '../../platform/clock';
-import * as speech from '../../platform/speech';
 import { currentChoices, offeredDays, setRequest, type Choices } from '../../state/actions/plan';
 import { update } from '../../state/store';
 import { renderTextField } from '../components/text-field';
 
-type Status = 'idle' | 'listening' | 'understood' | 'partial' | 'none';
+type Status = 'idle' | 'understood' | 'partial' | 'none';
 
 const STATUS_TEXT: Record<Status, string> = {
   idle: '',
-  listening: 'Listening… tap the mic to stop.',
   understood: 'Got it. Check the choices below, then tap Make my plan.',
   partial: 'Got part of it. Choose the rest below.',
   none: 'Try: 4 pizzas, 14 inch, Saturday dinner',
@@ -22,7 +21,6 @@ const STATUS_TEXT: Record<Status, string> = {
 let text = '';
 let heard: ParsedRequest | null = null;
 let status: Status = 'idle';
-let listener: speech.Listener | null = null;
 
 function rerender(): void {
   update({});
@@ -68,41 +66,10 @@ function visibleTags(): string[] {
   return tags;
 }
 
-function toggleMic(): void {
-  if (listener) {
-    listener.stop();
-    return;
-  }
-  const started = speech.listen({
-    onText(heardText) {
-      text = heardText;
-      const input = document.querySelector<HTMLInputElement>('input.field-input');
-      if (input) input.value = text;
-    },
-    onEnd() {
-      listener = null;
-      if (text.trim() === '') {
-        status = 'idle';
-        rerender();
-      } else {
-        apply(text);
-      }
-    },
-  });
-  if (started) {
-    // onEnd may already have run for a recognizer that failed at once.
-    listener = started;
-    status = 'listening';
-    rerender();
-  }
-}
-
 export function renderSentence(): string | Node {
   return renderTextField({
     value: text,
-    micAvailable: speech.isAvailable(),
-    listening: listener !== null,
-    status: STATUS_TEXT[listener !== null ? 'listening' : status],
+    status: STATUS_TEXT[status],
     tags: visibleTags(),
     onInput: (value) => {
       text = value;
@@ -111,6 +78,5 @@ export function renderSentence(): string | Node {
       text = value;
       apply(value);
     },
-    onMic: toggleMic,
   });
 }

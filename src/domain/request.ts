@@ -1,4 +1,4 @@
-// Say or type the request (contracts/request-sentence.md). Pure, local, rule-based. Never throws,
+// Type the request (contracts/request-sentence.md). Pure, local, rule-based. Never throws,
 // never guesses: anything it cannot read is left out.
 
 import { TIME_CHOICES, type PizzaSize, type TimeChoiceId } from './recipe';

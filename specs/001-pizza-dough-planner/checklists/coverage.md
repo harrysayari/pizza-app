@@ -11,7 +11,7 @@ All 40 requirements have at least one test. Rows marked "added" had no direct te
 | FR-002 | Pizza count 1 to 12, plus and minus | `plan.spec.ts` "FR-002: the stepper stops at 1..." (added), "the stepper stops at 12" | added |
 | FR-003 | Tomorrow plus weekday names; Lunch, Early dinner, Dinner | `plan.spec.ts` "offers Tomorrow plus six weekday names"; `schedule.test.ts` bake times | |
 | FR-004 | No date picker | `plan.spec.ts` "offers Tomorrow plus six weekday names, never dates" (no `input[type=date]`) | |
-| FR-005 | Sentence sets visible, editable choices | `sentence.spec.ts` (scenario 9, "chips stay editable"); `request.test.ts` | |
+| FR-005 | Optional typed sentence; no voice input (removed 2026-11-16) | `request.test.ts`; `sentence.spec.ts` (scenario 9, and "there is no voice input") | Voice removed 2026-11-16 |
 | FR-006 | Ball weights 280, 310, 350 g | `recipe.test.ts`; `amounts.test.ts` ballGrams; `plan.spec.ts` scenarios 1 and 2 | |
 | FR-007 | Total dough = pizzas x ball | `amounts.test.ts` "every size and count"; `schedule.test.ts` 36 combinations | |
 | FR-008 | Scale from 1,230 g, no loss | `amounts.test.ts` scaleIngredients (reference grams, 12 x 16") | |
@@ -41,7 +41,7 @@ All 40 requirements have at least one test. Rows marked "added" had no direct te
 | FR-032 | WCAG AA contrast, light and dark | `expectNoAxeViolations` (both themes) on every screen and state in `a11y.spec.ts`; `build-tokens.mjs` runs 54 contrast checks | |
 | FR-033 | Accessible name, focus ring, keyboard and screen reader | `a11y.spec.ts`: names on every screen, focus indicator on every tab stop, keyboard-only plan and first step | Screen-reader speech is not tested; names and roles are |
 | FR-034 | No state by colour alone | `a11y.spec.ts` "FR-034" (selected tick, too-soon icon and words, ingredient tick and strike-through, Resting, Paused with bars, Time is up with tick, Done and Now badges) | |
-| FR-035 | Reduced motion | `a11y.spec.ts` "FR-035" (mic pulse, timer ball, finished ring) with two controls proving the check can fail | |
+| FR-035 | Reduced motion | `a11y.spec.ts` "FR-035" (timer ball, finished ring) with two controls proving the check can fail | |
 | FR-036 | One-handed on about 430 px | `plan.spec.ts` at 360 and 430 px (no overflow, tap and text rules) | partial: see "Observations" on the bottom bar |
 | FR-037 | Follow the design system and constitution | `npm run lint` (`check-style.mjs`, no literal colours); `check-budget.mjs` (manifest and icon colours match tokens); axe and size helpers | Component-by-component fidelity is review work |
 | FR-038 | New plan and clear data, both confirmed | `resume.spec.ts` US6.6 and US6.7; `persistence.test.ts` clearing | |

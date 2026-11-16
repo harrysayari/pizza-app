@@ -1,4 +1,4 @@
-# Contract: Say or type the request
+# Contract: Type the request
 
 One sentence in, up to four choices out (FR-005). Parsing is local and rule-based, and has no network dependency.
 
@@ -37,8 +37,6 @@ Rules: the function never throws and never guesses. Anything it cannot read is l
 | "pizza night" | nothing; the page shows an example: `Try: 4 pizzas, 14 inch, Saturday dinner` |
 | "four 18-inch pizzas" | 4 only (18 is not offered) |
 
-## Speech
+## Speech (removed)
 
-- The mic button is shown only where the browser has speech recognition. Otherwise, typing only, with a hint to use the keyboard's microphone.
-- Speech starts only after a tap and stops on a second tap or silence. The recognised text goes into the same text box and is parsed with the same function.
-- A one-line note says that the browser may send the audio to its vendor to recognise it.
+Voice input was removed on 2026-11-16 because it did not work well. There is no mic button and no speech recognition; the sentence is typed. Do not add it back (constitution, principle VIII).
