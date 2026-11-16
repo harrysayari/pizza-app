@@ -6,6 +6,7 @@ import '../design/components.css';
 import './styles/app.css';
 
 import { askForNotificationsOnLoad } from './state/actions/notify';
+import { installWizardHistory } from './state/actions/wizard-history';
 import { hydrate } from './state/hydrate';
 import { store } from './state/store';
 import { mountApp } from './ui/app';
@@ -15,6 +16,7 @@ hydrate(store);
 
 const root = document.getElementById('app');
 if (root) mountApp(root, store);
+installWizardHistory(store);
 askForNotificationsOnLoad(store);
 
 // Offline after first load: the service worker is registered in production builds only.

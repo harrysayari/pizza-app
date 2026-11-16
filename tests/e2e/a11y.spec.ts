@@ -379,3 +379,24 @@ test('control: with normal motion the finished ring animates for the full pop', 
   const d = await page.evaluate(() => getComputedStyle(document.querySelector('.timer-ring')!).animationDuration);
   expect(parseFloat(d)).toBeGreaterThan(0.1);
 });
+
+// ---------- feature 003 T031: the wizard's structure for keyboards and screen readers ----------
+
+test('wizard: each question is a named radio group, Next and Back are named, arrow keys move within a group', async ({ page }) => {
+  await useFakeClock(page, NOW);
+  await page.goto('/');
+  await expect(page.getByRole('group', { name: 'Question 1 of 3' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Pizza size' })).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveCount(3);
+  await page.getByRole('radio', { name: /14"/ }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: /16"/ })).toBeChecked();
+  await nextButton(page).click();
+  await expect(page.getByRole('group', { name: 'Question 2 of 3' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Number of pizzas' })).toBeVisible();
+  await expect(backButton(page)).toBeVisible();
+  await nextButton(page).click();
+  await expect(page.getByRole('group', { name: 'Day' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Time' })).toBeVisible();
+  expect(await unnamed(page)).toEqual([]);
+});

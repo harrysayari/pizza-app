@@ -77,10 +77,10 @@ description: "Task list for the Guided Plan Wizard"
 
 **Independent Test**: make a plan, open step 5, reload: step 5 shows and the wizard does not (scenarios 9 to 11).
 
-- [ ] T022 [P] [US2] Write the failing e2e tests in `tests/e2e/wizard.spec.ts` for scenarios 9 to 11: a saved plan on a step reloads onto that step with no wizard; 6 pizzas set on slide 2 then a reload shows slide 2 with 6 selected (More open); a saved day that is no longer offered (advance the fake clock two days, reload) is cleared, slide 3 asks for the day again, and the size and count are kept
-- [ ] T023 [US2] Make the first render honour the saved wizard: confirm `hydrate` (T011) plus `src/state/persistence.ts` save the wizard on every state change while on the plan screen, flush on `pagehide`, and that `src/ui/screens/plan.ts` shows `wizard.slide` from the restored state; fix whatever T022 shows is missing
-- [ ] T024 [US2] Update `tests/e2e/resume.spec.ts` (7 uses of the old form) to `answerWizard`, keeping every resume check (timer, step, done steps, cleared storage, private window) as it was; add the check that cleared or unreadable storage behaves as a first visit
-- [ ] T025 [US2] Update `tests/e2e/privacy.spec.ts` to `answerWizard` and add the wizard to its checks: no request is made at any slide (FR-028, SC-008)
+- [X] T022 [P] [US2] Write the failing e2e tests in `tests/e2e/wizard.spec.ts` for scenarios 9 to 11: a saved plan on a step reloads onto that step with no wizard; 6 pizzas set on slide 2 then a reload shows slide 2 with 6 selected (More open); a saved day that is no longer offered (advance the fake clock two days, reload) is cleared, slide 3 asks for the day again, and the size and count are kept
+- [X] T023 [US2] Make the first render honour the saved wizard: confirm `hydrate` (T011) plus `src/state/persistence.ts` save the wizard on every state change while on the plan screen, flush on `pagehide`, and that `src/ui/screens/plan.ts` shows `wizard.slide` from the restored state; fix whatever T022 shows is missing
+- [X] T024 [US2] Update `tests/e2e/resume.spec.ts` (7 uses of the old form) to `answerWizard`, keeping every resume check (timer, step, done steps, cleared storage, private window) as it was; add the check that cleared or unreadable storage behaves as a first visit
+- [X] T025 [US2] Update `tests/e2e/privacy.spec.ts` to `answerWizard` and add the wizard to its checks: no request is made at any slide (FR-028, SC-008)
 
 ---
 
@@ -90,12 +90,12 @@ description: "Task list for the Guided Plan Wizard"
 
 **Independent Test**: answer slides 1 and 2, go to 3, go back twice, change the size, go forward; the count is unchanged (scenarios 6 to 8, 17).
 
-- [ ] T026 [P] [US3] Write the failing e2e tests in `tests/e2e/wizard.spec.ts` for scenarios 6 to 8 and 17: Back keeps answers and changing size does not reset the count; slide 1 has no Back; the browser back action on slide 3 shows slide 2 and does not leave the page; moving to slide 2 with the keyboard puts focus on the new heading; Back on a scrolled slide starts at the top
-- [ ] T027 [P] [US3] Write the failing unit test `tests/unit/wizard-history.test.ts` with a fake `history` and `window`: `pushSlide(n)` calls `pushState({ pdpSlide: n }, '')` with no URL; `popstate` with `{ pdpSlide: 2 }` calls `goToSlide(2)`; `back()` calls `history.back()` when `history.state.pdpSlide` equals the current slide and the slide is above 1, otherwise sets the slide directly; `markCurrent(n)` uses `replaceState`
-- [ ] T028 [US3] Implement `src/state/actions/wizard-history.ts` for T027 and install it once from `src/main.ts` (depends on T009, T027)
-- [ ] T029 [US3] Use the history module in the screen: Next calls `pushSlide` then `nextSlide`; Back calls `back()`; the first render calls `markCurrent(slide)` (`src/ui/screens/plan.ts`; depends on T015, T028)
-- [ ] T030 [US3] Move focus on a slide change: in `src/ui/screens/plan.ts` focus the new `h2` once, after render, only when the slide number changed since the last render (keep `preserveFocus()` for all other redraws); the progress text sits in the same group so it is read with the heading
-- [ ] T031 [US3] Add the keyboard and screen-reader checks to `tests/e2e/a11y.spec.ts`: each slide's tiles are one radio group with a legend, Next and Back have names, the progress group is named "Question n of 3", arrow keys move within a group
+- [X] T026 [P] [US3] Write the failing e2e tests in `tests/e2e/wizard.spec.ts` for scenarios 6 to 8 and 17: Back keeps answers and changing size does not reset the count; slide 1 has no Back; the browser back action on slide 3 shows slide 2 and does not leave the page; moving to slide 2 with the keyboard puts focus on the new heading; Back on a scrolled slide starts at the top
+- [X] T027 [P] [US3] Write the failing unit test `tests/unit/wizard-history.test.ts` with a fake `history` and `window`: `pushSlide(n)` calls `pushState({ pdpSlide: n }, '')` with no URL; `popstate` with `{ pdpSlide: 2 }` calls `goToSlide(2)`; `back()` calls `history.back()` when `history.state.pdpSlide` equals the current slide and the slide is above 1, otherwise sets the slide directly; `markCurrent(n)` uses `replaceState`
+- [X] T028 [US3] Implement `src/state/actions/wizard-history.ts` for T027 and install it once from `src/main.ts` (depends on T009, T027)
+- [X] T029 [US3] Use the history module in the screen: Next calls `pushSlide` then `nextSlide`; Back calls `back()`; the first render calls `markCurrent(slide)` (`src/ui/screens/plan.ts`; depends on T015, T028)
+- [X] T030 [US3] Move focus on a slide change: in `src/ui/screens/plan.ts` focus the new `h2` once, after render, only when the slide number changed since the last render (keep `preserveFocus()` for all other redraws); the progress text sits in the same group so it is read with the heading
+- [X] T031 [US3] Add the keyboard and screen-reader checks to `tests/e2e/a11y.spec.ts`: each slide's tiles are one radio group with a legend, Next and Back have names, the progress group is named "Question n of 3", arrow keys move within a group
 
 ---
 
@@ -105,7 +105,7 @@ description: "Task list for the Guided Plan Wizard"
 
 **Independent Test**: type "four 14 inch pizzas Saturday dinner" and land on slide 3 with the button enabled (scenarios 12 and 13).
 
-- [ ] T032 [P] [US4] Update `tests/e2e/sentence.spec.ts` (2 uses of the old form) to the wizard and add the failing tests for scenarios 12 and 13: the understood answers are shown as editable tags and the wizard moves to slide 3 with the main button enabled when day and time were understood; a partial sentence keeps what it understood and lands on slide 3 asking for the rest; an unreadable sentence changes nothing and says so in plain words; going Back to any slide lets the user change an answer by tapping
+- [X] T032 [P] [US4] Update `tests/e2e/sentence.spec.ts` (2 uses of the old form) to the wizard and add the failing tests for scenarios 12 and 13: the understood answers are shown as editable tags and the wizard moves to slide 3 with the main button enabled when day and time were understood; a partial sentence keeps what it understood and lands on slide 3 asking for the rest; an unreadable sentence changes nothing and says so in plain words; going Back to any slide lets the user change an answer by tapping
 - [X] T033 [US4] In `src/ui/slots/sentence.ts` after `apply()` understands anything, call `goToSlide(3)` (a default counts as an answer); update the status texts so "Got it. Check the choices below, then tap Make my plan." matches the new layout; the slot is rendered by `src/ui/screens/plan.ts` on slide 1 only (depends on T015)
 - [X] T034 [US4] Show the heard answers where they can be corrected: on slide 3 the sentence tags remain visible above the tiles when the answers came from a sentence (reuse `visibleTags()` from `src/ui/slots/sentence.ts`), and tapping a tile still edits the answer (FR-020)
 
@@ -117,9 +117,9 @@ description: "Task list for the Guided Plan Wizard"
 
 **Independent Test**: with a plan, Change choices shows slide 1 with the plan's answers; change the count; Make my plan (scenarios 14 to 16).
 
-- [ ] T035 [P] [US5] Write the failing e2e tests in `tests/e2e/wizard.spec.ts` for scenarios 14 to 16: with a done step and a running timer, Change choices opens slide 1 with the plan's size selected, changing the bake time then Make my plan keeps the done step and the timer and shows new times for the rest; Start a new plan returns to slide 1 with defaults; opening `?s=14&n=4&d=<day>&t=dinner` with no plan lands on slide 3 with the answers and the button enabled; a link with a plan already saved still asks "Open the shared plan or keep your current one?"
-- [ ] T036 [US5] Check and fix the buttons that call `changeChoices()` (`src/ui/screens/schedule.ts` lines 143 and 162, `src/ui/screens/steps.ts` line 118) so they work with the draft and the copy still reads naturally ("Change choices", "Plan your pizza night")
-- [ ] T037 [US5] Make sure `startNewPlan` and the shared-link flow in `src/state/hydrate.ts` and `src/ui/slots/menu.ts` leave no stale draft; the share question's two buttons still resolve through `resolveShare`
+- [X] T035 [P] [US5] Write the failing e2e tests in `tests/e2e/wizard.spec.ts` for scenarios 14 to 16: with a done step and a running timer, Change choices opens slide 1 with the plan's size selected, changing the bake time then Make my plan keeps the done step and the timer and shows new times for the rest; Start a new plan returns to slide 1 with defaults; opening `?s=14&n=4&d=<day>&t=dinner` with no plan lands on slide 3 with the answers and the button enabled; a link with a plan already saved still asks "Open the shared plan or keep your current one?"
+- [X] T036 [US5] Check and fix the buttons that call `changeChoices()` (`src/ui/screens/schedule.ts` lines 143 and 162, `src/ui/screens/steps.ts` line 118) so they work with the draft and the copy still reads naturally ("Change choices", "Plan your pizza night")
+- [X] T037 [US5] Make sure `startNewPlan` and the shared-link flow in `src/state/hydrate.ts` and `src/ui/slots/menu.ts` leave no stale draft; the share question's two buttons still resolve through `resolveShare`
 
 ---
 
@@ -162,3 +162,4 @@ description: "Task list for the Guided Plan Wizard"
 - T014: the wizard tests were written before the screen but run together with it, so they were not observed failing first.
 - T033/T034 were done with US1 because the sentence box must land on the "When" slide and show what it understood there.
 - Voice input was removed during this work at the owner's request (commit 916533d); US4 is typed only.
+- T028: `history.scrollRestoration` is set to manual so the browser does not undo the scroll-to-top when the back action moves to an earlier question. After Make my plan the wizard's history entries remain; a back action on the schedule is ignored (it stays on the schedule).

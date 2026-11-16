@@ -10,10 +10,11 @@ import {
   makePlan,
   nextSlide,
   preserveFocus,
-  prevSlide,
   setRequest,
 } from '../../state/actions/plan';
+import { back, markCurrent, pushSlide } from '../../state/actions/wizard-history';
 import type { AppState } from '../../state/store';
+import { nextSlide as slideAfter, type Slide } from '../../domain/wizard';
 import { icon } from '../components/icons';
 import { dayTiles, renderNumberTiles, renderTileGroup, sizeTiles, timeTiles } from '../components/tile';
 import { renderWizardProgress } from '../components/wizard-progress';
@@ -46,6 +47,8 @@ let lastSlide: number | null = null;
 let lastWasPlan = false;
 
 function focusQuestionIfNew(slide: number, heading: HTMLElement): void {
+  // Coming to the wizard from another screen (or loading it): mark this history entry with the slide.
+  if (!lastWasPlan) markCurrent(slide as Slide);
   const changed = lastWasPlan && lastSlide !== null && lastSlide !== slide;
   const direction = lastSlide !== null && slide < lastSlide ? 'back' : 'forward';
   lastSlide = slide;
@@ -139,12 +142,17 @@ export function renderPlanScreen(state: AppState): HTMLElement {
   const actions = document.createElement('div');
   actions.className = 'wizard-actions';
   if (slide > 1) {
-    const back = button('Back', 'btn btn-secondary', 'wizard:back', () => prevSlide());
-    back.insertAdjacentHTML('afterbegin', icon('back'));
-    actions.append(back);
+    const backBtn = button('Back', 'btn btn-secondary', 'wizard:back', () => back());
+    backBtn.insertAdjacentHTML('afterbegin', icon('back'));
+    actions.append(backBtn);
   }
   if (slide < SLIDE_COUNT) {
-    actions.append(button('Next', 'btn btn-primary btn-block', 'wizard:next', () => nextSlide()));
+    actions.append(
+      button('Next', 'btn btn-primary btn-block', 'wizard:next', () => {
+        pushSlide(slideAfter(slide));
+        nextSlide();
+      }),
+    );
   } else {
     const hintText = readyHint(choices);
     const tooSoon = draftIsTooSoon();
