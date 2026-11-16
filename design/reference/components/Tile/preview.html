@@ -1,0 +1,67 @@
+<!-- @dsCard group="Inputs" height=1250 subtitle="One tile for size, number, day and time (v2)" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<div class="stage">
+  <fieldset class="tileset">
+    <legend>What size are you making?</legend>
+    <div class="tiles tiles-3">
+      <label class="tile tile-lg"><input type="radio" name="size" value="12"><span class="tile-face"><svg class="icon icon-size" viewBox="0 0 72 72" width="72" height="72" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><circle class="i-dough" cx="36" cy="36" r="24"/><circle class="i-accent" cx="36" cy="36" r="20" stroke="none"/></svg><span class="tile-main">12"</span> <span class="tile-sub">280 g ball</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-lg"><input type="radio" name="size" value="14" checked><span class="tile-face"><svg class="icon icon-size" viewBox="0 0 72 72" width="72" height="72" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><circle class="i-dough" cx="36" cy="36" r="28"/><circle class="i-accent" cx="36" cy="36" r="24" stroke="none"/></svg><span class="tile-main">14"</span> <span class="tile-sub">310 g ball</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-lg"><input type="radio" name="size" value="16"><span class="tile-face"><svg class="icon icon-size" viewBox="0 0 72 72" width="72" height="72" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><circle class="i-dough" cx="36" cy="36" r="32"/><circle class="i-accent" cx="36" cy="36" r="28" stroke="none"/></svg><span class="tile-main">16"</span> <span class="tile-sub">350 g ball</span><span class="tile-check" aria-hidden="true"></span></span></label>
+    </div>
+  </fieldset>
+
+  <fieldset class="tileset">
+    <legend>How many pizzas? (More closed)</legend>
+    <div class="tiles tiles-4">
+      <label class="tile tile-md"><input type="radio" name="count-a" value="1"><span class="tile-face"><span class="tile-main">1</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-a" value="2"><span class="tile-face"><span class="tile-main">2</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-a" value="3"><span class="tile-face"><span class="tile-main">3</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-a" value="4" checked><span class="tile-face"><span class="tile-main">4</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-a" value="5"><span class="tile-face"><span class="tile-main">5</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-a" value="6"><span class="tile-face"><span class="tile-main">6</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <button type="button" class="tile tile-md tile-more" aria-expanded="false"><span class="tile-face"><span class="tile-main">More</span></span></button>
+    </div>
+  </fieldset>
+
+  <fieldset class="tileset">
+    <legend>How many pizzas? (More open, 9 chosen)</legend>
+    <div class="tiles tiles-4">
+      <label class="tile tile-md"><input type="radio" name="count-b" value="1"><span class="tile-face"><span class="tile-main">1</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-b" value="2"><span class="tile-face"><span class="tile-main">2</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-b" value="3"><span class="tile-face"><span class="tile-main">3</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-b" value="4"><span class="tile-face"><span class="tile-main">4</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-b" value="5"><span class="tile-face"><span class="tile-main">5</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-b" value="6"><span class="tile-face"><span class="tile-main">6</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <button type="button" class="tile tile-md tile-more" aria-expanded="true"><span class="tile-face"><span class="tile-main">More</span></span></button>
+    </div>
+    <div class="tiles tiles-4">
+      <label class="tile tile-md"><input type="radio" name="count-b" value="7"><span class="tile-face"><span class="tile-main">7</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-b" value="8"><span class="tile-face"><span class="tile-main">8</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-b" value="9" checked><span class="tile-face"><span class="tile-main">9</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-b" value="10"><span class="tile-face"><span class="tile-main">10</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-b" value="11"><span class="tile-face"><span class="tile-main">11</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="count-b" value="12"><span class="tile-face"><span class="tile-main">12</span><span class="tile-check" aria-hidden="true"></span></span></label>
+    </div>
+  </fieldset>
+
+  <fieldset class="tileset">
+    <legend>Which day?</legend>
+    <div class="tiles tiles-row">
+      <label class="tile tile-md"><input type="radio" name="day" value="tomorrow" checked><span class="tile-face"><span class="tile-main">Tomorrow</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="day" value="tue"><span class="tile-face"><span class="tile-main">Tue</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="day" value="wed"><span class="tile-face"><span class="tile-main">Wed</span><span class="tile-check" aria-hidden="true"></span></span></label>
+      <label class="tile tile-md"><input type="radio" name="day" value="thu"><span class="tile-face"><span class="tile-main">Thu</span><span class="tile-check" aria-hidden="true"></span></span></label>
+    </div>
+  </fieldset>
+
+  <div class="stack">
+    <span class="state-label">States: default, pressed, selected, disabled, keyboard focus</span>
+    <div class="tiles tiles-3">
+      <span class="tile tile-md"><span class="tile-face"><span class="tile-main">Sat</span><span class="tile-check" aria-hidden="true"></span></span></span>
+      <span class="tile tile-md"><span class="tile-face is-pressed"><span class="tile-main">Sat</span><span class="tile-check" aria-hidden="true"></span></span></span>
+      <span class="tile tile-md"><span class="tile-face is-selected"><span class="tile-main">Sat</span><span class="tile-check" aria-hidden="true"></span></span></span>
+      <span class="tile tile-md"><span class="tile-face is-disabled"><span class="tile-main">Sat</span><span class="tile-check" aria-hidden="true"></span></span></span>
+      <span class="tile tile-md"><span class="tile-face is-focus"><span class="tile-main">Sat</span><span class="tile-check" aria-hidden="true"></span></span></span>
+    </div>
+  </div>
+</div>

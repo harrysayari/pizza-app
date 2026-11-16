@@ -88,13 +88,13 @@ description: "Task list for the Minimal Visual Refresh (design system v2)"
 
 **Independent Test**: every preview opens in light and dark with no console errors and no axe violations.
 
-- [ ] T022 [P] [US4] Create `design/reference/components/Tile/preview.html` and `README.md`: all five states for the `md` and `lg` sizes, the number group closed and open, the day row, with the light and dark toggle used by the other previews
-- [ ] T023 [P] [US4] Create `design/reference/components/Icons/preview.html` and `README.md`: every icon at 24, 48 and 96 px with its name and its rule (decorative beside a label, labelled alone), the size drawings for 12, 14 and 16 inch, and the emoji rule with one allowed and one forbidden example
-- [ ] T024 [P] [US4] Create `design/reference/components/Progress/preview.html` and `README.md`: positions 1 to 3 of 3
-- [ ] T025 [P] [US4] Mark `design/reference/components/Chip/README.md` and `design/reference/components/Stepper/README.md` as "replaced by Tile in v2" and link to Tile
-- [ ] T026 [US4] Amend the written rules: `design/reference/copy.md` and `README.md` and `rules.md` ("no emoji" becomes "emoji only as decoration, at most one per message, never in controls, times, amounts or instructions, hidden from screen readers"; the dough ball stays the signature of progress and timing, drawn icons are supporting marks and at most one larger illustration per screen), `layout.md` (gutter 24 px then 32 px, group gap 32 px, one question per slide), `motion.md` (tile press scales to 0.97, slide change fades and slides 24 px over `motion-base`, both removed under reduced motion)
-- [ ] T027 [US4] Refresh the existing previews (Button, Banner, TextField, Toggle, TimelineItem, StepCard, CountdownTimer, IngredientRow, Cover) in `design/reference/components/*/preview.html` for the flat style, and update the cover page in `design/reference/components/Cover/preview.html` to name version 2
-- [ ] T028 [US4] Write `tests/e2e/reference.spec.ts` (Chromium only): open each `design/reference/components/*/preview.html` through a `file://` URL, run axe in light and dark, assert no console errors, and assert Tile and Icons previews list every state and every icon name (depends on T022 to T027)
+- [X] T022 [P] [US4] Create `design/reference/components/Tile/preview.html` and `README.md`: all five states for the `md` and `lg` sizes, the number group closed and open, the day row, with the light and dark toggle used by the other previews
+- [X] T023 [P] [US4] Create `design/reference/components/Icons/preview.html` and `README.md`: every icon at 24, 48 and 96 px with its name and its rule (decorative beside a label, labelled alone), the size drawings for 12, 14 and 16 inch, and the emoji rule with one allowed and one forbidden example
+- [X] T024 [P] [US4] Create `design/reference/components/Progress/preview.html` and `README.md`: positions 1 to 3 of 3
+- [X] T025 [P] [US4] Mark `design/reference/components/Chip/README.md` and `design/reference/components/Stepper/README.md` as "replaced by Tile in v2" and link to Tile
+- [X] T026 [US4] Amend the written rules: `design/reference/copy.md` and `README.md` and `rules.md` ("no emoji" becomes "emoji only as decoration, at most one per message, never in controls, times, amounts or instructions, hidden from screen readers"; the dough ball stays the signature of progress and timing, drawn icons are supporting marks and at most one larger illustration per screen), `layout.md` (gutter 24 px then 32 px, group gap 32 px, one question per slide), `motion.md` (tile press scales to 0.97, slide change fades and slides 24 px over `motion-base`, both removed under reduced motion)
+- [X] T027 [US4] Refresh the existing previews (Button, Banner, TextField, Toggle, TimelineItem, StepCard, CountdownTimer, IngredientRow, Cover) in `design/reference/components/*/preview.html` for the flat style, and update the cover page in `design/reference/components/Cover/preview.html` to name version 2
+- [X] T028 [US4] Write `tests/e2e/reference.spec.ts` (Chromium only): open each `design/reference/components/*/preview.html` through a `file://` URL, run axe in light and dark, assert no console errors, and assert Tile and Icons previews list every state and every icon name (depends on T022 to T027)
 
 ---
 
@@ -151,3 +151,6 @@ description: "Task list for the Minimal Visual Refresh (design system v2)"
 
 - T001 baseline (2026-11-16): lint clean, 218 unit tests, 233 e2e passed and 25 skipped, gzipped JavaScript 26.3 KB of 50 KB.
 - T011: `decor()` takes a name (`decor('pizza')`), not the character, so the emoji live only in `decor.ts`; the contract is updated to match.
+- T023: the Icons preview is generated from `src/ui/components/icons.ts` by `npm run icons:preview` (`scripts/build-icon-preview.mjs`), so it cannot drift.
+- T027: the existing previews take the flat look from `design/components.css` without markup changes; the cover names v2.
+- T028: previews are fragments, so the test renders each inside a page with `tokens.css` and `components.css` (a hidden h1 and h2 give axe a page outline).

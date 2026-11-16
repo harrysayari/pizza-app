@@ -1,3 +1,5 @@
+> **Replaced by Tile in design system v2.** Kept for reference only; new screens use [Tile](../Tile/README.md).
+
 Chip is a single-choice tap target for pizza size, bake day and bake time; it replaces every select box and date picker.
 
 **Markup:** a `<fieldset class="chipset">` with a `<legend>`, and inside it `.chips` holding `label.chip > input[type=radio] + .chip-face`. The radio is the real control, so keyboard, screen readers and the native selected state work with no script. Add `chip-lg` on the label for size chips (display-face number plus a `chip-sub` ball weight).

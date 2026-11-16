@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "deploy": "node scripts/deploy.mjs",
-    "steps": "node --experimental-strip-types --no-warnings scripts/export-step-ids.mjs"
+    "steps": "node --experimental-strip-types --no-warnings scripts/export-step-ids.mjs",
+    "icons:preview": "node --experimental-strip-types --no-warnings scripts/build-icon-preview.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

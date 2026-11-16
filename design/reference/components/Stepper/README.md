@@ -1,3 +1,5 @@
+> **Replaced by Tile in design system v2.** Kept for reference only; new screens use [Tile](../Tile/README.md).
+
 Stepper sets how many pizzas to make with two large round buttons around a big number, so nobody has to type.
 
 **Markup:** `.stepper[role=group]` containing `.stepper-btn` (minus), `.stepper-value` (`aria-live="polite"`), `.stepper-btn` (plus) and an optional `.stepper-unit`.

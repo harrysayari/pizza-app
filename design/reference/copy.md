@@ -11,7 +11,8 @@ Write like a calm friend standing next to you at the counter. Short, direct, spe
 - **Times.** `7:25 pm`, `Fri`, `Sat`. Durations: `Wait 1 hr`, `Wait 18 hr`, `15 min`.
 - **Problems.** Say what is true and offer the next move. `The earliest it can be ready is Sunday 6:00 pm.` Never `Error`, never an apology.
 - **Voice input.** Show what was heard as tags and let the cook fix it with a tap.
-- **No** emoji, exclamation marks, jokes, or cooking cliches in instructions.
+- **No** exclamation marks, jokes, or cooking cliches in instructions.
+- **Emoji (v2).** Decoration only, in short friendly copy such as a heading, an empty state or a confirmation: at most one per message, hidden from screen readers, and the words must make full sense without it. Never in a control, a time, an amount or an instruction. Add one with `decor(name)`; the build rejects emoji anywhere else.
 
 ## Examples
 
