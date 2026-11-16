@@ -14,6 +14,7 @@
 
 - Q: Does tapping a choice move to the next slide by itself? → A: No. Each slide has a clear Next button. Choices are preselected with the usual defaults (14", 4 pizzas), so a quick user taps Next twice. This avoids a wrong tap sending a floury finger onward, and works for screen readers.
 - Q: Are day and time two slides or one? → A: One slide, "When do you want to eat?", with the day first and the time of day below it. That keeps the wizard at three questions.
+- Q: When a cook part way through baking uses "Change choices" and makes the plan again, what happens to their progress? → A: Everything is kept: steps already done and running timers stay, the times of steps not yet done are recalculated, and ticked ingredients reset only if the size or count changed (the existing rule). No warning screen.
 - Q: What counts as a "saved session"? → A: Either a plan already made (reopen on the schedule or the step the user was on, as today) or a wizard left half-answered (reopen on the slide they were on, answers kept).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -102,9 +103,10 @@ After a plan exists, "Change choices" and "Start a new plan" reopen the wizard w
 **Acceptance Scenarios**:
 
 1. **Given** a plan on the schedule, **When** the user taps "Change choices", **Then** the wizard opens on slide 1 with the plan's size, count, day and time already selected.
-2. **Given** the user starts a new plan, **When** they confirm as feature 001 FR-038 requires, **Then** the saved plan is cleared and the wizard starts as on a first visit.
-3. **Given** the page is opened from a shared link that carries a size, count, day and time, **When** it opens, **Then** the wizard shows the last slide with those answers filled, one tap from "Make my plan".
-4. **Given** a shared link that carries only some answers, **When** it opens, **Then** the filled answers are kept and the wizard starts at the first slide that still needs one.
+2. **Given** a plan with steps done and a timer running, **When** the user changes the bake time in the wizard and taps "Make my plan", **Then** the done steps and the running timer stay, and the remaining steps show new times.
+3. **Given** the user starts a new plan, **When** they confirm as feature 001 FR-038 requires, **Then** the saved plan is cleared and the wizard starts as on a first visit.
+4. **Given** the page is opened from a shared link that carries a size, count, day and time, **When** it opens, **Then** the wizard shows the last slide with those answers filled, one tap from "Make my plan".
+5. **Given** a shared link that carries only some answers, **When** it opens, **Then** the filled answers are kept and the wizard starts at the first slide that still needs one.
 
 ---
 
@@ -158,7 +160,7 @@ After a plan exists, "Change choices" and "Start a new plan" reopen the wizard w
 
 **Changing later**
 
-- **FR-022**: "Change choices" on the schedule MUST open the wizard on slide 1 with the plan's current answers selected.
+- **FR-022**: "Change choices" on the schedule MUST open the wizard on slide 1 with the plan's current answers selected. Making the plan again MUST keep the steps already done and any running timers, MUST recalculate the times of the steps not yet done, and MUST reset ticked ingredients only if the size or the count changed (feature 001 FR-014). It MUST NOT ask for confirmation.
 - **FR-023**: Starting a new plan (feature 001 FR-038) MUST clear the saved plan and return to the wizard as on a first visit.
 - **FR-024**: A shared link (feature 001 FR-039) that carries all four answers MUST open the wizard on its last slide with those answers filled. A link that carries some MUST fill them and open the first slide that needs an answer.
 
