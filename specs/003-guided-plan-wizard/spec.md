@@ -196,6 +196,7 @@ After a plan exists, "Change choices" and "Start a new plan" reopen the wizard w
 - "A saved session" means data saved on the same device and browser by the existing save mechanism. Nothing is stored in an account.
 - The wizard replaces the single plan form for everyone, including returning users who tap "Change choices". The old form is removed rather than kept as an alternative.
 - The size and count slides are not skipped for returning users who start a new plan: they see the wizard from slide 1 with the usual defaults.
+- A preselected default (14", 4 pizzas) counts as an answer. So after a sentence or a shared link, "the first slide that still needs an answer" is the "When" slide unless a day and time are both already set, in which case it is the last slide, which is the same slide with its button enabled.
 - Slide titles are written in the friendly, short, imperative voice of the design system's copy rules.
 - Dependencies: feature 001 (choices, defaults, plan, too-soon rule, saved state, say-or-type, shared link, menu), feature 002 only for the unchanged notification prompt, the project design system, and constitution v1.2.1.
 - Out of scope: more questions (for example dough style or hydration), a progress save across devices, and any change to the recipe.
