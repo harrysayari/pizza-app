@@ -1,6 +1,7 @@
 // Schedule screen: plan summary, ingredient lists with tick-off, and the back-timed timeline.
 
 import { formatGrams, isLargeBatch, scaleIngredients } from '../../domain/amounts';
+import { decor } from '../components/decor';
 import type { IngredientGroup } from '../../domain/recipe';
 import { formatClock, formatDuration, formatWeekday, planParts, type PartId, type Plan, type Step } from '../../domain/schedule';
 import { systemClock } from '../../platform/clock';
@@ -167,8 +168,10 @@ export function renderScheduleScreen(state: AppState): HTMLElement {
   append(right, renderTooSoon());
   const first = plan.steps[0];
   const totalMinutes = first ? Math.round((plan.bakeAt - first.startAt) / 60_000) : 0;
+  const stepsHeading = el('h2', undefined, 'Your steps');
+  stepsHeading.insertAdjacentHTML('beforeend', ` ${decor('tomato')}`); // decoration only (feature 004 FR-011)
   right.append(
-    el('h2', undefined, 'Your steps'),
+    stepsHeading,
     el('p', 'tl-total', `Total ${formatDuration(totalMinutes)}, ${first ? windowText(first.startAt, plan.bakeAt) : ''}`),
   );
   append(right, renderStartSteps()); // at the top of the steps, above the parts

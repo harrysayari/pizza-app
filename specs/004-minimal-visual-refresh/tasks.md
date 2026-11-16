@@ -115,10 +115,10 @@ description: "Task list for the Minimal Visual Refresh (design system v2)"
 
 ## Phase 7: Polish and cross-cutting
 
-- [ ] T035 Use `decor()` in a few places only where friendly copy already exists (the wizard's first question in feature 003, the schedule heading, the finished-timer message), never in controls, times or instructions; run the emoji helper test (T013) and the whole suite
-- [ ] T036 Check the budget: `npm run build` keeps gzipped JavaScript within 3 KB of the T001 baseline and under 50 KB (FR-017, SC-004)
-- [ ] T037 Update `CLAUDE.md` (Tile, icons, `decor`, v2 tokens, the emoji rule) and `specs/001-pizza-dough-planner/checklists/coverage.md` and `quickstart.md` for FR-002 (number tiles replace the stepper)
-- [ ] T038 Run the whole of `quickstart.md` for this feature (scenarios 1 to 16)
+- [X] T035 Use `decor()` in a few places only where friendly copy already exists (the wizard's first question in feature 003, the schedule heading, the finished-timer message), never in controls, times or instructions; run the emoji helper test (T013) and the whole suite
+- [X] T036 Check the budget: `npm run build` keeps gzipped JavaScript within 3 KB of the T001 baseline and under 50 KB (FR-017, SC-004)
+- [X] T037 Update `CLAUDE.md` (Tile, icons, `decor`, v2 tokens, the emoji rule) and `specs/001-pizza-dough-planner/checklists/coverage.md` and `quickstart.md` for FR-002 (number tiles replace the stepper)
+- [X] T038 Run the whole of `quickstart.md` for this feature (scenarios 1 to 16)
 - [ ] T039 Owner's real-device checks V1 to V3 from `quickstart.md` on one iPhone and one Android phone (the owner's phones; deploy only after the owner asks)
 - [ ] T040 Run `/speckit-analyze` for features 003 and 004 together and resolve findings above LOW before the final deploy
 
@@ -158,3 +158,6 @@ description: "Task list for the Minimal Visual Refresh (design system v2)"
 - T021: Chip and Stepper are removed from the code, the CSS and the reference page; the settings theme choice uses tiles.
 - T033: text sizes are set in px, so the "200% text" check is done as reflow at 320px (no sideways scroll on any question or the schedule), which is what WCAG 1.4.10 asks.
 - T034: no existing test needed a change for the restyle.
+- T035: two decorations only, both hidden from screen readers: a pizza on the first question and a tomato on "Your steps". None in controls, times, amounts, instructions or the timer.
+- T036: gzipped JavaScript 28.2 KB (baseline 26.3 KB, +1.9 KB with features 003 and 004 together), under the 3 KB allowance and the 50 KB budget.
+- T038: quickstart scenarios 1 to 16 are automated (`tokens-v2`, `icons`, `decor`, `tile`, `design-v2`, `reference`, `a11y` specs) and pass: lint clean, 290 unit tests, 293 e2e passed and 39 skipped (single-browser tests).

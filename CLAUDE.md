@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Pizza Dough Planner: a static, offline-capable phone web app that plans one pizza dough recipe back from a bake time and walks the cook through the steps with timers. TypeScript, Vite, Vitest and Playwright. No runtime dependencies, no backend, no analytics (constitution v1.2.1). The feature spec, plan and task list are in `specs/001-pizza-dough-planner/`.
+Pizza Dough Planner: a static, offline-capable phone web app that plans one pizza dough recipe back from a bake time and walks the cook through the steps with timers. TypeScript, Vite, Vitest and Playwright. No runtime dependencies, no backend, no analytics (constitution v1.2.2). Specs: `specs/001-pizza-dough-planner/` (the app), `002-timer-notifications/`, `003-guided-plan-wizard/` (the Plan screen as three questions), `004-minimal-visual-refresh/` (design system v2: tiles, icons, decorative emoji). Voice input was removed on 2026-11-16 and must not come back (constitution VIII).
 
 ## Commands
 
@@ -17,7 +17,8 @@ Node 22 or newer. Run `npm install` once.
 | `npm run preview` | Serves `dist/` the way a host would (the service worker only registers in a build) |
 | `npm run tokens` | Regenerates `design/tokens.css` from `design/tokens.json` and checks contrast. Never hand-edit `tokens.css` |
 | `npm run deploy` | Runs lint, tests and the build, then uploads `dist/` over SFTP using `.env.deploy` (git-ignored; copy `.env.deploy.example`). `-- --dry-run` uploads nothing. Do not run it unless the user asks |
-| `npm run lint` | `tsc --noEmit` plus `scripts/check-style.mjs` (no literal colours under `src/`) |
+| `npm run lint` | `tsc --noEmit` plus `scripts/check-style.mjs` (no literal colours under `src/`, and no emoji outside `src/ui/components/decor.ts`) |
+| `npm run icons:preview` | Regenerates `design/reference/components/Icons/preview.html` from `src/ui/components/icons.ts` |
 | `npm test` | Vitest unit tests in `tests/unit/` (jsdom) |
 | `npm run steps` | Rewrites `service/src/steps.json` from the recipe steps (a unit test fails if it drifts) |
 | `cd service && vendor/bin/phpunit` | PHP tests for the optional reminder service (needs `composer install` in `service/`) |
@@ -34,8 +35,8 @@ Four layers under `src/`. Dependencies point one way: `ui` and `state` use `doma
 
 - `src/domain/`: pure, deterministic functions with unit tests (recipe, amounts, schedule and `buildPlan`, earliest ready time, timer, running-late estimate, sentence parser, calendar file, saved-state shape). No DOM, no `Date.now()`; the clock is passed in.
 - `src/platform/`: thin adapters over browser APIs (clock, audio, vibration, wake lock, notifications, calendar-file hand-off). There is no speech recognition: voice input was removed on 2026-11-16 because it did not work well, and the constitution (principle VIII) forbids adding it back without an amendment. Each degrades quietly when the API is missing.
-- `src/state/`: the single store (`store.ts`), actions (`actions/plan.ts`, `actions/timer.ts`), persistence to `localStorage` (`persistence.ts`), share-link read and write, and start-up restore (`hydrate.ts`).
-- `src/ui/`: `app.ts` renders the current screen from state; `screens/` (plan, schedule, steps, settings), `components/` (chips, stepper, timers, banner and so on, built from the design system) and `slots/` (menu, too-soon note, sentence box, schedule actions).
+- `src/state/`: the single store (`store.ts`, which also holds `wizard`: the Plan screen's slide and answers so far), actions (`actions/plan.ts`: the draft, `makePlan`, slides; `actions/wizard-history.ts`: the phone's back action moves one question back; `actions/timer.ts`), persistence to `localStorage` (`persistence.ts`), share-link read and write, and start-up restore (`hydrate.ts`).
+- `src/ui/`: `app.ts` renders the current screen from state; `screens/` (plan is a three-question wizard: size, how many, when; then schedule, steps, settings), `components/` (design system v2: `tile.ts` for every single choice including the 1 to 12 number tiles, `icons.ts` our own drawn icons, `decor.ts` the only place emoji may live, `wizard-progress.ts`, timers, banner and so on) and `slots/` (menu, too-soon note, sentence box, schedule actions).
 
 Outside `src/`: `service/` is the optional reminder service (PHP 8.2, SQLite, Web Push; spec 002): `public/api/reminders.php` takes the page's set of timer ends, `send-due.php` runs from cron every minute. It is not part of `dist/`, `config.php` (VAPID private key) is git-ignored, and the app must work fully without it. The page talks to it only when `VITE_VAPID_PUBLIC_KEY` is set at build time (`.env.production`).
 
@@ -47,7 +48,7 @@ Rules that tests enforce: tap targets at least 48 px and 8 px apart, body text 1
 
 Spec Kit v1.0.8 is installed with the `claude` integration (scripts in Python, `script: "py"`). Features are developed through slash-command skills in `.claude/skills/`, normally in this order:
 
-1. `/speckit-constitution`: fill in `.specify/memory/constitution.md` (filled in, v1.2.1). Run it again only to amend a principle.
+1. `/speckit-constitution`: fill in `.specify/memory/constitution.md` (filled in, v1.2.2). Run it again only to amend a principle.
 2. `/speckit-specify`: create a feature spec. Features are numbered sequentially (`feature_numbering: sequential`).
 3. `/speckit-clarify`: resolve underspecified areas in the spec.
 4. `/speckit-plan`: generate design artifacts (`plan.md`).

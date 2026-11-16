@@ -31,7 +31,7 @@ Expected: all green. Details of what is covered: see the table below.
 
 | # | Scenario | How | Expected | Spec |
 |---|----------|-----|----------|------|
-| 1 | Plan | Choose 14", 4 pizzas, Saturday, Dinner; Make my plan | Ball about 310 g, total 1,240 g, ingredients in two groups, schedule ending at Saturday 7:30 pm, first step Friday evening | US1, FR-006 to FR-014 |
+| 1 | Plan | Answer the three questions: 14", 4 pizzas, then Saturday and Dinner; Make my plan (feature 003 wizard) | Ball about 310 g, total 1,240 g, ingredients in two groups, schedule ending at Saturday 7:30 pm, first step Friday evening | US1, FR-006 to FR-014 |
 | 2 | Small batch rounding | Choose 12", 1 pizza | Yeast and honey show one decimal (1.1 g); flour shows whole grams | FR-009 |
 | 3 | Too soon | Set the fake clock to Friday 6 pm, choose Saturday Lunch | Note with the earliest ready time and a one-tap button; no error | US3, FR-013 |
 | 4 | Timer end | Start the 15 min rest, advance the clock 15 min | Sound, vibration where supported, "Time is up" | US2, FR-017 |

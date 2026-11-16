@@ -7,9 +7,9 @@ All 40 requirements have at least one test. Rows marked "added" had no direct te
 
 | FR | Requirement (short) | Tests | Notes |
 |---|---|---|---|
-| FR-001 | Size 12", 14", 16", one tap | `plan.spec.ts` "FR-001: exactly three sizes..." (added); `scenario 2` | added |
-| FR-002 | Pizza count 1 to 12, plus and minus | `plan.spec.ts` "FR-002: the stepper stops at 1..." (added), "the stepper stops at 12" | added |
-| FR-003 | Tomorrow plus weekday names; Lunch, Early dinner, Dinner | `plan.spec.ts` "offers Tomorrow plus six weekday names"; `schedule.test.ts` bake times | |
+| FR-001 | Size 12", 14", 16", one tap (now question 1 of the wizard) | `plan.spec.ts` "FR-001: exactly three sizes..."; `wizard.spec.ts` scenario 1 | updated for feature 003 |
+| FR-002 | Pizza count 1 to 12 by taps, number tiles (amended by feature 004) | `plan.spec.ts` "FR-002: the number tiles offer 1 to 6 and More...", "a number above 6 stays visible..."; `tile.test.ts` | updated for features 003 and 004 |
+| FR-003 | Tomorrow plus weekday names; Lunch, Early dinner, Dinner (question 3) | `plan.spec.ts` "offers Tomorrow plus six weekday names"; `design-v2.spec.ts` FR-007; `schedule.test.ts` bake times | updated for feature 003 |
 | FR-004 | No date picker | `plan.spec.ts` "offers Tomorrow plus six weekday names, never dates" (no `input[type=date]`) | |
 | FR-005 | Optional typed sentence; no voice input (removed 2026-11-16) | `request.test.ts`; `sentence.spec.ts` (scenario 9, and "there is no voice input") | Voice removed 2026-11-16 |
 | FR-006 | Ball weights 280, 310, 350 g | `recipe.test.ts`; `amounts.test.ts` ballGrams; `plan.spec.ts` scenarios 1 and 2 | |
@@ -20,7 +20,7 @@ All 40 requirements have at least one test. Rows marked "added" had no direct te
 | FR-011 | Back-timed schedule, weekday and time, local | `schedule.test.ts`; `plan.spec.ts` scenario 1 | |
 | FR-012 | Recipe order and waits, fridge 16 to 24 h | `schedule.test.ts` (fridge window, chain, `minimumLeadMinutes`); `recipe.test.ts` | |
 | FR-013 | Too soon: earliest time, one tap, no error | `earliest.test.ts`; `too-soon.spec.ts` (scenario 3, chip labels) | |
-| FR-014 | Changes update amounts and times at once | `plan.spec.ts` scenario 2 and US1.2, US1.3 | |
+| FR-014 | Changes update amounts and times on Make my plan (feature 003) | `plan.spec.ts` scenario 2, US1.3, "choices on the plan screen change nothing until Make my plan"; `plan-actions.test.ts` | amended 2026-11-16 |
 | FR-015 | One step per screen: title, text, amounts, position | `steps.spec.ts` "FR-015: a step shows..." (added), "Back goes to the previous step" | added |
 | FR-016 | Countdown for waits of 2 h or less; come-back time for longer | `timer.test.ts`; `steps.spec.ts` "timer controls", scenario 6 | |
 | FR-017 | Sound, vibration, "Time is up" | `steps.spec.ts` scenario 4; `timer.test.ts` fires once | |

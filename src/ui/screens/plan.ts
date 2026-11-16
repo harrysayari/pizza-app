@@ -15,6 +15,7 @@ import {
 import { back, markCurrent, pushSlide } from '../../state/actions/wizard-history';
 import type { AppState } from '../../state/store';
 import { nextSlide as slideAfter, type Slide } from '../../domain/wizard';
+import { decor } from '../components/decor';
 import { icon } from '../components/icons';
 import { dayTiles, renderNumberTiles, renderTileGroup, sizeTiles, timeTiles } from '../components/tile';
 import { renderWizardProgress } from '../components/wizard-progress';
@@ -85,6 +86,8 @@ export function renderPlanScreen(state: AppState): HTMLElement {
   heading.id = 'wizard-question';
   heading.tabIndex = -1;
   heading.textContent = SLIDE_TITLES[slide - 1]!;
+  // One friendly decoration on the first question only (feature 004 FR-011: hidden from screen readers).
+  if (slide === 1) heading.insertAdjacentHTML('beforeend', ` ${decor('pizza')}`);
   body.append(renderWizardProgress({ position: slide, total: SLIDE_COUNT }), heading);
 
   if (slide === 1) {

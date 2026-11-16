@@ -125,9 +125,9 @@ description: "Task list for the Guided Plan Wizard"
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T038 Update `specs/001-pizza-dough-planner/checklists/coverage.md` and `quickstart.md` for FR-001 to FR-005 and FR-014 (the plan form is now the wizard; tests named), and `CLAUDE.md` (the wizard state, the saved `wizard` field, `wizard-history.ts`)
-- [ ] T039 Check the budget and the suite: `npm run build` keeps gzipped JavaScript under 50 KB and within feature 004's 3 KB allowance; lint, all unit tests, all e2e tests in both browsers pass
-- [ ] T040 Run the whole of `quickstart.md` for this feature (scenarios 1 to 20)
+- [X] T038 Update `specs/001-pizza-dough-planner/checklists/coverage.md` and `quickstart.md` for FR-001 to FR-005 and FR-014 (the plan form is now the wizard; tests named), and `CLAUDE.md` (the wizard state, the saved `wizard` field, `wizard-history.ts`)
+- [X] T039 Check the budget and the suite: `npm run build` keeps gzipped JavaScript under 50 KB and within feature 004's 3 KB allowance; lint, all unit tests, all e2e tests in both browsers pass
+- [X] T040 Run the whole of `quickstart.md` for this feature (scenarios 1 to 20)
 - [ ] T041 Owner's real-device checks W1 to W3 from `quickstart.md` on one iPhone and one Android phone (the owner's phones; deploy only after the owner asks)
 - [ ] T042 Run `/speckit-analyze` for features 003 and 004 together and resolve findings above LOW before the deploy
 
@@ -164,3 +164,5 @@ description: "Task list for the Guided Plan Wizard"
 - Voice input was removed during this work at the owner's request (commit 916533d); US4 is typed only.
 - T028: `history.scrollRestoration` is set to manual so the browser does not undo the scroll-to-top when the back action moves to an earlier question. After Make my plan the wizard's history entries remain; a back action on the schedule is ignored (it stays on the schedule).
 - T028 fix: each history entry also records `pdpDepth` (wizard entries pushed below it), so Back only uses the browser history when the previous question is really there; a shared link that opens on the last question no longer leaves the page on Back.
+- T038: spec 001 FR-014 is amended (choices apply on Make my plan) and its coverage and quickstart point at the wizard tests.
+- T040: quickstart scenarios 1 to 20 are automated in `wizard.spec.ts`, `plan.spec.ts`, `sentence.spec.ts`, `resume.spec.ts`, `design-v2.spec.ts`, `a11y.spec.ts` and `privacy.spec.ts`; all pass in Chromium and WebKit.
