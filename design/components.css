@@ -61,10 +61,11 @@ button, input { font: inherit; color: inherit; }
   cursor: pointer;
   transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
-.btn-primary { background: var(--tomato); color: var(--on-tomato); border-color: var(--tomato-pressed); box-shadow: var(--shadow-key-tomato); }
-.btn-primary:active, .btn-primary.is-pressed { background: var(--tomato-pressed); box-shadow: 0 1px 0 0 var(--tomato-pressed); transform: translateY(3px); }
-.btn-secondary { background: var(--surface-raised); color: var(--ink); border-color: var(--border-strong); box-shadow: var(--shadow-key-neutral); }
-.btn-secondary:active, .btn-secondary.is-pressed { background: var(--surface-sunken); box-shadow: 0 0 0 0 var(--border); transform: translateY(3px); }
+/* v2: flat. The main button is a pill; pressing darkens it and scales it a touch. */
+.btn-primary { background: var(--tomato); color: var(--on-tomato); border-color: var(--tomato); border-radius: var(--radius-pill); }
+.btn-primary:active, .btn-primary.is-pressed { background: var(--tomato-pressed); border-color: var(--tomato-pressed); transform: scale(0.98); }
+.btn-secondary { background: transparent; color: var(--ink); border-color: var(--border-strong); border-width: 1.5px; border-radius: var(--radius-pill); }
+.btn-secondary:active, .btn-secondary.is-pressed { background: var(--surface-sunken); transform: scale(0.98); }
 .btn[disabled], .btn[aria-disabled="true"] {
   background: var(--surface-sunken);
   color: var(--ink-muted);
@@ -76,6 +77,93 @@ button, input { font: inherit; color: inherit; }
 }
 .btn.is-focus { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .btn-block { display: flex; width: 100%; }
+
+/* ---------- Tile (radio), design system v2 ---------- */
+/* One tile style for every single choice: size, number, day and time. The radio input covers the tile.
+   Selected = heavier tomato edge, soft fill AND a tick, never colour alone. */
+.tileset { border: 0; display: grid; gap: var(--space-3); min-width: 0; }
+.tileset legend { padding: 0; margin-bottom: var(--space-3); font-weight: 700; }
+.tiles { display: grid; gap: var(--tap-gap); }
+.tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tiles-row { display: flex; flex-wrap: wrap; }
+.tiles-row .tile { flex: 1 0 auto; min-width: 72px; }
+.tile { position: relative; display: block; min-width: var(--tap-min); }
+.tile input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+button.tile { appearance: none; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: inherit; }
+.tile-face {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-1);
+  min-height: var(--tile-md);
+  padding: var(--space-3) var(--space-2);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  color: var(--ink);
+  text-align: center;
+  transition: transform var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+}
+.tile-lg .tile-face { min-height: var(--tile-lg); }
+.tile-md .tile-face { min-height: var(--tile-md); }
+.tile-main { font-size: 18px; line-height: 24px; font-weight: 700; }
+.tile-lg .tile-main { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 600; }
+.tile-sub { font-size: 16px; line-height: 20px; color: var(--ink-muted); }
+.tile-face .icon { color: var(--ink); }
+.tile-check {
+  display: none;
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  border-radius: var(--radius-pill);
+  background: var(--tomato);
+  color: var(--on-tomato);
+}
+.tile-check::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  width: 6px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.tile input:checked + .tile-face, .tile-face.is-selected {
+  border: 2px solid var(--tomato);
+  background: var(--tomato-soft);
+}
+.tile input:checked + .tile-face .tile-check, .tile-face.is-selected .tile-check { display: block; }
+.tile input:active + .tile-face, button.tile:active .tile-face, .tile-face.is-pressed { transform: scale(0.97); }
+.tile input:disabled { cursor: not-allowed; }
+.tile input:disabled + .tile-face, .tile-face.is-disabled {
+  background: var(--surface-sunken);
+  color: var(--ink-muted);
+  border-style: dashed;
+}
+.tile input:focus-visible + .tile-face, button.tile:focus-visible .tile-face, .tile-face.is-focus { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+button.tile:focus-visible { outline: none; }
+.tile-more .tile-main { font-size: 16px; }
+
+/* ---------- Progress (wizard), design system v2 ---------- */
+.progress { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.progress-text { color: var(--ink-muted); font-weight: 700; }
+.progress-dots { display: inline-flex; align-items: center; gap: var(--space-2); }
+.progress-dots i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+  background: transparent;
+}
+.progress-dots i.is-done { background: var(--dough); }
+.progress-dots i.is-current { width: 18px; height: 18px; background: var(--dough); border-color: var(--ink); border-width: 2px; }
 
 /* ---------- Chip (radio) ---------- */
 .chipset { border: 0; display: grid; gap: var(--space-2); min-width: 0; }
@@ -293,7 +381,7 @@ button, input { font: inherit; color: inherit; }
 .pause-bars { display: inline-block; width: 12px; height: 16px; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
 
 /* ---------- Banner ---------- */
-.banner { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); padding: var(--space-4); border: 2px solid var(--semolina-text); border-radius: var(--radius-md); background: var(--semolina-soft); color: var(--ink); }
+.banner { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); padding: var(--space-4); border: 2px solid var(--semolina-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); background: var(--semolina-soft); color: var(--ink); }
 .banner-icon { color: var(--semolina-text); }
 .banner-title { font-weight: 700; color: var(--semolina-text); }
 .banner-body { display: grid; gap: var(--space-2); min-width: 0; }

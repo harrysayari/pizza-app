@@ -20,7 +20,7 @@
   --semolina-text: #7A4E00;
   --dough: #F3E3C3;
   --focus-ring: #1F55B5;
-  --shadow-raised: 0 1px 2px #26211D1F, 0 6px 16px #26211D14;
+  --shadow-raised: 0 1px 2px #26211D0F, 0 4px 12px #26211D0A;
   --shadow-key-tomato: 0 4px 0 0 #8E2A17;
   --shadow-key-neutral: 0 3px 0 0 #DDD3C2;
   color-scheme: light;
@@ -46,7 +46,7 @@
     --semolina-text: #F2C76B;
     --dough: #D9BE8E;
     --focus-ring: #8DB6FF;
-    --shadow-raised: 0 1px 2px #00000080, 0 6px 16px #00000059;
+    --shadow-raised: 0 1px 2px #00000059, 0 4px 12px #00000040;
     --shadow-key-tomato: 0 4px 0 0 #A33F2B;
     --shadow-key-neutral: 0 3px 0 0 #3A332D;
     color-scheme: dark;
@@ -72,7 +72,7 @@
   --semolina-text: #F2C76B;
   --dough: #D9BE8E;
   --focus-ring: #8DB6FF;
-  --shadow-raised: 0 1px 2px #00000080, 0 6px 16px #00000059;
+  --shadow-raised: 0 1px 2px #00000059, 0 4px 12px #00000040;
   --shadow-key-tomato: 0 4px 0 0 #A33F2B;
   --shadow-key-neutral: 0 3px 0 0 #3A332D;
   color-scheme: dark;
@@ -87,12 +87,19 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
+  --space-9: 96px;
   --tap-min: 48px;
   --tap-comfort: 56px;
   --tap-gap: 8px;
+  --tile-md: 64px;
+  --tile-lg: 112px;
+  --icon-sm: 24px;
+  --icon-md: 48px;
+  --icon-lg: 96px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 20px;
+  --radius-xl: 28px;
   --radius-pill: 999px;
   --z-base: 0;
   --z-sticky: 10;
@@ -135,6 +142,20 @@
   font-size: 20px;
   line-height: 26px;
   font-weight: 600;
+}
+
+.question {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
 }
 
 .body {
