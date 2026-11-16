@@ -1,18 +1,25 @@
 // US1 actions: choices, making the plan, ticking ingredients, returning to Plan.
-// The store's `request` only ever holds a complete request. Choices made before a day and a time
-// exist live in `pending`, tied to the request they were started from.
+// Feature 003: the plan screen is a wizard. Its answers so far live in `wizard.draft` (saved with the rest of
+// the state), and nothing is built until "Make my plan". Making the plan again keeps done steps, timers and
+// snoozes, and resets ticks only when the size or count changed (spec 003 FR-022, clarification A).
 
+import { isTooSoon } from '../../domain/earliest';
 import { buildPlan, type Plan, type Request } from '../../domain/schedule';
-import { TIME_CHOICES, type PizzaSize, type TimeChoiceId } from '../../domain/recipe';
+import { TIME_CHOICES, type TimeChoiceId } from '../../domain/recipe';
+import {
+  defaultDraft,
+  draftFromRequest,
+  nextSlide as next,
+  prevSlide as prev,
+  sanitizeDraft,
+  type Draft,
+  type Slide,
+} from '../../domain/wizard';
 import { systemClock, localDateOf, type Clock } from '../../platform/clock';
 import { store as appStore, type RequestState, type Store } from '../store';
 
-export interface Choices {
-  size: PizzaSize;
-  pizzas: number;
-  day: string | null;
-  time: TimeChoiceId | null;
-}
+/** The four answers; the same shape as the wizard's draft. */
+export type Choices = Draft;
 
 export interface OfferedDay {
   /** YYYY-MM-DD */
@@ -22,9 +29,6 @@ export interface OfferedDay {
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-const DEFAULT_CHOICES: Choices = { size: 14, pizzas: 4, day: null, time: null };
-
-let pending: { base: RequestState | null; choices: Choices } | null = null;
 
 /** Tomorrow plus the next six days, by weekday name. Never dates. */
 export function offeredDays(now: number): OfferedDay[] {
@@ -37,17 +41,19 @@ export function offeredDays(now: number): OfferedDay[] {
   return out;
 }
 
-/** The choices to show: pending ones, else the saved request, else the defaults. */
-export function currentChoices(store: Store = appStore, now: number = systemClock.now()): Choices {
+/**
+ * The answers to work from: the wizard's draft on the plan screen; elsewhere (for example the too-soon banner
+ * on the schedule) the current plan's request, so a change keeps the size and count.
+ */
+function baseDraft(store: Store): Draft {
   const s = store.getState();
-  const offered = new Set(offeredDays(now).map((d) => d.value));
-  const raw: Choices =
-    pending && pending.base === s.request
-      ? pending.choices
-      : s.request
-        ? { ...s.request }
-        : { ...DEFAULT_CHOICES };
-  return { ...raw, day: raw.day !== null && offered.has(raw.day) ? raw.day : null };
+  if (s.progress.screen !== 'plan' && s.request !== null) return draftFromRequest(s.request);
+  return s.wizard.draft;
+}
+
+/** The choices to show, with any answer that is no longer valid (a day that has passed) cleared. */
+export function currentChoices(store: Store = appStore, now: number = systemClock.now()): Choices {
+  return sanitizeDraft(baseDraft(store), offeredDays(now).map((d) => d.value));
 }
 
 export function getPlan(store: Store = appStore): Plan | null {
@@ -65,41 +71,27 @@ function ticksFor(store: Store, next: Request): Record<string, boolean> {
   return sameAmounts ? store.getState().ticked : {};
 }
 
-/** Change one or more choices. Once a plan exists it is rebuilt at once (FR-014). */
-export function setRequest(
-  patch: Partial<Choices>,
-  store: Store = appStore,
-  clock: Clock = systemClock,
-): void {
-  const now = clock.now();
-  const merged: Choices = { ...currentChoices(store, now), ...patch };
-  const s = store.getState();
-
-  if (!complete(merged)) {
-    pending = { base: s.request, choices: merged };
-    store.update({}); // choices are not in the store state; ask the shell to re-render
-    return;
-  }
-
-  pending = null;
-  const request: RequestState = { ...merged };
-  const ticked = ticksFor(store, request);
-  if (s.plan !== null) {
-    const plan = buildPlan(request, now);
-    store.update({ request, plan, bakeAt: plan.bakeAt, fridgeMinutes: plan.fridgeMinutes, ticked });
-  } else {
-    store.update({ request, ticked });
-  }
+/** Change one or more answers. Only the draft changes; the plan is built by makePlan. */
+export function setRequest(patch: Partial<Choices>, store: Store = appStore, clock: Clock = systemClock): void {
+  const draft: Draft = { ...currentChoices(store, clock.now()), ...patch };
+  store.update({ wizard: { ...store.getState().wizard, draft } });
 }
 
-/** Build the plan from the current choices and show the schedule. */
+/** True when the answers are complete but leave too little time (the too-soon banner shows instead). */
+export function draftIsTooSoon(store: Store = appStore, clock: Clock = systemClock): boolean {
+  const now = clock.now();
+  const c = currentChoices(store, now);
+  if (!complete(c)) return false;
+  return isTooSoon(now, c.day, TIME_CHOICES.find((t) => t.id === c.time)!);
+}
+
+/** Build the plan from the answers and show the schedule. Nothing happens while incomplete or too soon. */
 export function makePlan(store: Store = appStore, clock: Clock = systemClock): void {
   const now = clock.now();
   const choices = currentChoices(store, now);
-  if (!complete(choices)) return;
+  if (!complete(choices) || draftIsTooSoon(store, clock)) return;
   const request: RequestState = { ...choices };
   const plan = buildPlan(request, now);
-  pending = null;
   store.update({
     request,
     plan,
@@ -107,7 +99,27 @@ export function makePlan(store: Store = appStore, clock: Clock = systemClock): v
     fridgeMinutes: plan.fridgeMinutes,
     ticked: ticksFor(store, request),
     progress: { ...store.getState().progress, screen: 'schedule' },
+    wizard: { slide: 1, draft: defaultDraft() },
   });
+}
+
+/** Back to the wizard on its first question, with the plan's answers filled in. */
+export function changeChoices(store: Store = appStore): void {
+  const s = store.getState();
+  const draft = s.request !== null ? draftFromRequest(s.request) : s.wizard.draft;
+  store.update({ progress: { ...s.progress, screen: 'plan' }, wizard: { slide: 1, draft } });
+}
+
+export function goToSlide(slide: Slide, store: Store = appStore): void {
+  store.update({ wizard: { ...store.getState().wizard, slide } });
+}
+
+export function nextSlide(store: Store = appStore): void {
+  goToSlide(next(store.getState().wizard.slide), store);
+}
+
+export function prevSlide(store: Store = appStore): void {
+  goToSlide(prev(store.getState().wizard.slide), store);
 }
 
 export function toggleTick(id: string, store: Store = appStore): void {
@@ -117,10 +129,6 @@ export function toggleTick(id: string, store: Store = appStore): void {
   store.update({ ticked });
 }
 
-/** Back to Plan with the choices kept. */
-export function changeChoices(store: Store = appStore): void {
-  store.update({ progress: { ...store.getState().progress, screen: 'plan' } });
-}
 
 /** Display text for a time choice's clock, "6:00" style, no am or pm. */
 export function timeChoiceSub(id: TimeChoiceId): string {

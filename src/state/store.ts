@@ -1,3 +1,5 @@
+import { defaultDraft, type Draft, type Slide } from '../domain/wizard';
+
 // Core app state. Story actions live in src/state/actions/*; this file only holds the shape,
 // the defaults and the get/subscribe/update mechanics.
 
@@ -35,6 +37,12 @@ export interface Progress {
   currentStepId: string | null;
 }
 
+/** Feature 003: the plan screen's wizard, the slide it is on and the answers so far. */
+export interface WizardState {
+  slide: Slide;
+  draft: Draft;
+}
+
 export interface AppState {
   request: RequestState | null;
   bakeAt: number | null;
@@ -48,6 +56,7 @@ export interface AppState {
   timer: TimerData | null;
   preferences: Preferences;
   progress: Progress;
+  wizard: WizardState;
 }
 
 export type Listener = (state: AppState) => void;
@@ -70,6 +79,7 @@ export function initialState(): AppState {
     timer: null,
     preferences: { muted: false, keepScreenOn: true, theme: 'system' },
     progress: { screen: 'plan', currentStepId: null },
+    wizard: { slide: 1, draft: defaultDraft() },
   };
 }
 

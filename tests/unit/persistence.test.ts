@@ -289,3 +289,52 @@ describe('timer notifications (spec 002)', () => {
     expect(store.getState().snoozes).toEqual({});
   });
 });
+
+describe('the wizard (feature 003, contracts/saved-wizard.md)', () => {
+  const onPlan = (wizard: AppState['wizard']): AppState => ({ ...initialState(), wizard });
+  const saved = () => JSON.parse(storage.getItem(STORAGE_KEY) ?? '{}');
+
+  it('round-trips the slide and the answers so far while the plan screen is showing', () => {
+    save(onPlan({ slide: 2, draft: { size: 16, pizzas: 6, day: '2026-11-21', time: null } }), env());
+    flush();
+    expect(saved().version).toBe(1);
+    expect(saved().wizard).toEqual({ slide: 2, size: 16, pizzas: 6, day: '2026-11-21' });
+    expect(load(env())!.wizard).toEqual({ slide: 2, draft: { size: 16, pizzas: 6, day: '2026-11-21', time: null } });
+  });
+
+  it('is not written once the user is on the schedule or the steps', () => {
+    save({ ...fullState(), wizard: { slide: 3, draft: { size: 16, pizzas: 6, day: null, time: null } } }, env());
+    flush();
+    expect(saved().wizard).toBeUndefined();
+  });
+
+  it('the default wizard alone stores nothing', () => {
+    save(initialState(), env());
+    flush();
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('reads bad parts as their defaults and keeps the good ones', () => {
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        preferences: { muted: false, keepScreenOn: true, theme: 'system' },
+        wizard: { slide: 7, size: 13, pizzas: 40, day: 'Saturday', time: 'brunch' },
+      }),
+    );
+    expect(load(env())!.wizard).toEqual({ slide: 1, draft: { size: 14, pizzas: 4, day: null, time: null } });
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ version: 1, preferences: { muted: false, keepScreenOn: true, theme: 'system' }, wizard: { slide: 3, pizzas: 9, time: 'lunch' } }),
+    );
+    expect(load(env())!.wizard).toEqual({ slide: 3, draft: { size: 14, pizzas: 9, day: null, time: 'lunch' } });
+  });
+
+  it('an older save without the field, or an unreadable field, loads with no wizard', () => {
+    storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, preferences: { muted: false, keepScreenOn: true, theme: 'system' } }));
+    expect(load(env())!.wizard).toBeNull();
+    storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, preferences: { muted: false, keepScreenOn: true, theme: 'system' }, wizard: 'slide 2' }));
+    expect(load(env())!.wizard).toBeNull();
+  });
+});

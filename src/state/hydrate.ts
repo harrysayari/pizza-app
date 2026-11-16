@@ -5,7 +5,8 @@
 import { planFromSaved, restoreTimer } from '../domain/saved';
 import { localDateOf, systemClock, type Clock } from '../platform/clock';
 import { openStepFromNotification } from './actions/notify';
-import { setRequest } from './actions/plan';
+import { goToSlide, offeredDays, setRequest } from './actions/plan';
+import { defaultDraft, draftFromRequest, sanitizeDraft } from '../domain/wizard';
 import { setMuted } from './actions/timer';
 import { forgetReminders } from './actions/notify';
 import { clearAll, clearPlan, flush, load, save, type PersistEnv } from './persistence';
@@ -17,8 +18,6 @@ export interface HydrateEnv extends PersistEnv {
   /** The page address. Defaults to location.href. */
   url?: string;
 }
-
-const DEFAULT_DRAFT = { size: 14 as const, pizzas: 4, day: null, time: null };
 
 /** A shared link that arrived while a plan was already saved: the user is asked which to keep. */
 let sharedChoice: LinkChoices | null = null;
@@ -39,9 +38,9 @@ function stripLink(): void {
   }
 }
 
-/** Put the plan screen's draft choices back to the defaults. */
-function resetDraft(store: Store, env: HydrateEnv): void {
-  setRequest({ ...DEFAULT_DRAFT }, store, clockOf(env));
+/** Put the wizard back on its first question with the default answers. */
+function resetDraft(store: Store, _env: HydrateEnv): void {
+  store.update({ wizard: { slide: 1, draft: defaultDraft() } });
 }
 
 function clearPlanState(store: Store): void {
@@ -82,6 +81,8 @@ function applyLink(link: LinkChoices, store: Store, env: HydrateEnv, replacePlan
     resetDraft(store, env);
   }
   setRequest({ ...link }, store, clockOf(env));
+  // A default counts as an answer, so the first question still needing one is always the last slide.
+  goToSlide(3, store);
 }
 
 /** The user's answer to "Open the shared plan or keep your current one?". */
@@ -101,6 +102,12 @@ function restore(store: Store, env: HydrateEnv, now: number): boolean {
   if (saved.request !== null) {
     patch.request = saved.request;
     patch.ticked = saved.ticked;
+    patch.wizard = { slide: 1, draft: draftFromRequest(saved.request) };
+  }
+  // Feature 003: a wizard left half answered comes back on its slide; a day no longer offered is cleared.
+  if (saved.wizard !== null && saved.progress.screen === 'plan') {
+    const days = offeredDays(now).map((d) => d.value);
+    patch.wizard = { slide: saved.wizard.slide, draft: sanitizeDraft(saved.wizard.draft, days) };
   }
   if (saved.request !== null && saved.bakeAt !== null && saved.fridgeMinutes !== null) {
     const inputs = { request: saved.request, bakeAt: saved.bakeAt, fridgeMinutes: saved.fridgeMinutes };

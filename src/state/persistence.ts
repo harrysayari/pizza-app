@@ -2,6 +2,7 @@
 // wrapped: with no storage, a blocked one or a full one, the app keeps working and just forgets.
 // The step list is never stored; see src/domain/saved.ts.
 
+import { clampSlide, defaultDraft } from '../domain/wizard';
 import { systemClock, type Clock } from '../platform/clock';
 import {
   initialState,
@@ -11,6 +12,7 @@ import {
   type RequestState,
   type Screen,
   type TimerData,
+  type WizardState,
 } from './store';
 
 export const STORAGE_KEY = 'pdp:v1';
@@ -39,6 +41,8 @@ export interface Loaded {
   timer: TimerData | null;
   preferences: Preferences;
   progress: Progress;
+  /** Feature 003: the wizard as saved; days are checked against the offered days on restore. */
+  wizard: WizardState | null;
 }
 
 function storageOf(env: PersistEnv): StorageLike | null {
@@ -88,6 +92,27 @@ function readTimer(v: unknown): TimerData | null {
   if (typeof remaining !== 'number' || !Number.isInteger(remaining) || remaining < 0) return null;
   if (state === 'running' && endAt === 0) return null;
   return { stepId: v.stepId, state, endAt, remainingMs: remaining, alerted: v.alerted === true, ...(v.ack === true ? { ack: true } : {}) };
+}
+
+/** Feature 003 (contracts/saved-wizard.md): each bad part falls back to its default; a non-object is absent. */
+function readWizard(v: unknown): WizardState | null {
+  if (!isObject(v)) return null;
+  const d = defaultDraft();
+  const p = v.pizzas;
+  return {
+    slide: clampSlide(v.slide),
+    draft: {
+      size: v.size === 12 || v.size === 14 || v.size === 16 ? v.size : d.size,
+      pizzas: typeof p === 'number' && Number.isInteger(p) && p >= 1 && p <= 12 ? p : d.pizzas,
+      day: typeof v.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.day) ? v.day : null,
+      time: v.time === 'lunch' || v.time === 'early' || v.time === 'dinner' ? v.time : null,
+    },
+  };
+}
+
+function isDefaultWizard(w: WizardState): boolean {
+  const d = defaultDraft();
+  return w.slide === 1 && w.draft.size === d.size && w.draft.pizzas === d.pizzas && w.draft.day === null && w.draft.time === null;
 }
 
 function readProgress(v: unknown): Progress {
@@ -145,6 +170,7 @@ function parse(raw: string | null): Loaded | null {
     timer: readTimer(obj.timer),
     preferences,
     progress: readProgress(obj.progress),
+    wizard: readWizard(obj.wizard),
   };
 }
 
@@ -172,6 +198,7 @@ function isEmpty(s: AppState): boolean {
     Object.keys(s.doneAt).length === 0 &&
     Object.keys(s.snoozes).length === 0 &&
     s.timer === null &&
+    (s.progress.screen !== 'plan' || isDefaultWizard(s.wizard)) &&
     p.muted === d.muted &&
     p.keepScreenOn === d.keepScreenOn &&
     p.theme === d.theme &&
@@ -204,6 +231,11 @@ function serialise(s: AppState, now: number): string {
   }
   out.preferences = s.preferences;
   out.progress = s.progress;
+  // Feature 003: the wizard is saved only while the plan screen shows it.
+  if (s.progress.screen === 'plan' && !isDefaultWizard(s.wizard)) {
+    const { size, pizzas, day, time } = s.wizard.draft;
+    out.wizard = { slide: s.wizard.slide, size, pizzas, ...(day !== null ? { day } : {}), ...(time !== null ? { time } : {}) };
+  }
   return JSON.stringify(out);
 }
 

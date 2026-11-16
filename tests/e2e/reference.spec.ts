@@ -1,3 +1,4 @@
+// @ts-nocheck -- reads the preview files with node:fs (no Node type packages are installed; no new dependencies)
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
