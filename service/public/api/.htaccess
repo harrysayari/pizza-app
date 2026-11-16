@@ -1,2 +1,2 @@
-# Only reminders.php answers here. Methods other than PUT and DELETE are refused by the script.
+# Apache only (the DreamPress host is nginx and ignores this file). Only reminders.php answers here.
 Options -Indexes

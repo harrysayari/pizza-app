@@ -29,7 +29,7 @@ test.describe('reminder service client (Android Chrome)', () => {
 
   test('a running timer is registered, and pausing replaces it with an empty set', async ({ page, context }) => {
     const bodies: { subscription: { endpoint: string }; reminders: { stepId: string; endAt: number; silent: boolean }[] }[] = [];
-    await page.route('**/api/reminders', async (route) => {
+    await page.route('**/api/reminders.php', async (route) => {
       bodies.push(JSON.parse(route.request().postData() ?? '{}'));
       await route.fulfill({ status: 204 });
     });
@@ -49,7 +49,7 @@ test.describe('reminder service client (Android Chrome)', () => {
 
   test('turning notifications off tells the service to forget the device', async ({ page, context }) => {
     const calls: { method: string; body: string }[] = [];
-    await page.route('**/api/reminders', async (route) => {
+    await page.route('**/api/reminders.php', async (route) => {
       calls.push({ method: route.request().method(), body: route.request().postData() ?? '' });
       await route.fulfill({ status: 204 });
     });
@@ -61,7 +61,7 @@ test.describe('reminder service client (Android Chrome)', () => {
   });
 
   test('service down: one plain line, and the app keeps working (FR-016)', async ({ page, context }) => {
-    await page.route('**/api/reminders', (route) => route.abort());
+    await page.route('**/api/reminders.php', (route) => route.abort());
     await setup(page, context);
     await turnOn(page);
     await nextSteps(page, 1);

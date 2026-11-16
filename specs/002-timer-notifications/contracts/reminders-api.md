@@ -1,6 +1,6 @@
 # Contract: Reminder service HTTP API
 
-Base path: `/pizza/api/` on the same origin as the app (relative URL `./api/reminders` from the app page; constitution and `check-budget` forbid root-absolute URLs). All bodies are JSON, `Content-Type: application/json`, under 2 KB. No cookies, no login, no CORS (same origin). Replies never contain user data.
+Base path: `/pizza/api/` on the same origin as the app (relative URL `./api/reminders.php` from the app page; constitution and `check-budget` forbid root-absolute URLs). All bodies are JSON, `Content-Type: application/json`, under 2 KB. No cookies, no login, no CORS (same origin). Replies never contain user data.
 
 ## `PUT api/reminders`
 Replace the full set of reminders for one subscription. Idempotent. An empty `reminders` array cancels everything for it.

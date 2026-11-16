@@ -89,7 +89,7 @@ export function turnOff(store: Store = appStore): void {
 // everything above keeps working on the page's own timers. ----
 
 const VAPID_KEY = (import.meta.env?.VITE_VAPID_PUBLIC_KEY as string | undefined) ?? '';
-const ENDPOINT = './api/reminders';
+const ENDPOINT = './api/reminders.php';
 /** Whether this build has a reminder service to talk to (it needs the public key). */
 export const reminderServiceEnabled = (): boolean => VAPID_KEY !== '';
 let lastSent: Reminder[] | null = null;

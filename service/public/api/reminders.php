@@ -3,7 +3,9 @@
 // The service's own files live in PDP_SERVICE_DIR, two folders above this one by default.
 declare(strict_types=1);
 
-$service = getenv('PDP_SERVICE_DIR') ?: dirname(__DIR__, 2) . '/pdp-reminders';
+// Preferred home: a private folder in the account's home directory, outside every website folder.
+$home = dirname(__DIR__, 3) . '/pdp-reminders';
+$service = getenv('PDP_SERVICE_DIR') ?: (is_dir($home) ? $home : dirname(__DIR__, 2) . '/pdp-reminders');
 require $service . '/vendor/autoload.php';
 
 use Pdp\{Api, Config, Steps, Store, Validator};
