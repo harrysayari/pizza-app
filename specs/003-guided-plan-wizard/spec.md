@@ -30,7 +30,7 @@ A home cook opens the page for the first time, with nothing saved on the device.
 **Acceptance Scenarios**:
 
 1. **Given** the device has nothing saved, **When** the page opens, **Then** it shows only the first question (size), not the whole form, with 14" preselected.
-2. **Given** the size slide, **When** the user taps Next, **Then** the count slide shows with 4 preselected, and a plus and minus control for 1 to 12.
+2. **Given** the size slide, **When** the user taps Next, **Then** the count slide shows with 4 preselected, as number tiles 1 to 6 with a "More" tile for 7 to 12.
 3. **Given** the count slide, **When** the user taps Next, **Then** the "When" slide shows the day choices (Tomorrow and the next six days by weekday name) and the three times of day, with none preselected.
 4. **Given** the "When" slide with no day or time chosen, **When** the user looks at the main button, **Then** it is disabled and says what is still missing (for example "Choose a day and a time").
 5. **Given** a day and a time are chosen, **When** the user taps "Make my plan", **Then** the plan is made and the schedule screen is shown.
@@ -129,7 +129,7 @@ After a plan exists, "Change choices" and "Start a new plan" reopen the wizard w
 
 - **FR-001**: On a first visit (nothing saved), the Plan screen MUST be a wizard that shows one question at a time, in this order: size, count, then when.
 - **FR-002**: The size slide MUST offer 12", 14" and 16" as single-tap choices, with 14" preselected.
-- **FR-003**: The count slide MUST offer a stepper for 1 to 12 pizzas without typing, with 4 preselected.
+- **FR-003**: The count slide MUST offer the numbers 1 to 12 by taps, without typing, with 4 preselected, using the number tiles of feature 004 (FR-006): 1 to 6 shown, and a "More" tile for 7 to 12. It MUST NOT use plus and minus buttons.
 - **FR-004**: The "When" slide MUST show the day choices first (Tomorrow and the next six days by weekday name) and the three times of day below them, all single-tap, with neither a day nor a time preselected. The product MUST NOT use a date picker.
 - **FR-005**: Slides 1 and 2 MUST have a Next button that is always enabled. Slide 3 MUST have a main button that is disabled until both a day and a time are chosen, and that says what is missing while it is disabled.
 - **FR-006**: Choosing an answer MUST NOT move to the next slide by itself.
@@ -166,7 +166,7 @@ After a plan exists, "Change choices" and "Start a new plan" reopen the wizard w
 
 **Quality**
 
-- **FR-025**: The wizard MUST use the design system tokens and components, and the existing chip, stepper, button, banner and text field components. It MUST NOT introduce new colours or text sizes outside the tokens.
+- **FR-025**: The wizard MUST use the design system tokens and components as updated by feature 004 (tiles, icons, progress indicator, buttons, banner and text field), and MUST follow its minimalist rules: one question per slide, generous space, and decorative icons only. It MUST NOT introduce new colours or text sizes outside the tokens.
 - **FR-026**: Every control MUST meet the tap size (48 px, 8 px apart), text size (16 px body), contrast and focus rules of feature 001 FR-030 to FR-033, in light and dark appearances.
 - **FR-027**: The slide change MUST respect the reduced-motion setting by changing slides without sliding.
 - **FR-028**: The wizard MUST work fully offline after the first load and MUST NOT send any request of its own, so the existing privacy rules (feature 001 FR-029) still hold.
@@ -198,5 +198,5 @@ After a plan exists, "Change choices" and "Start a new plan" reopen the wizard w
 - The size and count slides are not skipped for returning users who start a new plan: they see the wizard from slide 1 with the usual defaults.
 - A preselected default (14", 4 pizzas) counts as an answer. So after a sentence or a shared link, "the first slide that still needs an answer" is the "When" slide unless a day and time are both already set, in which case it is the last slide, which is the same slide with its button enabled.
 - Slide titles are written in the friendly, short, imperative voice of the design system's copy rules.
-- Dependencies: feature 001 (choices, defaults, plan, too-soon rule, saved state, say-or-type, shared link, menu), feature 002 only for the unchanged notification prompt, the project design system, and constitution v1.2.1.
+- Dependencies: feature 004 (the minimalist look, tiles and icons; build it first or together), feature 001 (choices, defaults, plan, too-soon rule, saved state, say-or-type, shared link, menu), feature 002 only for the unchanged notification prompt, the project design system, and constitution v1.2.1.
 - Out of scope: more questions (for example dough style or hydration), a progress save across devices, and any change to the recipe.

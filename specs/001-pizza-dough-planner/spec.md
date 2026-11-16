@@ -159,7 +159,7 @@ The cook can close the page and return later to the same plan and timers, share 
 **Inputs**
 
 - **FR-001**: Users MUST be able to choose a pizza size of 12", 14" or 16" with one tap each.
-- **FR-002**: Users MUST be able to set the number of pizzas from 1 to 12 using plus and minus buttons, without typing.
+- **FR-002**: Users MUST be able to set the number of pizzas from 1 to 12 using taps, without typing. (Originally plus and minus buttons; replaced by number tiles in feature 004, FR-006.)
 - **FR-003**: Users MUST be able to choose a bake day from "Tomorrow" and the following weekday names, and a ready-to-bake time of Lunch (12:30 pm), Early dinner (6:00 pm) or Dinner (7:30 pm), all by tapping.
 - **FR-004**: The product MUST NOT ask users to use a date picker.
 - **FR-005**: Users MAY say or type one sentence that sets the same choices; the understood choices MUST be shown visibly and be editable, and MUST NOT replace the tap choices. Where the browser sends speech to its vendor to recognise it, the mic button MUST say so in one line, and typing MUST always work.
