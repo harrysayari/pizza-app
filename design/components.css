@@ -88,6 +88,11 @@ button, input { font: inherit; color: inherit; }
 .tiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tiles-row { display: flex; flex-wrap: wrap; }
 .tiles-row .tile { flex: 1 0 auto; min-width: 72px; }
+/* Full-width rows (time of day): icon, name, clock, tick. Fits any width, even with enlarged phone text. */
+.tiles-stack { grid-template-columns: minmax(0, 1fr); }
+.tiles-stack .tile-face { grid-template-columns: auto minmax(0, 1fr) auto auto; justify-items: start; align-items: center; column-gap: var(--space-4); padding: var(--space-3) var(--space-4); text-align: left; }
+.tiles-stack .tile-sub { justify-self: end; }
+.tiles-stack .tile-check { position: relative; top: auto; right: auto; }
 .tile { position: relative; display: block; min-width: var(--tap-min); }
 .tile input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
 button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radius-xl); background: none; font: inherit; color: inherit; cursor: pointer; text-align: inherit; }
@@ -103,9 +108,12 @@ button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radi
   border-radius: var(--radius-xl);
   background: var(--surface-raised);
   color: var(--ink);
+  min-width: 0;
   text-align: center;
   transition: transform var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
+/* Text wraps inside its tile and never sticks out, even with enlarged phone text. */
+.tile-main, .tile-sub { max-width: 100%; overflow-wrap: anywhere; }
 .tile-lg .tile-face { min-height: var(--tile-lg); }
 .tile-md .tile-face { min-height: var(--tile-md); }
 .tile-main { font-size: 18px; line-height: 24px; font-weight: 700; }
@@ -154,7 +162,7 @@ button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radi
 .icon-sm { width: var(--icon-sm); height: var(--icon-sm); }
 .icon-md { width: var(--icon-md); height: var(--icon-md); }
 .icon-lg { width: var(--icon-lg); height: var(--icon-lg); }
-.icon-size { width: 72px; height: 72px; --icon-accent: var(--tomato-soft); }
+.icon-size { width: 100%; max-width: 72px; height: auto; --icon-accent: var(--tomato-soft); }
 .icon .i-accent { fill: var(--icon-accent); }
 .icon .i-solid { fill: currentColor; stroke: none; }
 .icon .i-dough { fill: var(--dough); }

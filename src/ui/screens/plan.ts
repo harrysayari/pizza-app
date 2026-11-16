@@ -131,8 +131,8 @@ export function renderPlanScreen(state: AppState): HTMLElement {
       renderTileGroup({
         legend: 'Time',
         name: 'time',
-        size: 'lg',
-        columns: 3,
+        size: 'md',
+        columns: 'stack',
         selected: choices.time,
         options: timeTiles(),
         onChange: (time) => setRequest({ time: time as TimeChoiceId }),

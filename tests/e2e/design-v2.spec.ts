@@ -139,3 +139,29 @@ test('reflow: at 320px nothing scrolls sideways on any question or the schedule'
   await page.getByRole('button', { name: 'Make my plan' }).click();
   expect(await sideways()).toBe(false);
 });
+
+// Enlarged phone text (or a zoomed display) works like a much narrower screen. 260px is about 390px with text
+// at 150%. Nothing may stick out of its tile or button, and no button may be squeezed onto several lines.
+test('enlarged text: at 260px every tile and button holds its content', async ({ page }) => {
+  await open(page, 260, 640);
+  const problems = () =>
+    page.evaluate(() => {
+      const out: string[] = [];
+      document.querySelectorAll<HTMLElement>('.tile-face, .btn').forEach((box) => {
+        const b = box.getBoundingClientRect();
+        box.querySelectorAll<HTMLElement>('*').forEach((child) => {
+          const c = child.getBoundingClientRect();
+          if (c.width > 0 && (c.left < b.left - 1 || c.right > b.right + 1)) out.push(`"${(child.textContent ?? '').trim() || child.tagName}" sticks out of "${(box.textContent ?? '').trim()}"`);
+        });
+        if (box.matches('.btn') && b.height > 80) out.push(`button "${(box.textContent ?? '').trim()}" is ${Math.round(b.height)}px tall`);
+      });
+      if (document.documentElement.scrollWidth > window.innerWidth) out.push('the page scrolls sideways');
+      return out;
+    });
+  expect(await problems()).toEqual([]);
+  await nextButton(page).click();
+  await page.getByRole('button', { name: 'More' }).click();
+  expect(await problems()).toEqual([]);
+  await nextButton(page).click();
+  expect(await problems()).toEqual([]);
+});

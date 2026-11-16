@@ -88,7 +88,7 @@ The design system's reference page shows every token, icon and component of the 
 ### Edge Cases
 
 - **Dark appearance**: the lighter look must stay readable in a dim kitchen: surfaces are not pure black and white, and icons keep enough contrast.
-- **Large system text size**: tiles and slides must still work when the user enlarges the text, by growing or wrapping instead of clipping.
+- **Large system text size**: tiles and slides must still work when the user enlarges the text, by growing or wrapping instead of clipping. Nothing may stick out of a tile or button, and the main button is never squeezed beside Back (tested at 260px, about 390px with text at 150%).
 - **Reduced motion**: any small decorative motion (a slice that bobs, a tile that lifts) is removed. Colour and shape changes still show a selection.
 - **Emoji not available**: a device with no emoji font shows nothing wrong, because emojis are never needed to read the page.
 - **Windows or older Android emoji**: if an emoji is drawn very differently, no layout breaks, because emojis sit in text flow only and never in fixed boxes.
@@ -111,7 +111,7 @@ The design system's reference page shows every token, icon and component of the 
 
 - **FR-005**: The size choice MUST be three tiles. Each shows a simple round drawing whose diameter increases with the size, the size in inches, and the ball weight in grams in small text.
 - **FR-006**: The number of pizzas MUST be chosen with number tiles: 1 to 6 are always shown, and one "More" tile reveals 7 to 12. The product MUST NOT use plus and minus buttons for this choice and MUST NOT ask the user to type. Feature 001 FR-002 is amended to say so.
-- **FR-007**: The time-of-day choice MUST be three tiles with a small drawing each (sun high for Lunch, sun low for Early dinner, moon for Dinner), the name and the clock time. The day choice MUST remain tap tiles with text only.
+- **FR-007**: The time-of-day choice MUST be three tiles with a small drawing each (sun high for Lunch, sun low for Early dinner, moon for Dinner), the name and the clock time, shown as full-width rows so they fit any width and enlarged phone text (changed 2026-11-17 after the three-across layout overflowed on a phone). The day choice MUST remain tap tiles with text only.
 - **FR-008**: Every tile MUST show its selected state by more than colour (for example a visible tick mark and a heavier outline), and MUST have default, pressed, selected, disabled and focus states.
 
 **Icons and emojis**

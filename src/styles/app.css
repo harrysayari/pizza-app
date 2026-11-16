@@ -140,9 +140,10 @@
 .slide .question:focus { outline: none; }
 .slide .question:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .wizard-hint { margin-top: calc(var(--space-4) * -1); }
-.wizard-actions { display: flex; gap: var(--tap-gap); align-items: stretch; }
-.wizard-actions .btn-secondary { flex: none; }
-.wizard-actions .btn-block { flex: 1; }
+/* The main action is full width and first; Back sits full width below it, so neither is ever squeezed. */
+.wizard-actions { display: grid; gap: var(--space-3); }
+.wizard-actions .btn { width: 100%; }
+.wizard-actions .btn-primary { order: -1; }
 .tiles-more[hidden] { display: none; }
 @media (min-width: 768px) {
   .slide .question { font-size: 40px; line-height: 48px; }

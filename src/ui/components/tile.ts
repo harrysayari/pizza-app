@@ -21,7 +21,7 @@ export interface TileGroupProps {
   options: readonly TileOption[];
   selected: string | null;
   size: 'md' | 'lg';
-  columns: 3 | 4 | 'row';
+  columns: 3 | 4 | 'row' | 'stack';
   onChange: (value: string) => void;
   /** Hide the legend visually (still read by screen readers) when a heading already asks the question. */
   legendHidden?: boolean;
@@ -35,7 +35,7 @@ function span(className: string, text?: string): HTMLSpanElement {
 }
 
 function gridClass(columns: TileGroupProps['columns']): string {
-  return columns === 'row' ? 'tiles tiles-row' : `tiles tiles-${columns}`;
+  return `tiles tiles-${columns}`;
 }
 
 function tile(name: string, o: TileOption, size: 'md' | 'lg', checked: boolean, onChange: (v: string) => void): HTMLLabelElement {
