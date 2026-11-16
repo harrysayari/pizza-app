@@ -17,7 +17,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeF
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { askpassScript, buildBatch, judgeSite, listFiles, parseEnv, readConfig } from './deploy-lib.mjs';
+import { askpassScript, buildBatch, staleBuildFiles, judgeSite, listFiles, parseEnv, readConfig } from './deploy-lib.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const DIST = join(ROOT, 'dist');
@@ -111,6 +111,23 @@ const target = `${config.user}@${config.host}`;
 const reuse = ['-o', `ControlPath=${socket}`];
 let exitCode = 0;
 
+// After a good upload, delete hashed scripts and styles from earlier builds (assets/index-<hash>.js or .css).
+// Nothing else is removed. A failure here is reported but never fails the deploy.
+function removeOldBuildFiles() {
+  const sftpIn = (lines) => {
+    const file = join(work, 'cleanup.txt');
+    writeFileSync(file, lines.join('\n') + '\n', { mode: 0o600 });
+    return spawnSync('sftp', ['-P', String(config.port), ...reuse, '-o', 'ControlMaster=no', '-b', file, target], { encoding: 'utf8' });
+  };
+  const listing = sftpIn([`ls -1 "${config.remoteDir}/assets"`]);
+  if (listing.status !== 0) return console.log('deploy: could not list old files; skipped the clean-up.');
+  const names = listing.stdout.split('\n').map((l) => l.trim().split('/').pop()).filter((n) => n && !n.startsWith('sftp>'));
+  const stale = staleBuildFiles(names, files);
+  if (stale.length === 0) return console.log('deploy: no old build files to remove.');
+  const done = sftpIn(stale.map((f) => `rm "${config.remoteDir}/${f}"`));
+  console.log(done.status === 0 ? `deploy: removed ${stale.length} old build file(s): ${stale.join(', ')}` : 'deploy: some old files could not be removed (harmless).');
+}
+
 try {
   // A stored password is handed to ssh through SSH_ASKPASS: a small helper answers the password prompt
   // from an environment variable. Nothing to install, and the password is not written to disk.
@@ -135,6 +152,7 @@ try {
     exitCode = 1;
   } else {
     console.log('\ndeploy: upload finished.');
+    removeOldBuildFiles();
   }
   spawnSync('ssh', [...reuse, '-O', 'exit', target], { stdio: 'ignore' });
 } finally {

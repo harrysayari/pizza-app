@@ -101,6 +101,18 @@ export function buildBatch(files, localDir, remoteDir) {
   return lines.join('\n') + '\n';
 }
 
+/**
+ * Old build leftovers on the server: hashed scripts and styles in assets/ (index-<hash>.js or .css)
+ * that the current build no longer has. Fonts, other files and odd names are never listed.
+ */
+export function staleBuildFiles(remoteAssetNames, currentFiles) {
+  const current = new Set(currentFiles);
+  return remoteAssetNames
+    .filter((n) => /^index-[A-Za-z0-9_-]+\.(js|css)$/.test(n) && !current.has(`assets/${n}`))
+    .map((n) => `assets/${n}`)
+    .sort();
+}
+
 /** Checks on the published site after an upload. Each result is { ok, text }. */
 export function judgeSite({ indexStatus, swStatus, swCacheControl }) {
   return [

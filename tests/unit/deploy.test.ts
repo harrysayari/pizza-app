@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { askpassScript, buildBatch, judgeSite, listFiles, orderForUpload, parseEnv, readConfig } from '../../scripts/deploy-lib.mjs';
+import { askpassScript, buildBatch, staleBuildFiles, judgeSite, listFiles, orderForUpload, parseEnv, readConfig } from '../../scripts/deploy-lib.mjs';
 
 const good = { SFTP_HOST: 'sftp.example.com', SFTP_USER: 'pizza', SFTP_REMOTE_DIR: 'pizza' };
 
@@ -81,5 +81,16 @@ describe('askpassScript', () => {
     expect(script).toContain('*assword*');
     expect(script).toContain('exit 1');
     expect(script).not.toMatch(/mN7|password=/i);
+  });
+});
+
+describe('staleBuildFiles', () => {
+  const now = ['assets/index-NEW.js', 'assets/index-NEW.css', 'assets/font-A.woff2', 'index.html'];
+  it('lists only old hashed scripts and styles that are no longer part of the build', () => {
+    const remote = ['index-NEW.js', 'index-OLD1.js', 'index-OLD2.css', 'index-NEW.css', 'font-OLD.woff2', 'notes.txt'];
+    expect(staleBuildFiles(remote, now)).toEqual(['assets/index-OLD1.js', 'assets/index-OLD2.css']);
+  });
+  it('never lists a file of the current build or anything with an odd name', () => {
+    expect(staleBuildFiles(['index-NEW.js', 'index-"x".js', 'index-a\\b.js'], now)).toEqual([]);
   });
 });
