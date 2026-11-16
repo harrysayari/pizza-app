@@ -90,3 +90,22 @@ export async function expectNoAxeViolations(page: Page): Promise<void> {
   }
   await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
 }
+
+/**
+ * Feature 004 FR-011, SC-006: emojis are decoration only. Every .emoji is hidden from screen readers, and once
+ * they are removed no pictograph is left in the page's visible text.
+ */
+export async function expectEmojiIsDecoration(page: Page): Promise<void> {
+  const problems = await page.evaluate(() => {
+    const out: string[] = [];
+    document.querySelectorAll('.emoji').forEach((el) => {
+      if (el.getAttribute('aria-hidden') !== 'true') out.push(`.emoji "${el.textContent}" is not aria-hidden`);
+    });
+    const clone = document.body.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('.emoji, script, style, svg').forEach((el) => el.remove());
+    const left = (clone.textContent ?? '').match(/\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/gu);
+    if (left) out.push(`emoji outside .emoji: ${left.join(' ')}`);
+    return out;
+  });
+  expect(problems, problems.join('\n')).toEqual([]);
+}

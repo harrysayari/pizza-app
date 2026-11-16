@@ -31,18 +31,18 @@ description: "Task list for the Minimal Visual Refresh (design system v2)"
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the baseline: run lint, unit tests, the full e2e suite and `npm run build`; write the gzipped JavaScript size (26.3 KB at the time of the plan) and the pass counts under "Notes" at the end of this file, so the 3 KB growth limit (FR-017, SC-004) can be checked at the end
+- [X] T001 Record the baseline: run lint, unit tests, the full e2e suite and `npm run build`; write the gzipped JavaScript size (26.3 KB at the time of the plan) and the pass counts under "Notes" at the end of this file, so the 3 KB growth limit (FR-017, SC-004) can be checked at the end
 
 ---
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T002 [P] Write the failing unit test `tests/unit/tokens-v2.test.ts`: `design/tokens.json` has `space-9` = 96px, `radius-xl` = 28px, `tile-md` = 64px, `tile-lg` = 112px, `icon-sm` = 24px, `icon-md` = 48px, `icon-lg` = 96px, text styles `question` (Fraunces 32px/40px, weight 500) and `eyebrow` (Atkinson 16px/24px, weight 700), a `shadow-raised` lighter than v1, no new colour token, `version` = "2.0.0"; and the contrast check in `scripts/build-tokens.mjs` still passes for every text and non-text pair in light and dark
-- [ ] T003 Edit `design/tokens.json` to add and change those tokens and set the version to 2.0.0, then run `npm run tokens` so `design/tokens.css` is regenerated (depends on T002; the test passes)
-- [ ] T004 [P] Add the Tile styles to `design/components.css`: `.tileset`, `.tiles`, `.tiles-3`, `.tiles-4`, `.tiles-row`, `.tile`, `.tile-face`, `.tile-main`, `.tile-sub`, `.tile-check`, `.tile-md`, `.tile-lg`; the radio input covers the tile and is visually hidden; flat, `radius-xl`, 1.5px `border-strong` edge; selected = 2px `tomato` edge on `tomato-soft` plus the tick; pressed = scale 0.97 over `motion-fast`; disabled; `:focus-visible` ring; mirror classes `is-pressed`, `is-selected`, `is-disabled`, `is-focus`; text 16px or more; tiles at least 48px in both directions with `tap-gap` between them
-- [ ] T005 Add the Progress styles to `design/components.css`: `.progress`, `.progress-text`, `.progress-dots` with `is-done`, `is-current` (dough-ball dots from the existing `dough` and `dough-ball` tokens; the current one is larger as well as darker)
-- [ ] T006 Make the global look flatter in `design/components.css` and `src/styles/app.css`: `.btn` loses the key shadows (primary uses `tomato`, then `tomato-pressed` when pressed; the main button is `radius-pill`), banners use the lighter `shadow-raised`, gutter is `space-5` from 360 to 430 px and `space-6` from 431 px, gap between groups `space-6`, `.screen > h1` becomes the quiet `eyebrow` style (depends on T003)
-- [ ] T007 Checkpoint: run the whole suite and `npm run build` after T003 to T006. Fix only through tokens and CSS (not by changing what a test checks) until everything that passed in T001 still passes
+- [X] T002 [P] Write the failing unit test `tests/unit/tokens-v2.test.ts`: `design/tokens.json` has `space-9` = 96px, `radius-xl` = 28px, `tile-md` = 64px, `tile-lg` = 112px, `icon-sm` = 24px, `icon-md` = 48px, `icon-lg` = 96px, text styles `question` (Fraunces 32px/40px, weight 500) and `eyebrow` (Atkinson 16px/24px, weight 700), a `shadow-raised` lighter than v1, no new colour token, `version` = "2.0.0"; and the contrast check in `scripts/build-tokens.mjs` still passes for every text and non-text pair in light and dark
+- [X] T003 Edit `design/tokens.json` to add and change those tokens and set the version to 2.0.0, then run `npm run tokens` so `design/tokens.css` is regenerated (depends on T002; the test passes)
+- [X] T004 [P] Add the Tile styles to `design/components.css`: `.tileset`, `.tiles`, `.tiles-3`, `.tiles-4`, `.tiles-row`, `.tile`, `.tile-face`, `.tile-main`, `.tile-sub`, `.tile-check`, `.tile-md`, `.tile-lg`; the radio input covers the tile and is visually hidden; flat, `radius-xl`, 1.5px `border-strong` edge; selected = 2px `tomato` edge on `tomato-soft` plus the tick; pressed = scale 0.97 over `motion-fast`; disabled; `:focus-visible` ring; mirror classes `is-pressed`, `is-selected`, `is-disabled`, `is-focus`; text 16px or more; tiles at least 48px in both directions with `tap-gap` between them
+- [X] T005 Add the Progress styles to `design/components.css`: `.progress`, `.progress-text`, `.progress-dots` with `is-done`, `is-current` (dough-ball dots from the existing `dough` and `dough-ball` tokens; the current one is larger as well as darker)
+- [X] T006 Make the global look flatter in `design/components.css` and `src/styles/app.css`: `.btn` loses the key shadows (primary uses `tomato`, then `tomato-pressed` when pressed; the main button is `radius-pill`), banners use the lighter `shadow-raised`, gutter is `space-5` from 360 to 430 px and `space-6` from 431 px, gap between groups `space-6`, `.screen > h1` becomes the quiet `eyebrow` style (depends on T003)
+- [X] T007 Checkpoint: run the whole suite and `npm run build` after T003 to T006. Fix only through tokens and CSS (not by changing what a test checks) until everything that passed in T001 still passes
 
 ---
 
@@ -52,12 +52,12 @@ description: "Task list for the Minimal Visual Refresh (design system v2)"
 
 **Independent Test**: unit tests for the registry and helper pass; the style check rejects an emoji outside `decor.ts`; the reference page (US4) shows the icons.
 
-- [ ] T008 [P] [US2] Write the failing unit test `tests/unit/icons.test.ts`: the registry has exactly pizza-slice, pizza, tomato, olive, basil, oil-drop, sun-high, sun-low, moon, tick, back, more; `icon(name)` returns an inline SVG with `aria-hidden="true"` and `focusable="false"`; with `label` it has `role="img"` and `aria-label` and no `aria-hidden`; sizes `sm`, `md`, `lg` map to 24, 48 and 96; an unknown name throws; no output contains a hex or `rgb` colour (only `currentColor` and CSS variables); `pizzaOfSize(12 | 14 | 16)` draws a circle whose diameter is the inches times 4 (48, 56, 64)
-- [ ] T009 [P] [US2] Write the failing unit test `tests/unit/decor.test.ts`: `decor('🍕')` returns `<span class="emoji" aria-hidden="true">🍕</span>`; and a test for `findEmoji(text)` exported from `scripts/check-style.mjs` (returns the emoji and its position; ignores digits, `©` and `×`; returns nothing for plain text)
-- [ ] T010 [US2] Implement `src/ui/components/icons.ts`: the 12 icons drawn on a 24 by 24 grid, stroke 2, round caps and joins, `currentColor`; `icon(name, { size, label, accent })` and `pizzaOfSize`; accent only through the `--icon-accent` custom property (depends on T008)
-- [ ] T011 [US2] Implement `src/ui/components/decor.ts` (the only file under `src/` allowed to contain an emoji) and `findEmoji` in `scripts/check-style.mjs`; make `npm run lint` fail on an emoji anywhere else under `src/` (depends on T009)
-- [ ] T012 [US2] Add the icon styles to `design/components.css`: `.icon`, `.icon-sm`, `.icon-md`, `.icon-lg`, accent classes `.icon-tomato` and `.icon-basil` that set `--icon-accent` from tokens, and `.emoji` (inline, no layout effect); no literal colours
-- [ ] T013 [P] [US2] Add the helper `expectEmojiIsDecoration(page)` to `tests/e2e/helpers.ts`: every `.emoji` is `aria-hidden`, and after removing all `.emoji` from a cloned DOM no pictographic character remains in the visible text (SC-006); call it from `tests/e2e/a11y.spec.ts` on every screen it already visits
+- [X] T008 [P] [US2] Write the failing unit test `tests/unit/icons.test.ts`: the registry has exactly pizza-slice, pizza, tomato, olive, basil, oil-drop, sun-high, sun-low, moon, tick, back, more; `icon(name)` returns an inline SVG with `aria-hidden="true"` and `focusable="false"`; with `label` it has `role="img"` and `aria-label` and no `aria-hidden`; sizes `sm`, `md`, `lg` map to 24, 48 and 96; an unknown name throws; no output contains a hex or `rgb` colour (only `currentColor` and CSS variables); `pizzaOfSize(12 | 14 | 16)` draws a circle whose diameter is the inches times 4 (48, 56, 64)
+- [X] T009 [P] [US2] Write the failing unit test `tests/unit/decor.test.ts`: `decor('🍕')` returns `<span class="emoji" aria-hidden="true">🍕</span>`; and a test for `findEmoji(text)` exported from `scripts/check-style.mjs` (returns the emoji and its position; ignores digits, `©` and `×`; returns nothing for plain text)
+- [X] T010 [US2] Implement `src/ui/components/icons.ts`: the 12 icons drawn on a 24 by 24 grid, stroke 2, round caps and joins, `currentColor`; `icon(name, { size, label, accent })` and `pizzaOfSize`; accent only through the `--icon-accent` custom property (depends on T008)
+- [X] T011 [US2] Implement `src/ui/components/decor.ts` (the only file under `src/` allowed to contain an emoji) and `findEmoji` in `scripts/check-style.mjs`; make `npm run lint` fail on an emoji anywhere else under `src/` (depends on T009)
+- [X] T012 [US2] Add the icon styles to `design/components.css`: `.icon`, `.icon-sm`, `.icon-md`, `.icon-lg`, accent classes `.icon-tomato` and `.icon-basil` that set `--icon-accent` from tokens, and `.emoji` (inline, no layout effect); no literal colours
+- [X] T013 [P] [US2] Add the helper `expectEmojiIsDecoration(page)` to `tests/e2e/helpers.ts`: every `.emoji` is `aria-hidden`, and after removing all `.emoji` from a cloned DOM no pictographic character remains in the visible text (SC-006); call it from `tests/e2e/a11y.spec.ts` on every screen it already visits
 
 **Checkpoint**: icon and emoji rules enforced; US4 can show them.
 
@@ -149,4 +149,5 @@ description: "Task list for the Minimal Visual Refresh (design system v2)"
 
 ## Notes
 
-(Fill in at T001: baseline pass counts and gzipped JavaScript size.)
+- T001 baseline (2026-11-16): lint clean, 218 unit tests, 233 e2e passed and 25 skipped, gzipped JavaScript 26.3 KB of 50 KB.
+- T011: `decor()` takes a name (`decor('pizza')`), not the character, so the emoji live only in `decor.ts`; the contract is updated to match.

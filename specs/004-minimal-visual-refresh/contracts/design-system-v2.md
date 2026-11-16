@@ -39,10 +39,10 @@ icon(name: IconName, options?: { size?: 'sm' | 'md' | 'lg'; label?: string; acce
 ## Emoji API
 
 ```ts
-decor(char: string): string  // '<span class="emoji" aria-hidden="true">🍕</span>'
+decor(name: DecorName): string  // decor('pizza') → '<span class="emoji" aria-hidden="true">🍕</span>'
 ```
 
-The only place an emoji may appear in `src/`. `scripts/check-style.mjs` fails the build on one anywhere else.
+Callers pass a name (`pizza`, `tomato`, `olive`, `basil`, `oil`, `flour`, `fire`), so the emoji characters themselves live only in `src/ui/components/decor.ts`, the one file under `src/` allowed to contain them. `scripts/check-style.mjs` fails the build on one anywhere else.
 
 ## Progress
 

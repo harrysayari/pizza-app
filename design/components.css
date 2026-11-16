@@ -150,6 +150,20 @@ button.tile { appearance: none; padding: 0; border: 0; background: none; font: i
 button.tile:focus-visible { outline: none; }
 .tile-more .tile-main { font-size: 16px; }
 
+/* ---------- Icons and emoji, design system v2 ---------- */
+.icon { display: inline-block; flex: none; vertical-align: middle; --icon-accent: transparent; }
+.icon-sm { width: var(--icon-sm); height: var(--icon-sm); }
+.icon-md { width: var(--icon-md); height: var(--icon-md); }
+.icon-lg { width: var(--icon-lg); height: var(--icon-lg); }
+.icon-size { width: 72px; height: 72px; --icon-accent: var(--tomato-soft); }
+.icon .i-accent { fill: var(--icon-accent); }
+.icon .i-solid { fill: currentColor; stroke: none; }
+.icon .i-dough { fill: var(--dough); }
+.icon-tomato { --icon-accent: var(--tomato-soft); color: var(--tomato); }
+.icon-basil { --icon-accent: var(--basil-soft); color: var(--basil); }
+/* Decorative emoji sit in running text only and never change the layout. */
+.emoji { display: inline; font-style: normal; margin-inline: 0.15em; }
+
 /* ---------- Progress (wizard), design system v2 ---------- */
 .progress { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .progress-text { color: var(--ink-muted); font-weight: 700; }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoAxeViolations, expectTapTargets, expectTextSizes, useFakeClock } from './helpers';
+import { expectEmojiIsDecoration, expectNoAxeViolations, expectTapTargets, expectTextSizes, useFakeClock } from './helpers';
 
 // Quickstart scenario 13 (FR-030 to FR-036, SC-008) and the reduced-motion rule (FR-035).
 // Sunday 15 Nov 2026, 10:00 local. Tomorrow dinner bakes Monday 7:30 pm; the first step starts Sunday 7:37 pm.
@@ -32,6 +32,7 @@ async function openSteps(page: Page): Promise<void> {
 async function checkScreen(page: Page): Promise<void> {
   await expectTapTargets(page);
   await expectTextSizes(page);
+  await expectEmojiIsDecoration(page);
   await expectNoAxeViolations(page);
 }
 
