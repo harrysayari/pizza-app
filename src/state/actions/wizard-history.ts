@@ -26,10 +26,16 @@ function slideIn(state: unknown): Slide | null {
   return n === 1 || n === 2 || n === 3 ? clampSlide(n) : null;
 }
 
+/** How many wizard entries this session pushed below the current one (0 when it is the first). */
+function depthIn(state: unknown): number {
+  const d = (state as { pdpDepth?: unknown } | null)?.pdpDepth;
+  return typeof d === 'number' && Number.isInteger(d) && d > 0 ? d : 0;
+}
+
 /** A new entry for the question the user is moving to. */
 export function pushSlide(slide: Slide, h: HistoryLike | null = browserHistory()): void {
   try {
-    h?.pushState({ pdpSlide: slide }, '');
+    if (h) h.pushState({ pdpSlide: slide, pdpDepth: depthIn(h.state) + 1 }, '');
   } catch {
     // Without history the in-page Back button still works.
   }
@@ -38,16 +44,20 @@ export function pushSlide(slide: Slide, h: HistoryLike | null = browserHistory()
 /** Mark the entry the user is on, so going back to it lands on this question. */
 export function markCurrent(slide: Slide, h: HistoryLike | null = browserHistory()): void {
   try {
-    h?.replaceState({ pdpSlide: slide }, '');
+    if (h) h.replaceState({ pdpSlide: slide, pdpDepth: depthIn(h.state) }, '');
   } catch {
     // As above.
   }
 }
 
-/** The in-page Back button: use the browser history when it holds this question, else just move back. */
+/**
+ * The in-page Back button. When the entry below this one is the previous question (this session pushed it),
+ * go back in the browser history so the phone's back action and this button agree. Otherwise (for example a
+ * shared link that opened on the last question) move back in place: the browser's back would leave the page.
+ */
 export function back(store: Store = appStore, h: HistoryLike | null = browserHistory()): void {
   const slide = store.getState().wizard.slide;
-  if (h !== null && slide > 1 && slideIn(h.state) === slide) {
+  if (h !== null && slide > 1 && slideIn(h.state) === slide && depthIn(h.state) > 0) {
     try {
       h.back(); // the popstate handler moves the wizard
       return;
@@ -56,6 +66,7 @@ export function back(store: Store = appStore, h: HistoryLike | null = browserHis
     }
   }
   prevSlide(store);
+  markCurrent(store.getState().wizard.slide, h);
 }
 
 let installed = false;

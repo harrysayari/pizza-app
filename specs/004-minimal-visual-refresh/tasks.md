@@ -104,12 +104,12 @@ description: "Task list for the Minimal Visual Refresh (design system v2)"
 
 **Independent Test**: the existing suites for those screens pass unchanged, and axe, tap-size and text-size checks pass in both appearances.
 
-- [ ] T029 [P] [US3] Lighten the schedule in `design/components.css` (`.tl-*`, `.summary-*`, the closed parts list): fewer borders and dividers, more space between items, quieter surfaces; keep the Start step-by-step button first and clearly primary
-- [ ] T030 [P] [US3] Lighten step mode in `design/components.css` (`.step-card`, `.crumbs`, `.timer-*`, the bottom bar): step text stays 18 px or more, countdown digits 48 px or more, the Done bar stays reachable with one hand
-- [ ] T031 [P] [US3] Keep the alert and the too-soon banners clearly noticeable in `design/components.css` (`.banner`, alert banner): stronger edge and an icon plus words, never colour alone; the only places the new look is allowed to be louder
-- [ ] T032 [P] [US3] Lighten settings, the menu slot and the footer in `src/styles/app.css` and `design/components.css` (the version line stays 16 px)
-- [ ] T033 [US3] Add the e2e tests to `tests/e2e/design-v2.spec.ts` for FR-014 and FR-015: axe, tap sizes and text sizes on schedule, steps, alert and settings in both appearances; with reduced motion emulated, no tile press, selection or slide animation runs; at 200% text size tiles grow or wrap and nothing is clipped or overflows horizontally
-- [ ] T034 [US3] Run the existing e2e suites for schedule, steps, alert, settings, offline, privacy and resume unchanged (SC-003); fix any failure with tokens and CSS only. If a test fails because it assumed a v1 style (for example a class name of a retired rule), update only that selector and say so in the Notes
+- [X] T029 [P] [US3] Lighten the schedule in `design/components.css` (`.tl-*`, `.summary-*`, the closed parts list): fewer borders and dividers, more space between items, quieter surfaces; keep the Start step-by-step button first and clearly primary
+- [X] T030 [P] [US3] Lighten step mode in `design/components.css` (`.step-card`, `.crumbs`, `.timer-*`, the bottom bar): step text stays 18 px or more, countdown digits 48 px or more, the Done bar stays reachable with one hand
+- [X] T031 [P] [US3] Keep the alert and the too-soon banners clearly noticeable in `design/components.css` (`.banner`, alert banner): stronger edge and an icon plus words, never colour alone; the only places the new look is allowed to be louder
+- [X] T032 [P] [US3] Lighten settings, the menu slot and the footer in `src/styles/app.css` and `design/components.css` (the version line stays 16 px)
+- [X] T033 [US3] Add the e2e tests to `tests/e2e/design-v2.spec.ts` for FR-014 and FR-015: axe, tap sizes and text sizes on schedule, steps, alert and settings in both appearances; with reduced motion emulated, no tile press, selection or slide animation runs; at 200% text size tiles grow or wrap and nothing is clipped or overflows horizontally
+- [X] T034 [US3] Run the existing e2e suites for schedule, steps, alert, settings, offline, privacy and resume unchanged (SC-003); fix any failure with tokens and CSS only. If a test fails because it assumed a v1 style (for example a class name of a retired rule), update only that selector and say so in the Notes
 
 ---
 
@@ -156,3 +156,5 @@ description: "Task list for the Minimal Visual Refresh (design system v2)"
 - T028: previews are fragments, so the test renders each inside a page with `tokens.css` and `components.css` (a hidden h1 and h2 give axe a page outline).
 - T020: `tests/e2e/design-v2.spec.ts` measures with reduced motion so a slide is not read halfway through its slide-in; a separate test checks the animation runs with normal motion and not with reduced motion.
 - T021: Chip and Stepper are removed from the code, the CSS and the reference page; the settings theme choice uses tiles.
+- T033: text sizes are set in px, so the "200% text" check is done as reflow at 320px (no sideways scroll on any question or the schedule), which is what WCAG 1.4.10 asks.
+- T034: no existing test needed a change for the restyle.

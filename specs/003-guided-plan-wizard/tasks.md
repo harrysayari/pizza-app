@@ -163,3 +163,4 @@ description: "Task list for the Guided Plan Wizard"
 - T033/T034 were done with US1 because the sentence box must land on the "When" slide and show what it understood there.
 - Voice input was removed during this work at the owner's request (commit 916533d); US4 is typed only.
 - T028: `history.scrollRestoration` is set to manual so the browser does not undo the scroll-to-top when the back action moves to an earlier question. After Make my plan the wizard's history entries remain; a back action on the schedule is ignored (it stays on the schedule).
+- T028 fix: each history entry also records `pdpDepth` (wizard entries pushed below it), so Back only uses the browser history when the previous question is really there; a shared link that opens on the last question no longer leaves the page on Back.

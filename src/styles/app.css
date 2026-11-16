@@ -63,7 +63,8 @@
 /* Schedule: the steps in two collapsible parts (FR-041). Colours and sizes come from the tokens. */
 .tl-total { margin: 0; color: var(--ink-muted); }
 .tl-groups { display: grid; gap: var(--space-4); }
-.tl-group { border: 2px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-raised); }
+/* v2: lighter parts, a thin control edge (still 3:1) and rounder corners. */
+.tl-group { border: 1.5px solid var(--border-strong); border-radius: var(--radius-xl); background: var(--surface-raised); }
 .tl-group > .timeline { padding: var(--space-3) var(--space-4) var(--space-4); }
 .tl-group-head {
   display: grid;
@@ -127,7 +128,7 @@
 .notify-icon { flex: none; }
 
 /* Copyright and version at the bottom of every screen. */
-.app-version { margin: var(--space-5) auto 0; padding: 0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 16px; line-height: 24px; color: var(--ink-muted); }
+.app-version { margin: var(--space-7) auto 0; padding: 0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 16px; line-height: 24px; color: var(--ink-muted); }
 .app-version p { margin: 0; }
 .app-copyright { font-weight: 700; }
 

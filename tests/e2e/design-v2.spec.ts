@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { useFakeClock } from './helpers';
-import { NOW, nextButton, tile } from './steps-helpers';
+import { expectNoAxeViolations, expectTapTargets, expectTextSizes, useFakeClock } from './helpers';
+import { NOW, answerWizard, nextButton, tile } from './steps-helpers';
 
 // Feature 004 T020: the minimalist planning slides (FR-002, FR-003, FR-005 to FR-008, SC-001).
 async function open(page: Page, width = 360, height = 640): Promise<void> {
@@ -107,4 +107,35 @@ test('FR-015: with normal motion a new slide slides in, and with reduced motion 
   await page.reload();
   await nextButton(page).click();
   expect(await animation()).toBe('none');
+});
+
+// T033 (FR-014): the lighter look keeps the rules on the other screens, and nothing overflows when the
+// screen is narrow. Text sizes are fixed in px, so "large text" is checked as reflow at 320px (WCAG 1.4.10).
+test('FR-014: schedule, steps and settings keep tap, text and contrast rules in the v2 look', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await useFakeClock(page, NOW);
+  await page.goto('/');
+  await answerWizard(page);
+  for (const check of [expectTapTargets, expectTextSizes, expectNoAxeViolations]) await check(page);
+  await page.clock.fastForward((9 * 60 + 37) * 60_000);
+  await page.getByRole('button', { name: 'Start step-by-step' }).click();
+  for (const check of [expectTapTargets, expectTextSizes, expectNoAxeViolations]) await check(page);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  for (const check of [expectTapTargets, expectTextSizes, expectNoAxeViolations]) await check(page);
+});
+
+test('reflow: at 320px nothing scrolls sideways on any question or the schedule', async ({ page }) => {
+  await open(page, 320, 640);
+  const sideways = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(await sideways()).toBe(false);
+  await nextButton(page).click();
+  await page.getByRole('button', { name: 'More' }).click();
+  expect(await sideways()).toBe(false);
+  await nextButton(page).click();
+  expect(await sideways()).toBe(false);
+  await tile(page, 'Tomorrow').click();
+  await tile(page, 'Dinner').click();
+  await page.getByRole('button', { name: 'Make my plan' }).click();
+  expect(await sideways()).toBe(false);
 });

@@ -221,7 +221,7 @@ button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radi
 /* ---------- Timeline item ---------- */
 .timeline { list-style: none; display: grid; }
 .tl-item { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: var(--space-3); padding-bottom: var(--space-5); }
-.tl-item::before { content: ""; position: absolute; left: 21px; top: 48px; bottom: 4px; width: 2px; background: var(--border-strong); }
+.tl-item::before { content: ""; position: absolute; left: 21px; top: 48px; bottom: 4px; width: 1.5px; background: var(--border); }
 .tl-item:last-child { padding-bottom: 0; }
 .tl-item:last-child::before { display: none; }
 .tl-mark { position: relative; width: 44px; height: 44px; }
@@ -241,10 +241,10 @@ button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radi
 .tl-badge-now { border-color: var(--ink); background: var(--surface-raised); }
 
 /* ---------- Ingredient row and summary ---------- */
-.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface-sunken); }
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); padding: var(--space-5) var(--space-4); border-radius: var(--radius-xl); background: var(--surface-sunken); }
 .summary-item { display: grid; gap: 2px; min-width: 0; }
 .summary-label { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
-.ing-list { list-style: none; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-raised); }
+.ing-list { list-style: none; overflow: hidden; border-radius: var(--radius-xl); background: var(--surface-raised); border: 1px solid var(--border); }
 .ing { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap-comfort); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border); cursor: pointer; }
 .ing-list li:last-child .ing { border-bottom: 0; }
 .ing input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -258,7 +258,7 @@ button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radi
 .ing input:focus-visible + .ing-box { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
 /* ---------- Step card ---------- */
-.step { display: grid; gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-raised); }
+.step { display: grid; gap: var(--space-5); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--surface-raised); border: 1px solid var(--border); }
 .step-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .step-count { font-size: 14px; line-height: 20px; color: var(--ink-muted); white-space: nowrap; }
 .dough-dots { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
@@ -268,7 +268,7 @@ button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radi
 .step-title { font-family: var(--font-display); font-size: 26px; line-height: 32px; font-weight: 600; text-wrap: balance; }
 .step-text { font-size: 18px; line-height: 28px; }
 .step-amounts { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; }
-.step-amounts li { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); font-size: 20px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.step-amounts li { padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); background: var(--surface-sunken); font-size: 20px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .step-amounts .unit-name { font-weight: 400; font-size: 16px; color: var(--ink-muted); }
 .step-actions { display: grid; grid-template-columns: 1fr 2fr; gap: var(--tap-gap); }
 

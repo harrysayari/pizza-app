@@ -35,13 +35,13 @@ beforeEach(() => {
 describe('wizard history', () => {
   it('pushes one entry per question with no address change', () => {
     pushSlide(2, h);
-    expect(h.calls).toEqual(['push:{"pdpSlide":2}:']);
-    expect(h.state).toEqual({ pdpSlide: 2 });
+    expect(h.calls).toEqual(['push:{"pdpSlide":2,"pdpDepth":1}:']);
+    expect(h.state).toEqual({ pdpSlide: 2, pdpDepth: 1 });
   });
 
   it('marks the current entry with the slide', () => {
     markCurrent(1, h);
-    expect(h.calls).toEqual(['replace:{"pdpSlide":1}:']);
+    expect(h.calls).toEqual(['replace:{"pdpSlide":1,"pdpDepth":0}:']);
   });
 
   it('Back uses the browser history when the entry holds the current slide', () => {
@@ -59,6 +59,16 @@ describe('wizard history', () => {
     back(store, h);
     expect(h.calls).not.toContain('back');
     expect(store.getState().wizard.slide).toBe(2);
+  });
+
+  it('Back never leaves the page from an entry with no wizard entry below it (a shared link opened on slide 3)', () => {
+    const store = createStore(initialState());
+    goToSlide(3, store);
+    markCurrent(3, h);
+    back(store, h);
+    expect(h.calls).not.toContain('back');
+    expect(store.getState().wizard.slide).toBe(2);
+    expect(h.state).toEqual({ pdpSlide: 2, pdpDepth: 0 });
   });
 
   it('a popstate with a slide moves the wizard there, only while the plan screen shows', () => {
