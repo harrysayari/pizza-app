@@ -142,7 +142,7 @@ The design system's reference page shows every token, icon and component of the 
 
 ### Measurable Outcomes
 
-- **SC-001**: On every planning slide at 360 px, the controls on screen are limited as FR-002 says (counted by a test), and no slide needs scrolling on slides 1 and 2.
+- **SC-001**: On every planning slide at 360 px, the controls on screen are limited as FR-002 says (counted by a test). On slides 1 and 2 at 360 by 640 px, the question, the choices and the main button are all visible without scrolling (the footer may be below).
 - **SC-002**: Every screen passes the automated accessibility, tap-size, text-size and contrast checks in both appearances, with no violations.
 - **SC-003**: The existing tests for the schedule, steps, alert, settings and offline behaviour pass without changes to what they check.
 - **SC-004**: The gzipped JavaScript grows by no more than 3 KB and stays under the 50 KB budget.
