@@ -19,6 +19,7 @@ Node 22 or newer. Run `npm install` once.
 | `npm run deploy` | Runs lint, tests and the build, then uploads `dist/` over SFTP using `.env.deploy` (git-ignored; copy `.env.deploy.example`). `-- --dry-run` uploads nothing. Do not run it unless the user asks |
 | `npm run lint` | `tsc --noEmit` plus `scripts/check-style.mjs` (no literal colours under `src/`, and no emoji outside `src/ui/components/decor.ts`) |
 | `npm run icons:preview` | Regenerates `design/reference/components/Icons/preview.html` from `src/ui/components/icons.ts` |
+| `python3 scripts/build-app-icons.py` | Redraws the home-screen, Apple and tab icons (the pizza from `pizza-art.ts` on tomato) from the tokens; needs Pillow. The build checks their colours |
 | `npm test` | Vitest unit tests in `tests/unit/` (jsdom) |
 | `npm run steps` | Rewrites `service/src/steps.json` from the recipe steps (a unit test fails if it drifts) |
 | `cd service && vendor/bin/phpunit` | PHP tests for the optional reminder service (needs `composer install` in `service/`) |
