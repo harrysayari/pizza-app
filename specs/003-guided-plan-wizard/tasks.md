@@ -129,7 +129,7 @@ description: "Task list for the Guided Plan Wizard"
 - [X] T039 Check the budget and the suite: `npm run build` keeps gzipped JavaScript under 50 KB and within feature 004's 3 KB allowance; lint, all unit tests, all e2e tests in both browsers pass
 - [X] T040 Run the whole of `quickstart.md` for this feature (scenarios 1 to 20)
 - [ ] T041 Owner's real-device checks W1 to W3 from `quickstart.md` on one iPhone and one Android phone (the owner's phones; deploy only after the owner asks)
-- [ ] T042 Run `/speckit-analyze` for features 003 and 004 together and resolve findings above LOW before the deploy
+- [X] T042 Run `/speckit-analyze` for features 003 and 004 together and resolve findings above LOW before the deploy (2026-11-17: no CRITICAL or HIGH; fixed the stale voice wording in spec 001 plan, research, quickstart and T074; added "Back to my plan" to FR-022 with unit and e2e tests; budget 28.2 KB, +1.9 KB)
 
 ---
 

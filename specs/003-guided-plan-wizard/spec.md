@@ -160,7 +160,7 @@ After a plan exists, "Change choices" and "Start a new plan" reopen the wizard w
 
 **Changing later**
 
-- **FR-022**: "Change choices" on the schedule MUST open the wizard on slide 1 with the plan's current answers selected. Making the plan again MUST keep the steps already done and any running timers, MUST recalculate the times of the steps not yet done, and MUST reset ticked ingredients only if the size or the count changed (feature 001 FR-014). It MUST NOT ask for confirmation.
+- **FR-022**: "Change choices" on the schedule MUST open the wizard on slide 1 with the plan's current answers selected. Making the plan again MUST keep the steps already done and any running timers, MUST recalculate the times of the steps not yet done, and MUST reset ticked ingredients only if the size or the count changed (feature 001 FR-014). It MUST NOT ask for confirmation. While a plan exists, every slide MUST also offer "Back to my plan", which returns to the schedule with the plan, steps and timers unchanged and the unfinished edits dropped.
 - **FR-023**: Starting a new plan (feature 001 FR-038) MUST clear the saved plan and return to the wizard as on a first visit.
 - **FR-024**: A shared link (feature 001 FR-039) that carries all four answers MUST open the wizard on its last slide with those answers filled. A link that carries some MUST fill them and open the first slide that needs an answer.
 

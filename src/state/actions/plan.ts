@@ -110,6 +110,13 @@ export function changeChoices(store: Store = appStore): void {
   store.update({ progress: { ...s.progress, screen: 'plan' }, wizard: { slide: 1, draft } });
 }
 
+/** Leave "Change choices" without making a new plan: the schedule stays as it was and the edits are dropped. */
+export function cancelChange(store: Store = appStore): void {
+  const s = store.getState();
+  if (s.request === null || getPlan(store) === null) return;
+  store.update({ progress: { ...s.progress, screen: 'schedule' }, wizard: { slide: 1, draft: draftFromRequest(s.request) } });
+}
+
 export function goToSlide(slide: Slide, store: Store = appStore): void {
   store.update({ wizard: { ...store.getState().wizard, slide } });
 }

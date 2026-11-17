@@ -64,11 +64,11 @@ Planning durations: poolish mix 3 min, uncovered rest 15 min, sealed rest 60 min
 - **Delivery**: Offer the file as a download or share target. **Verify on device**: iPhone Safari does not always hand a generated file to the Calendar app; the fallback is to serve the same text through a "Copy calendar file" sheet or an inline data link.
 - **Alternatives considered**: Google or Outlook deep links (per-event, third party); pushing to a calendar API (needs sign-in and a server).
 
-## R9. Say or type the request
+## R9. Type the request
 
-- **Decision**: A small local rule-based parser turns a sentence into `{ size, count, day, time }`, with each field optional. The mic button uses the browser's speech recognition where it exists and falls back to the keyboard's dictation.
+- **Decision**: A small local rule-based parser turns a sentence into `{ size, count, day, time }`, with each field optional. Voice input was removed on 2026-11-16 (it did not work well; constitution VIII): the sentence is typed only.
 - **Rationale**: Rules are enough for four fields, run offline, and have no per-use cost. Number words and digits both need handling ("four", "4").
-- **Privacy note**: Some browsers send microphone audio to the browser vendor for recognition. The page does not control this, so it is only started by the user tapping the mic and shows a one-line note. See Complexity Tracking in `plan.md`.
+- **Privacy note**: Nothing is sent anywhere; the sentence is parsed on the device.
 - **Alternatives considered**: A hosted AI model (needs a backend and a key, rejected by constitution IX).
 
 ## R10. Design tokens pipeline
@@ -79,11 +79,11 @@ Planning durations: poolish mix 3 min, uncovered rest 15 min, sealed rest 60 min
 ## R11. Hosting
 
 - **Decision**: Any static host over HTTPS (for example GitHub Pages, Netlify or Cloudflare Pages). The host is chosen at deploy time and is not part of the code.
-- **Rationale**: Service workers, wake lock and speech recognition all need a secure context.
+- **Rationale**: Service workers, and wake lock all need a secure context.
 
 ## R12. Browser support
 
-- **Decision**: The last two major versions of Safari on iOS (16.4 or newer), Chrome on Android, and current desktop Chrome, Safari and Firefox for development. Features that are missing degrade quietly (vibration, wake lock, speech).
+- **Decision**: The last two major versions of Safari on iOS (16.4 or newer), Chrome on Android, and current desktop Chrome, Safari and Firefox for development. Features that are missing degrade quietly (vibration, wake lock).
 - **Rationale**: iOS 16.4 added the Wake Lock API for web pages, and the audience is phones.
 
 ## Open risks

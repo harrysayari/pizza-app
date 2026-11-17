@@ -5,7 +5,7 @@ A guide to proving the feature works end to end. The commands below describe the
 ## Prerequisites
 
 - Node.js 22 or newer and npm.
-- A phone (iPhone and Android if possible) on the same network, or a deployed HTTPS preview, for the device checks. Service workers, wake lock and speech need HTTPS or `localhost`.
+- A phone (iPhone and Android if possible) on the same network, or a deployed HTTPS preview, for the device checks. Service workers, and wake lock need HTTPS or `localhost`.
 
 ## Setup and run
 

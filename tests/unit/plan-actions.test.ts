@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildPlan } from '../../src/domain/schedule';
 import { defaultDraft } from '../../src/domain/wizard';
 import {
+  cancelChange,
   changeChoices,
   currentChoices,
   draftIsTooSoon,
@@ -123,6 +124,27 @@ describe('moving between slides', () => {
     changeChoices(store);
     expect(store.getState().progress.screen).toBe('plan');
     expect(store.getState().wizard).toEqual({ slide: 1, draft: { size: 16, pizzas: 9, day: SAT, time: 'lunch' } });
+  });
+
+  it('cancelChange returns to the schedule with the plan untouched and the edits dropped', () => {
+    const store = fresh();
+    setRequest({ size: 16, pizzas: 9, day: SAT, time: 'lunch' }, store, clock);
+    makePlan(store, clock);
+    const before = store.getState().plan;
+    changeChoices(store);
+    setRequest({ size: 12, time: 'dinner' }, store, clock);
+    cancelChange(store);
+    const s = store.getState();
+    expect(s.progress.screen).toBe('schedule');
+    expect(s.plan).toBe(before);
+    expect(s.request).toEqual({ size: 16, pizzas: 9, day: SAT, time: 'lunch' });
+    expect(s.wizard).toEqual({ slide: 1, draft: { size: 16, pizzas: 9, day: SAT, time: 'lunch' } });
+  });
+
+  it('cancelChange does nothing when there is no plan yet', () => {
+    const store = fresh();
+    cancelChange(store);
+    expect(store.getState().progress.screen).toBe('plan');
   });
 
   it('nextSlide, prevSlide and goToSlide change only the slide', () => {

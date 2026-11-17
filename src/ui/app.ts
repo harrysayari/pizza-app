@@ -7,6 +7,7 @@ import { renderMenu, renderShareChoice } from './slots/menu';
 import { installAlertEffects, getActiveAlert, alertDone, alertPlusMinute, alertRemindLater } from '../state/actions/alert';
 import { installNotifyEffects } from '../state/actions/notify';
 import { installTimerEffects } from '../state/actions/timer';
+import { getPlan } from '../state/actions/plan';
 import { renderAlertBanner } from './components/alert-banner';
 
 type Slot = string | Node;
@@ -99,7 +100,10 @@ export function mountApp(root: HTMLElement, store: Store): () => void {
     if (choice instanceof Node) (screen.querySelector('h1') ?? screen).after(choice);
     root.replaceChildren(...(banner ? [banner] : []), screen, versionFooter());
     // Feature 003 FR-019: each wizard slide is a new view, so it starts at the top too.
-    const where = state.progress.screen === 'plan' ? `slide-${state.wizard.slide}` : (state.progress.currentStepId ?? '');
+    // The "Your dough is ready" screen is its own view: Done on the last step keeps the same step id.
+    const plan = state.progress.screen === 'steps' ? getPlan(store) : null;
+    const finished = plan !== null && plan.steps.every((s) => state.doneAt[s.id] !== undefined);
+    const where = state.progress.screen === 'plan' ? `slide-${state.wizard.slide}` : `${state.progress.currentStepId ?? ''}${finished ? ':ready' : ''}`;
     startAtTopOnNewView(`${state.progress.screen}:${where}`);
     if (state.progress.screen !== 'plan') leftPlanScreen();
   };

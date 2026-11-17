@@ -46,7 +46,7 @@ Constitution v1.2.1.
 | VI. Zero-friction access | Pass | A page opened from a link. Home-screen install is optional and only a manifest. |
 | VII. Offline after first load | Pass | Service worker precaches every built file. Fonts are self-hosted so nothing is fetched from another site. |
 | VIII. Simple inputs, forgiving behaviour | Pass | Chips and stepper only. `tooSoon` returns the earliest ready time and never an error. Sentence entry fills the same visible choices. |
-| IX. No backend by default | Pass with one noted item | No server, no analytics, no external services. The mic button uses the browser's own speech recognition, which on some browsers sends audio to its vendor. See Complexity Tracking. |
+| IX. No backend by default | Pass | No server, no analytics, no external services. Voice input was removed on 2026-11-16, so no audio can leave the device. |
 
 **Gate result**: Passes. No unresolved violations.
 
@@ -120,7 +120,6 @@ src/
 │   ├── audio.ts         # generated chime, unlocked on first tap
 │   ├── vibration.ts
 │   ├── wake-lock.ts
-│   ├── speech.ts
 │   ├── notifications.ts # permission, show, push subscription (feature 002; asked on load, FR-007 of 002)
 │   └── calendar-file.ts
 ├── ui/
@@ -148,7 +147,6 @@ tests/
 
 | Item | Why Needed | Simpler Alternative Rejected Because |
 |------|------------|-------------------------------------|
-| Browser speech recognition on the mic button (principle IX) | Spec story US5 asks for "say it" as an optional shortcut. It is feature-detected, off until tapped, shows a one-line note about where audio may go, and typing always works. | Removing voice entirely drops US5. Self-hosted recognition would need a large model download and breaks the 50 KB budget. A hosted service is a backend and is banned. |
 | Playwright and axe as dev dependencies (principle V) | The constitution's tap-size, text-size and contrast rules are only provable in a real browser, and WebKit is the iPhone engine. | Unit tests alone cannot check layout or contrast; manual checks do not stay proven after changes. |
 | Hand-written service worker (principle V) | One fixed set of files and one cache version. About 60 lines. | A Workbox plugin adds a dependency and configuration for a case that needs none of its features. |
 

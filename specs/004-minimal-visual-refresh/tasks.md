@@ -120,7 +120,7 @@ description: "Task list for the Minimal Visual Refresh (design system v2)"
 - [X] T037 Update `CLAUDE.md` (Tile, icons, `decor`, v2 tokens, the emoji rule) and `specs/001-pizza-dough-planner/checklists/coverage.md` and `quickstart.md` for FR-002 (number tiles replace the stepper)
 - [X] T038 Run the whole of `quickstart.md` for this feature (scenarios 1 to 16)
 - [ ] T039 Owner's real-device checks V1 to V3 from `quickstart.md` on one iPhone and one Android phone (the owner's phones; deploy only after the owner asks)
-- [ ] T040 Run `/speckit-analyze` for features 003 and 004 together and resolve findings above LOW before the final deploy
+- [X] T040 Run `/speckit-analyze` for features 003 and 004 together and resolve findings above LOW before the final deploy (done together with 003 T042 on 2026-11-17)
 
 ---
 

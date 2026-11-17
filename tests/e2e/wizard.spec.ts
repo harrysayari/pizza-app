@@ -215,3 +215,16 @@ test('scenario 16: a shared link with all four answers opens the last question, 
   await makePlan(page).click();
   await expect(page.getByRole('group', { name: 'Plan summary' })).toContainText('3 × 12"');
 });
+
+test('Back to my plan leaves Change choices without changing the plan, and is absent before a plan exists', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await expect(page.getByRole('button', { name: 'Back to my plan' })).toHaveCount(0);
+  await answerWizard(page, { day: 'Tomorrow', time: 'Dinner' });
+  const before = await page.locator('[data-screen="schedule"]').innerText();
+  await page.getByRole('button', { name: 'Change choices' }).click();
+  await tile(page, '16"').click();
+  await page.getByRole('button', { name: 'Back to my plan' }).click();
+  await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
+  expect(await page.locator('[data-screen="schedule"]').innerText()).toBe(before);
+});

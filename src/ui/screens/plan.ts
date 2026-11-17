@@ -5,7 +5,9 @@ import { SLIDE_COUNT, SLIDE_TITLES, readyHint } from '../../domain/wizard';
 import type { PizzaSize, TimeChoiceId } from '../../domain/recipe';
 import { systemClock } from '../../platform/clock';
 import {
+  cancelChange,
   currentChoices,
+  getPlan,
   draftIsTooSoon,
   makePlan,
   nextSlide,
@@ -171,6 +173,8 @@ export function renderPlanScreen(state: AppState): HTMLElement {
     }
     actions.append(make);
   }
+  // Changing choices on an existing plan: a way out that keeps the plan as it was.
+  if (getPlan() !== null) actions.append(button('Back to my plan', 'btn btn-secondary', 'wizard:cancel', () => cancelChange()));
   body.append(actions);
   append(body, renderMenu());
 

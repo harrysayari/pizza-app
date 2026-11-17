@@ -67,3 +67,18 @@ test('Change choices returns to the top of the plan screen', async ({ page }) =>
   await expect(page.locator('[data-screen="plan"]')).toBeVisible();
   expect(await scrollY(page)).toBe(0);
 });
+
+test('Done on the last step lands at the top of "Your dough is ready"', async ({ page }) => {
+  await answerWizard(page, { day: 'Tomorrow', time: 'Dinner' });
+  await page.clock.fastForward(TO_FIRST_STEP);
+  await page.getByRole('button', { name: 'Start step-by-step' }).click();
+  for (let n = 1; n < 14; n++) {
+    await done(page).click();
+    await expect(page.getByText(`Step ${n + 1} of 14`)).toBeVisible();
+  }
+  await scrollDown(page);
+  expect(await scrollY(page)).toBeGreaterThan(0);
+  await done(page).click();
+  await expect(page.getByRole('heading', { name: 'Your dough is ready' })).toBeVisible();
+  expect(await scrollY(page)).toBe(0);
+});
