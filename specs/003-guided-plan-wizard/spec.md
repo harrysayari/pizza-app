@@ -6,6 +6,8 @@
 
 **Status**: Draft
 
+> **Superseded in part by spec 006 (2026-11-20, constitution 2.0.0):** FR-020 and FR-021 (the typed sentence box is removed; answers are tapped only). See `specs/006-kitchen-simplification/spec.md`.
+
 **Input**: User description: "A guided wizard for the Plan screen, shown like a slideshow of one question per slide. On first load: if the device has a saved session, go straight back to where the user was; if not, start at the first question instead of showing the whole plan form. Questions, one per slide: what size of pizza, how many, and when (day, then time of day). After the last question the plan is made and the schedule shown. Users can go back to change an earlier answer, see which question they are on, and the existing optional say-or-type sentence box keeps working. Replaces the single plan form for new users; reuses existing choices, defaults, too-soon handling, saved state and design system."
 
 ## Clarifications

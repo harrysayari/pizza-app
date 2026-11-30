@@ -91,7 +91,7 @@ export function privacyText(): string {
     'To reach you when the app is closed or your phone is locked, this app registers each timer with a small reminder service on its own web host. ' +
     "The service keeps a notification address for this phone (it comes from your browser's push service, run by Google, Apple or Mozilla), the time the timer ends and the step name. " +
     'It keeps no plan, name or account, and removes the entry within a day after the timer ends. Like any website, the host also keeps its ordinary access log of when and from which address a request arrived. ' +
-    'Turning notifications off, or Clear saved data, removes this phone from the service.'
+    'Turning notifications off removes this phone from the service.'
   );
 }
 

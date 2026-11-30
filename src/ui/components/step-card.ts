@@ -5,6 +5,10 @@ export interface StepCardProps {
   /** 1-based position. */
   index: number;
   total: number;
+  /** Spec 006 FR-014: "3 steps until the rest", "Resting: 12 min left" and so on. */
+  label: string;
+  /** One per step, true for a rest (wait) step: its dot is drawn larger (FR-015). */
+  rests: readonly boolean[];
   title: string;
   text: string;
   /** Scaled amounts for this step only, already formatted, for example { amount: "202 g", name: "water" }. */
@@ -24,6 +28,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
 
 export function renderStepCard(p: StepCardProps): HTMLElement {
   const card = el('article', 'step');
+  card.dataset.step = String(p.index);
   const titleId = 'step-title';
   card.setAttribute('aria-labelledby', titleId);
 
@@ -31,9 +36,10 @@ export function renderStepCard(p: StepCardProps): HTMLElement {
   const dots = el('span', 'dough-dots');
   dots.setAttribute('aria-hidden', 'true');
   for (let i = 1; i <= p.total; i++) {
-    dots.append(el('span', i < p.index ? 'dot is-done' : i === p.index ? 'dot is-now' : 'dot'));
+    const state = i < p.index ? ' is-done' : i === p.index ? ' is-now' : '';
+    dots.append(el('span', `dot${p.rests[i - 1] ? ' is-rest' : ''}${state}`));
   }
-  meta.append(el('span', 'step-count', `Step ${p.index} of ${p.total}`), dots);
+  meta.append(el('span', 'step-count', p.label), dots);
 
   const title = el('h2', 'step-title', p.title);
   title.id = titleId;

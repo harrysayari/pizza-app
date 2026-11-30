@@ -24,9 +24,11 @@ test('scenario 8: Add to calendar downloads the .ics file and confirms', async (
   for await (const chunk of stream) chunks.push(String(chunk));
   const text = chunks.join('');
   expect(text).toContain('BEGIN:VCALENDAR');
-  expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(14);
+  // Spec 006: one event per rest, each alerting when the rest is over.
+  expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(7);
+  expect(text.match(/TRIGGER;RELATED=START:PT0S/g)).toHaveLength(7);
   await expect(page.getByRole('status').filter({ hasText: 'Added to your calendar' })).toContainText(
-    'You will get a reminder for every step.',
+    'You will get a reminder each time a rest is over.',
   );
 });
 

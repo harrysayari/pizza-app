@@ -61,7 +61,7 @@ test('the first load only talks to its own origin', async ({ page, context, base
   expect(await context.cookies()).toEqual([]);
 });
 
-test('SC-010: a full plan, step mode, share and calendar flow sends no request once loaded', async ({ page, context, baseURL }) => {
+test('SC-010: a full plan, step mode and calendar flow sends no request once loaded', async ({ page, context, baseURL }) => {
   const origin = new URL(baseURL!).origin;
   const phase: { now: 'load' | 'after' } = { now: 'load' };
   const seen = record(context, page, phase);
@@ -76,11 +76,8 @@ test('SC-010: a full plan, step mode, share and calendar flow sends no request o
   await page.waitForLoadState('networkidle');
   phase.now = 'after';
 
-  // Plan, using the sentence box too.
-  await page.getByLabel('Or type it').fill('four 14-inch pizzas for tomorrow dinner');
-  await page.getByLabel('Or type it').press('Enter');
-  // The sentence fills every answer and lands on the last question (spec 003 FR-021).
-  await page.getByRole('button', { name: 'Make my plan' }).click();
+  // Plan by tapping (spec 006 removed typed entry).
+  await answerWizard(page, { day: 'Tomorrow', time: 'Dinner' });
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
   await page.locator('.ing-list input[type=checkbox]').first().check();
 
@@ -89,12 +86,6 @@ test('SC-010: a full plan, step mode, share and calendar flow sends no request o
   await page.getByRole('button', { name: 'Add to calendar' }).click();
   await download;
 
-  // Share.
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('button', { name: 'Share this plan' }).click();
-  await expect(page.getByLabel('Share link')).toBeVisible();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
-
   // Step mode, with a timer to its end.
   await page.clock.fastForward(TO_FIRST_STEP);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
@@ -102,7 +93,6 @@ test('SC-010: a full plan, step mode, share and calendar flow sends no request o
   await page.getByRole('button', { name: 'Start 15 min' }).click();
   await page.clock.fastForward(15 * MIN);
   await expect(page.getByText('Time is up').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Mute sound' }).click();
   await page.waitForLoadState('networkidle');
 
   const after = seen.filter((s) => s.phase === 'after');
@@ -160,10 +150,37 @@ test('using the notification control makes no request once the page has loaded',
     await navigator.serviceWorker.ready;
   });
   phase.now = 'after';
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.clock.fastForward(TO_FIRST_STEP);
+  await page.getByRole('button', { name: 'Start step-by-step' }).click();
   await page.getByRole('button', { name: 'Turn on notifications' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.locator('[data-slot="notify-control"]')).toHaveAttribute('data-state', 'on');
   await page.getByRole('button', { name: 'Turn off notifications' }).click();
   expect(seen.filter((s) => s.phase === 'after' && !s.fromServiceWorker).map((s) => s.url)).toEqual([]);
+});
+
+test('spec 005: the too-early note, its calendar reminder and Start anyway send no request', async ({ page, context }) => {
+  const phase: { now: 'load' | 'after' } = { now: 'load' };
+  const seen = record(context, page, phase);
+  await useFakeClock(page, NOW);
+  await page.goto('/');
+  await expect(page.locator('[data-screen="plan"]')).toBeVisible();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.waitForLoadState('networkidle');
+  phase.now = 'after';
+
+  await answerWizard(page, { day: 'Sat', time: 'Dinner' }); // 6 days away: too early
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Yes, add a reminder' }).click();
+  await download;
+  await expect(page.getByText('Reminder added to your calendar')).toBeVisible();
+  await page.getByRole('button', { name: 'Start step-by-step' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start anyway' }).click();
+  await expect(page.locator('[data-screen="steps"]')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+
+  const after = seen.filter((s) => s.phase === 'after' && !s.fromServiceWorker).map((s) => s.url);
+  expect(after, 'requests made by the page after load').toEqual([]);
 });

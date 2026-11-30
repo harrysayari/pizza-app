@@ -6,7 +6,7 @@ describe('store', () => {
   it('starts with the documented defaults', () => {
     const s = createStore().getState();
     expect(s.progress.screen).toBe('plan');
-    expect(s.preferences).toEqual({ muted: false, keepScreenOn: true, theme: 'system' });
+    expect(s.preferences).toEqual({});
     expect(s.request).toBeNull();
     expect(s.bakeAt).toBeNull();
     expect(s.fridgeMinutes).toBeNull();
@@ -22,7 +22,7 @@ describe('store', () => {
     store.subscribe(fn);
     store.update({ fridgeMinutes: 1080 });
     expect(store.getState().fridgeMinutes).toBe(1080);
-    expect(store.getState().preferences.theme).toBe('system');
+    expect(store.getState().preferences).toEqual({});
     expect(fn).toHaveBeenCalledTimes(1);
     expect(fn.mock.calls[0]?.[0].fridgeMinutes).toBe(1080);
   });
@@ -63,13 +63,9 @@ describe('app shell', () => {
     expect(root.querySelector('[data-screen="steps"]')).not.toBeNull();
   });
 
-  it('sets data-theme from preferences and leaves it unset for system', () => {
-    const store = createStore();
-    mountApp(root, store);
-    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
-    store.update({ preferences: { ...store.getState().preferences, theme: 'dark' } });
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    store.update({ preferences: { ...store.getState().preferences, theme: 'system' } });
+  it('never sets a data-theme: light theme only (spec 006)', () => {
+    mountApp(root, createStore());
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });
+
 });

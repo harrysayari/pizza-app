@@ -67,6 +67,6 @@ test.describe('reminder service client (Android Chrome)', () => {
     await nextSteps(page, 1);
     await page.getByRole('button', { name: 'Start 15 min' }).click();
     await expect(page.locator('[data-slot="notify-control"]')).toContainText('reminder service is not answering');
-    await expect(page.getByText('Resting')).toBeVisible();
+    await expect(page.getByText('Resting', { exact: true })).toBeVisible();
   });
 });

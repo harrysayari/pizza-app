@@ -4,9 +4,8 @@
 export interface Audio {
   /** Call from a user tap. Creates and resumes the audio context the first time. */
   unlock(): void;
-  /** Play the two-note chime. Does nothing before unlock() or while muted. */
+  /** Play the two-note chime. Does nothing before unlock(). */
   chime(): void;
-  setMuted(muted: boolean): void;
 }
 
 type ContextCtor = new () => AudioContext;
@@ -18,7 +17,6 @@ const NOTES: readonly { hz: number; at: number }[] = [
 
 export function createAudio(): Audio {
   let ctx: AudioContext | null = null;
-  let muted = false;
 
   return {
     unlock() {
@@ -35,7 +33,7 @@ export function createAudio(): Audio {
       }
     },
     chime() {
-      if (muted || ctx === null) return;
+      if (ctx === null) return;
       try {
         const c = ctx;
         if (c.state === 'suspended') void c.resume()?.catch?.(() => {});
@@ -56,9 +54,6 @@ export function createAudio(): Audio {
       } catch {
         // Ignore: sound is optional.
       }
-    },
-    setMuted(value) {
-      muted = value;
     },
   };
 }

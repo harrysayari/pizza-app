@@ -1,5 +1,7 @@
 # Contract: Calendar export
 
+> **Superseded by spec 006 (2026-11-20).** Add to calendar now exports one event per rest end, each with one alert relative to its start. See `specs/006-kitchen-simplification/contracts/rest-end-ics.md`.
+
 "Add to calendar" produces one iCalendar file (RFC 5545) containing one event per step (FR-023, FR-024). It is generated in the browser; nothing is sent anywhere.
 
 ## File

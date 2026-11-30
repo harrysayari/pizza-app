@@ -6,6 +6,8 @@
 
 **Status**: Draft
 
+> **Superseded in part by spec 006 (2026-11-20, constitution 2.0.0):** FR-005 (typed sentence: removed), FR-019 (mute: removed), FR-020 (keep screen on: removed), FR-023 (calendar: now one event per rest end), FR-026 (mute is no longer remembered), FR-027 (sharing: links still open, but the app no longer makes them), FR-032 (one light theme, AA contrast), FR-045 (there is no settings screen). New plan and Clear saved data now sit at the bottom of every screen, and the step screen shows "N steps until the rest" instead of "Step N of 14". See `specs/006-kitchen-simplification/spec.md`.
+
 **Input**: User description: "Build a mobile-friendly Pizza Dough Planner web page. The user says what pizza they want and when, and the app gives a back-timed schedule and step-by-step guidance for making Neapolitan-style dough from one proven recipe. It works on a phone in the kitchen, one-handed, with no account and no install."
 
 ## Clarifications

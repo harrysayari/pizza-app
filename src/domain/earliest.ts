@@ -1,6 +1,6 @@
 // Earliest ready time (US3). Pure: callers pass `now` and today's local date.
 
-import { FRIDGE_RANGE, STEPS, TIME_CHOICES, type TimeChoice } from './recipe';
+import { FRIDGE_DEFAULT_MINUTES, FRIDGE_RANGE, STEPS, TIME_CHOICES, type TimeChoice } from './recipe';
 import type { Instant } from '../platform/clock';
 
 const MINUTE_MS = 60_000;
@@ -8,6 +8,29 @@ const MINUTE_MS = 60_000;
 /** Minutes from the first step to bake time with the fridge at its shortest (1313 by default). */
 export function minimumLeadMinutes(): number {
   return STEPS.reduce((n, s) => n + (s.id === 'poolish-fridge' ? FRIDGE_RANGE[0] : s.minutes), 0);
+}
+
+/** Spec 006 FR-013: the plan as the app lays it out, fridge 18 hr and proof 90 min. 1433 today ("about 24 hours"). */
+export function plannedPrepMinutes(): number {
+  return STEPS.reduce((n, s) => n + (s.id === 'poolish-fridge' ? FRIDGE_DEFAULT_MINUTES : s.minutes), 0);
+}
+
+/** Shortest the recipe allows: every ranged rest at its low end (fridge 16 hr, proof 1 hr). 1283 today. */
+export function shortestPrepMinutes(): number {
+  return STEPS.reduce((n, s) => n + (s.range?.[0] ?? s.minutes), 0);
+}
+
+/** Longest the recipe allows: every ranged rest at its high end (fridge 24 hr, proof 2 hr). 1823 today. */
+export function longestPrepMinutes(): number {
+  return STEPS.reduce((n, s) => n + (s.range?.[1] ?? s.minutes), 0);
+}
+
+/**
+ * Spec 005 FR-002: true when even the longest rests cannot fill the time to `bakeAt`, so starting now would
+ * over-rest the dough. Real elapsed milliseconds, so a daylight-saving change never moves the boundary.
+ */
+export function isTooEarly(now: Instant, bakeAt: Instant): boolean {
+  return bakeAt - now > longestPrepMinutes() * MINUTE_MS;
 }
 
 function parseLocalDate(day: string): { y: number; m: number; d: number } {

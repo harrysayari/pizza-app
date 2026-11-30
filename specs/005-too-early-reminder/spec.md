@@ -6,6 +6,8 @@
 
 **Status**: Draft
 
+> **Superseded in part by spec 006 (2026-11-20, constitution 2.0.0):** FR-003 (the note now reads "This dough takes about 24 hours, so starting now would leave it resting too long. Come back on <weekday> at <time> to start. Do you want a calendar reminder?"), FR-003a (the line is now a warning with an icon), FR-012 (AA contrast in the one light theme). See `specs/006-kitchen-simplification/spec.md`.
+
 **Input**: User description: "When a user sets a day and time that is further away than the preparation takes, including the rests, the app should tell them it's too early, you need to come back at ..., do you want me to add a calendar notification? If the user says yes, the app adds a calendar notification. First calculate the min and max preparation time for the dough including the rests and the fridge rest."
 
 ## Clarifications
@@ -15,6 +17,7 @@
 - Q: When the bake is too far away, which time should the app tell the cook to come back at? → A: The planned start, 23 hr 53 min before the bake (the plan's first step), the same time the timeline shows.
 - Q: Where should the too-early message appear? → A: Both: a short line on the "when" question once a too-early day and time are chosen, and the full note with the reminder button on the schedule.
 - Q: While it is too early, what happens when the cook taps "Start step-by-step"? → A: Ask first: "It is too early to start. Start anyway?" with "Start anyway" and "Not yet".
+- Q: Should the reminder also alert before the start? → A: Yes, 30 min before as well as at the start (2026-11-20, after research: Apple Calendar keeps alerts from the file; Google Calendar often drops them on import and applies its own default, which is 30 min).
 - Q: After the reminder is added, should the app remember it across visits? → A: Yes. It is saved with the plan, later visits show "Reminder added", and it resets when the plan changes.
 
 ## Preparation Time
@@ -60,15 +63,15 @@ A cook plans on Sunday morning for a Saturday dinner. The bake is six days away,
 
 ### User Story 2 - Yes, add a calendar reminder (Priority: P2)
 
-The note ends with a question: "Do you want a calendar reminder?" and a "Yes, add a reminder" button. A tap hands a calendar file with one event to the phone, in the same way as the existing "Add to calendar". The event starts at the come-back time and has an alert at that moment. The note then confirms that the reminder was added and repeats when to come back.
+The note ends with a question: "Do you want a calendar reminder?" and a "Yes, add a reminder" button. A tap hands a calendar file with one event to the phone, in the same way as the existing "Add to calendar". The event starts at the come-back time and has two alerts: 30 min before it and at that moment. The note then confirms that the reminder was added and repeats when to come back.
 
 **Why this priority**: The reminder is what makes "come back later" work on a phone. It depends on Story 1 for its trigger.
 
-**Independent Test**: In the Story 1 setup, tap "Yes, add a reminder". The phone receives a calendar file named for the start date with one event and one alert at Friday 7:37 pm, and "Reminder added to your calendar" appears.
+**Independent Test**: In the Story 1 setup, tap "Yes, add a reminder". The phone receives a calendar file named for the start date with one event, alerting at Friday 7:07 pm and 7:37 pm, and "Reminder added to your calendar" appears.
 
 **Acceptance Scenarios**:
 
-1. **Given** the too-early note is showing, **When** the cook taps "Yes, add a reminder", **Then** one calendar event titled "Pizza dough: time to start" is handed to the device. It starts at the plan's first step, lasts 15 min, names the first step, and alerts at its start.
+1. **Given** the too-early note is showing, **When** the cook taps "Yes, add a reminder", **Then** one calendar event titled "Pizza dough: time to start" is handed to the device. It starts at the plan's first step, lasts 15 min, names the first step, and alerts 30 min before its start and at its start.
 2. **Given** the file was handed over, **When** the note redraws, **Then** it reads "Reminder added to your calendar. Come back on <weekday> at <time> to start your dough." and the button is gone.
 3. **Given** the device does not take the file, **When** the cook taps the button, **Then** the note says "Your device did not open the calendar file." and still says when to come back, with a "Try again" button. The plan does not change.
 4. **Given** the same plan's reminder file reaches the calendar twice (for example after "Try again" when the first hand-over did go through), **When** the calendar imports both files, **Then** the second import updates the first event rather than adding a duplicate (where the calendar app supports this).
@@ -112,7 +115,7 @@ The cook comes back later, or keeps the app open. Once the bake is within the lo
 - **FR-003**: When a plan is too early, the schedule MUST show a note directly under the "Ready to bake …" line with the title "Too early to start" and the body "This dough takes <shortest> to <longest>, so starting now would over-rest it. Come back on <weekday> at <time>. Do you want a calendar reminder?". The weekday is spelled in full and the time uses the app's clock format.
 - **FR-003a**: On the "when" question, once both a day and a time are chosen and they are too early (FR-002), the app MUST show a short line under the choices: "Too early to start now: come back on <weekday> at <time>.". The line MUST NOT have a button, MUST NOT block "Make my plan", and MUST update when the choice changes. The come-back time is the one the plan would give (FR-004). The calendar reminder is offered only on the schedule (FR-005).
 - **FR-004**: The come-back time MUST be the start of the plan's first step: the bake time minus the planned preparation (23 hr 53 min). It MUST NOT be the earliest moment the recipe allows (30 hr 23 min before), so the note, the reminder and the timeline always show the same time.
-- **FR-005**: The note MUST offer one button, "Yes, add a reminder". Tapping it MUST hand the device one calendar event through the same path as "Add to calendar" (download, then the share sheet). The event starts at the come-back time, lasts 15 min, is titled "Pizza dough: time to start", names the first step in its description, and alerts at its start.
+- **FR-005**: The note MUST offer one button, "Yes, add a reminder". Tapping it MUST hand the device one calendar event through the same path as "Add to calendar" (download, then the share sheet). The event starts at the come-back time, lasts 15 min, is titled "Pizza dough: time to start", names the first step in its description, and has two alerts written relative to its start: 30 min before ("Pizza dough: start in 30 minutes.") and at the start ("Time to start your pizza dough.").
 - **FR-006**: The reminder's identifier MUST be stable for a given plan, and different from the identifiers of the full-plan calendar events.
 - **FR-007**: After a successful hand-over, the note MUST change to a success note, "Reminder added to your calendar", that repeats when to come back and has no button.
 - **FR-008**: If the hand-over fails, the note MUST say "Your device did not open the calendar file.", MUST still say when to come back, and MUST offer "Try again". The plan MUST NOT change.
@@ -126,7 +129,7 @@ The cook comes back later, or keeps the app open. Once the bake is within the lo
 ### Key Entities
 
 - **Preparation range**: the shortest and longest time from the first step to the bake, derived from the recipe. It is not stored.
-- **Start reminder**: a one-event calendar file for a plan. It has a start time (the plan's first step), a title, a description naming the first step, an alert at the start, and an identifier derived from the plan.
+- **Start reminder**: a one-event calendar file for a plan. It has a start time (the plan's first step), a title, a description naming the first step, alerts 30 min before and at the start, and an identifier derived from the plan.
 - **Reminder state**: whether the cook added the reminder for the current plan (saved with the plan and cleared when a new plan is made), plus whether the last attempt failed (this session only).
 
 ## Success Criteria *(mandatory)*
@@ -135,7 +138,7 @@ The cook comes back later, or keeps the app open. Once the bake is within the lo
 
 - **SC-001**: For every bake time more than 30 hr 23 min away, the schedule says it is too early and names the correct come-back weekday and time. For every bake time 30 hr 23 min away or less, it says nothing about this. Both are checked at the boundary to the minute.
 - **SC-002**: A cook can go from seeing the note to having the reminder in their calendar in one tap plus the phone's own confirmation.
-- **SC-003**: The reminder's alert fires at exactly the time the note told the cook to come back, with 0 min difference.
+- **SC-003**: The reminder's last alert is at exactly the time the note told the cook to come back (0 min difference), and its first alert is 30 min earlier.
 - **SC-004**: With the network switched off after the first load, the note and the reminder both work, and no request leaves the phone.
 - **SC-005**: All existing automated checks for too-soon, calendar export, accessibility and privacy still pass.
 

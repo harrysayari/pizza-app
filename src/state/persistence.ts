@@ -43,6 +43,8 @@ export interface Loaded {
   progress: Progress;
   /** Feature 003: the wizard as saved; days are checked against the offered days on restore. */
   wizard: WizardState | null;
+  /** Spec 005: the planId the too-early reminder was added for; only kept with a complete plan. */
+  reminderFor: string | null;
 }
 
 function storageOf(env: PersistEnv): StorageLike | null {
@@ -76,10 +78,8 @@ function readRequest(v: unknown): RequestState | null {
 
 function readPreferences(v: unknown): Preferences | null {
   if (!isObject(v)) return null;
-  const { muted, keepScreenOn, theme } = v;
-  if (typeof muted !== 'boolean' || typeof keepScreenOn !== 'boolean') return null;
-  if (theme !== 'system' && theme !== 'light' && theme !== 'dark') return null;
-  return { muted, keepScreenOn, theme, ...(v.notify === 'on' ? { notify: 'on' as const } : {}) };
+  // Spec 006: muted, keepScreenOn and theme from older saves are ignored (contracts/saved-preferences.md).
+  return v.notify === 'on' ? { notify: 'on' } : {};
 }
 
 function readTimer(v: unknown): TimerData | null {
@@ -171,6 +171,7 @@ function parse(raw: string | null): Loaded | null {
     preferences,
     progress: readProgress(obj.progress),
     wizard: readWizard(obj.wizard),
+    reminderFor: planOk && typeof obj.reminderFor === 'string' && /^[0-9a-f]{16}$/.test(obj.reminderFor) ? obj.reminderFor : null,
   };
 }
 
@@ -199,9 +200,6 @@ function isEmpty(s: AppState): boolean {
     Object.keys(s.snoozes).length === 0 &&
     s.timer === null &&
     (s.progress.screen !== 'plan' || isDefaultWizard(s.wizard)) &&
-    p.muted === d.muted &&
-    p.keepScreenOn === d.keepScreenOn &&
-    p.theme === d.theme &&
     p.notify === undefined
   );
 }
@@ -212,6 +210,7 @@ function serialise(s: AppState, now: number): string {
   if (s.request !== null && s.bakeAt !== null && s.fridgeMinutes !== null) {
     out.bakeAt = iso(s.bakeAt);
     out.fridgeMinutes = s.fridgeMinutes;
+    if (s.reminderFor !== null) out.reminderFor = s.reminderFor; // spec 005
   }
   out.ticked = Object.keys(s.ticked).filter((id) => s.ticked[id]);
   out.doneAt = Object.fromEntries(Object.entries(s.doneAt).map(([id, t]) => [id, iso(t)]));

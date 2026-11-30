@@ -121,8 +121,6 @@ test('FR-014: schedule, steps and settings keep tap, text and contrast rules in 
   await page.clock.fastForward((9 * 60 + 37) * 60_000);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
   for (const check of [expectTapTargets, expectTextSizes, expectNoAxeViolations]) await check(page);
-  await page.getByRole('button', { name: 'Settings' }).click();
-  for (const check of [expectTapTargets, expectTextSizes, expectNoAxeViolations]) await check(page);
 });
 
 test('reflow: at 320px nothing scrolls sideways on any question or the schedule', async ({ page }) => {
@@ -164,4 +162,29 @@ test('enlarged text: at 260px every tile and button holds its content', async ({
   expect(await problems()).toEqual([]);
   await nextButton(page).click();
   expect(await problems()).toEqual([]);
+});
+
+// ---- Spec 006 FR-011: icons are drawn in token colours, and never carry meaning alone ----
+
+test('time-of-day icons use their token colours and sit next to their words', async ({ page }) => {
+  await open(page);
+  await nextButton(page).click();
+  await nextButton(page).click();
+  const want: Record<string, string> = { 'sun-high': '--semolina-text', 'sun-low': '--tomato', moon: '--basil' };
+  for (const [name, token] of Object.entries(want)) {
+    const svg = page.locator(`.tile svg.icon[data-icon="${name}"]`);
+    await expect(svg).toHaveCount(1);
+    const { got, expected } = await svg.evaluate((e, t) => {
+      const probe = document.createElement('i');
+      probe.style.color = getComputedStyle(document.documentElement).getPropertyValue(t);
+      document.body.append(probe);
+      const expected = getComputedStyle(probe).color;
+      probe.remove();
+      return { got: getComputedStyle(e).color, expected };
+    }, token);
+    expect(got, name).toBe(expected);
+    await expect(svg).toHaveAttribute('aria-hidden', 'true');
+    // The tile's own words name the choice, so the icon is never the only carrier of meaning.
+    expect((await svg.locator('xpath=ancestor::label[1]').innerText()).trim().length).toBeGreaterThan(0);
+  }
 });

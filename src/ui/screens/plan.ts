@@ -21,8 +21,7 @@ import { decor } from '../components/decor';
 import { icon } from '../components/icons';
 import { dayTiles, renderNumberTiles, renderTileGroup, sizeTiles, timeTiles } from '../components/tile';
 import { renderWizardProgress } from '../components/wizard-progress';
-import { renderMenu } from '../slots/menu';
-import { renderSentence, renderSentenceSummary } from '../slots/sentence';
+import { renderTooEarlyLine } from '../slots/too-early';
 import { renderTooSoon } from '../slots/too-soon';
 
 type Slot = string | Node;
@@ -105,7 +104,6 @@ export function renderPlanScreen(state: AppState): HTMLElement {
         onChange: (v) => setRequest({ size: Number(v) as PizzaSize }),
       }),
     );
-    append(body, renderSentence());
   } else if (slide === 2) {
     body.append(
       renderNumberTiles({
@@ -119,7 +117,6 @@ export function renderPlanScreen(state: AppState): HTMLElement {
       }),
     );
   } else {
-    append(body, renderSentenceSummary());
     body.append(
       renderTileGroup({
         legend: 'Day',
@@ -141,6 +138,7 @@ export function renderPlanScreen(state: AppState): HTMLElement {
       }),
     );
     append(body, renderTooSoon());
+    append(body, renderTooEarlyLine());
   }
 
   // Actions: Back (slides 2 and 3), then Next or Make my plan.
@@ -176,7 +174,6 @@ export function renderPlanScreen(state: AppState): HTMLElement {
   // Changing choices on an existing plan: a way out that keeps the plan as it was.
   if (getPlan() !== null) actions.append(button('Back to my plan', 'btn btn-secondary', 'wizard:cancel', () => cancelChange()));
   body.append(actions);
-  append(body, renderMenu());
 
   main.append(h1, body);
   focusQuestionIfNew(slide, heading);

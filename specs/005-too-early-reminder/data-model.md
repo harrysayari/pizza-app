@@ -26,7 +26,8 @@ Invariant: `shortest ≤ minimumLeadMinutes() (1313) ≤ planned (1433) ≤ long
 | DTEND | `comeBackAt + 15 min` |
 | SUMMARY | `Pizza dough: time to start` |
 | DESCRIPTION | `Open Pizza Dough Planner and start with: <first step title>.` |
-| VALARM | DISPLAY, absolute trigger at DTSTART, text `Time to start your pizza dough.` |
+| VALARM 1 | DISPLAY, `TRIGGER;RELATED=START:-PT30M`, text `Pizza dough: start in 30 minutes.` |
+| VALARM 2 | DISPLAY, `TRIGGER;RELATED=START:PT0S`, text `Time to start your pizza dough.` |
 
 Full format: [contracts/start-reminder-ics.md](./contracts/start-reminder-ics.md).
 

@@ -1,9 +1,9 @@
 import type { AppState, Screen, Store } from '../state/store';
 import { leftPlanScreen, renderPlanScreen } from './screens/plan';
 import { renderScheduleScreen } from './screens/schedule';
-import { renderSettingsScreen, isSettingsOpen } from './screens/settings';
 import { renderStepsScreen } from './screens/steps';
-import { renderMenu, renderShareChoice } from './slots/menu';
+import { renderFooter } from './slots/footer';
+import { renderShareChoice } from './slots/share-choice';
 import { installAlertEffects, getActiveAlert, alertDone, alertPlusMinute, alertRemindLater } from '../state/actions/alert';
 import { installNotifyEffects } from '../state/actions/notify';
 import { installTimerEffects } from '../state/actions/timer';
@@ -51,13 +51,8 @@ const screens: Record<Screen, (state: AppState) => HTMLElement> = {
   steps: renderStepsScreen,
 };
 
-function applyTheme(theme: AppState['preferences']['theme']): void {
-  const html = document.documentElement;
-  if (theme === 'system') html.removeAttribute('data-theme');
-  else html.setAttribute('data-theme', theme);
-}
 
-// Moving to another screen, another step or the settings starts at the top of the page. A redraw on the
+// Moving to another screen or another step starts at the top of the page. A redraw on the
 // same screen (ticking an ingredient, a timer tick) keeps the place. The first render is left alone, so a
 // reload keeps the browser's own scroll position.
 let lastView: string | null = null;
@@ -76,7 +71,6 @@ function startAtTopOnNewView(view: string): void {
 /** Render the current screen into root now and on every state change. */
 export function mountApp(root: HTMLElement, store: Store): () => void {
   const render = (state: AppState): void => {
-    applyTheme(state.preferences.theme);
     const alert = getActiveAlert(store);
     const banner =
       alert === null
@@ -87,15 +81,9 @@ export function mountApp(root: HTMLElement, store: Store): () => void {
             onPlusMinute: () => alertPlusMinute(store),
             onRemindLater: () => alertRemindLater(store),
           });
-    if (isSettingsOpen()) {
-      root.replaceChildren(...(banner ? [banner] : []), renderSettingsScreen(state), versionFooter());
-      startAtTopOnNewView('settings');
-      leftPlanScreen();
-      return;
-    }
     const screen = screens[state.progress.screen](state);
-    // US6: the settings menu is on every screen, and a waiting shared link is asked about at the top.
-    if (!screen.querySelector('[data-slot="menu"]')) append(screen, renderMenu());
+    // Spec 006: New plan and Clear saved data end every screen; a waiting shared link is asked about at the top.
+    screen.append(renderFooter(state));
     const choice = renderShareChoice();
     if (choice instanceof Node) (screen.querySelector('h1') ?? screen).after(choice);
     root.replaceChildren(...(banner ? [banner] : []), screen, versionFooter());

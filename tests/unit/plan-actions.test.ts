@@ -4,6 +4,7 @@ import { defaultDraft } from '../../src/domain/wizard';
 import {
   cancelChange,
   changeChoices,
+  comeBackAt,
   currentChoices,
   draftIsTooSoon,
   goToSlide,
@@ -159,5 +160,25 @@ describe('moving between slides', () => {
     expect(store.getState().wizard.slide).toBe(2);
     goToSlide(1, store);
     expect(store.getState().wizard).toEqual({ slide: 1, draft: { ...defaultDraft(), pizzas: 7 } });
+  });
+});
+
+describe('comeBackAt (spec 005 FR-003a, FR-004)', () => {
+  it('is the first step of the plan the choices would give, when that bake is too early', () => {
+    const store = fresh();
+    setRequest({ day: SAT, time: 'dinner' }, store, clock);
+    expect(comeBackAt(store, clock)).toBe(new Date(2026, 10, 20, 19, 37).getTime()); // Fri 7:37 pm
+  });
+
+  it('is null when the bake is within the longest preparation time', () => {
+    const store = fresh();
+    setRequest({ day: '2026-11-16', time: 'lunch' }, store, clock); // Mon 12:30, 26 hr 30 min away
+    expect(comeBackAt(store, clock)).toBeNull();
+  });
+
+  it('is null while the choices are incomplete', () => {
+    const store = fresh();
+    setRequest({ day: SAT }, store, clock);
+    expect(comeBackAt(store, clock)).toBeNull();
   });
 });

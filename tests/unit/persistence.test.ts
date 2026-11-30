@@ -46,7 +46,7 @@ function fullState(): AppState {
     ticked: { 'p-water': true, 'f-salt': true },
     doneAt: { 'poolish-mix': NOW + 60_000 },
     timer: { stepId: 'poolish-rest-open', state: 'running', endAt: NOW + 900_000, remainingMs: 900_000, alerted: false },
-    preferences: { muted: true, keepScreenOn: false, theme: 'dark' },
+    preferences: { notify: 'on' },
     progress: { screen: 'steps', currentStepId: 'poolish-rest-open' },
   };
 }
@@ -126,7 +126,7 @@ describe('save and load', () => {
         bakeAt: 'not a date',
         timer: { stepId: 5, state: 'running' },
         ticked: ['p-water', 7],
-        preferences: { muted: true, keepScreenOn: true, theme: 'dark', extra: 1 },
+        preferences: { muted: true, keepScreenOn: true, theme: 'dark', extra: 1 }, // old fields: ignored (spec 006)
       }),
     );
     const loaded = load(env());
@@ -135,7 +135,7 @@ describe('save and load', () => {
     expect(loaded!.bakeAt).toBeNull();
     expect(loaded!.timer).toBeNull();
     expect(loaded!.ticked).toEqual({ 'p-water': true });
-    expect(loaded!.preferences).toEqual({ muted: true, keepScreenOn: true, theme: 'dark' });
+    expect(loaded!.preferences).toEqual({});
   });
 
   it('survives a storage that throws on every call', () => {
@@ -170,7 +170,7 @@ describe('clearing', () => {
     clearPlan(env());
     const loaded = load(env());
     expect(loaded).not.toBeNull();
-    expect(loaded!.preferences).toEqual({ muted: true, keepScreenOn: false, theme: 'dark' });
+    expect(loaded!.preferences).toEqual({ notify: 'on' });
     expect(loaded!.request).toBeNull();
     expect(loaded!.bakeAt).toBeNull();
     expect(loaded!.fridgeMinutes).toBeNull();
@@ -208,11 +208,11 @@ describe('clearing', () => {
     expect(s.doneAt).toEqual({});
     expect(s.timer).toBeNull();
     expect(s.progress).toEqual({ screen: 'plan', currentStepId: null });
-    expect(s.preferences).toEqual({ muted: true, keepScreenOn: false, theme: 'dark' });
+    expect(s.preferences).toEqual({ notify: 'on' });
   });
 
-  it('clearSavedData resets the store, preferences included, and removes the stored object', () => {
-    const store = createStore(fullState());
+  it('clearSavedData resets the store and removes the stored object when notifications are off', () => {
+    const store = createStore({ ...fullState(), preferences: {} });
     save(store.getState(), env());
     flush();
     clearSavedData(store, env());
@@ -252,7 +252,7 @@ describe('timer notifications (spec 002)', () => {
   const stateWith = (patch: Partial<AppState>): AppState => ({ ...fullState(), ...patch });
 
   it('"notify on" is saved with the preferences and read back', () => {
-    const s = stateWith({ preferences: { muted: false, keepScreenOn: true, theme: 'system', notify: 'on' } });
+    const s = stateWith({ preferences: { notify: 'on' } });
     save(s, env());
     flush();
     expect(load(env())!.preferences.notify).toBe('on');
@@ -265,12 +265,15 @@ describe('timer notifications (spec 002)', () => {
     storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, preferences: { muted: false, keepScreenOn: true, theme: 'system', notify: 'yes' } }));
     expect(load(env())!.preferences.notify).toBeUndefined();
   });
-  it('the choice is kept by Start a new plan and removed by Clear saved data', () => {
-    const store = createStore(stateWith({ preferences: { muted: false, keepScreenOn: true, theme: 'system', notify: 'on' } }));
+  it('the choice is kept by Start a new plan and by Clear saved data (spec 006 FR-006)', () => {
+    const store = createStore(stateWith({ preferences: { notify: 'on' } }));
     startNewPlan(store, env());
     expect(store.getState().preferences.notify).toBe('on');
     clearSavedData(store, env());
-    expect(store.getState().preferences.notify).toBeUndefined();
+    expect(store.getState().preferences.notify).toBe('on');
+    // Saved too, so it survives reopening the app.
+    expect(JSON.parse(storage.getItem(STORAGE_KEY)!)).toMatchObject({ version: 1, preferences: { notify: 'on' } });
+    expect(JSON.parse(storage.getItem(STORAGE_KEY)!).request).toBeUndefined();
   });
   it('a snooze and an acknowledged timer round trip', () => {
     const s = stateWith({
@@ -336,5 +339,99 @@ describe('the wizard (feature 003, contracts/saved-wizard.md)', () => {
     expect(load(env())!.wizard).toBeNull();
     storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, preferences: { muted: false, keepScreenOn: true, theme: 'system' }, wizard: 'slide 2' }));
     expect(load(env())!.wizard).toBeNull();
+  });
+});
+
+describe('the too-early reminder (spec 005, contracts/saved-state-reminder.md)', () => {
+  const ID = '0123456789abcdef';
+  const raw = () => JSON.parse(storage.getItem(STORAGE_KEY)!) as Record<string, unknown>;
+
+  it('writes reminderFor with a saved plan and reads it back', () => {
+    save({ ...fullState(), reminderFor: ID }, env());
+    flush();
+    expect(raw().reminderFor).toBe(ID);
+    expect(load(env())!.reminderFor).toBe(ID);
+  });
+
+  it('does not write it when it is null or when there is no plan', () => {
+    save(fullState(), env());
+    flush();
+    expect('reminderFor' in raw()).toBe(false);
+    save({ ...initialState(), preferences: { notify: 'on' }, reminderFor: ID }, env());
+    flush();
+    expect('reminderFor' in raw()).toBe(false);
+  });
+
+  it('reads a save from before this feature, and bad values, as not added', () => {
+    save(fullState(), env());
+    flush();
+    expect(load(env())!.reminderFor).toBeNull();
+    for (const bad of [42, 'ABCDEF0123456789', '0123', `${ID}0`, null]) {
+      storage.setItem(STORAGE_KEY, JSON.stringify({ ...raw(), reminderFor: bad }));
+      expect(load(env())!.reminderFor).toBeNull();
+    }
+  });
+
+  it('ignores it when the saved plan is incomplete', () => {
+    save({ ...fullState(), reminderFor: ID }, env());
+    flush();
+    const { bakeAt: _drop, ...noPlan } = raw();
+    storage.setItem(STORAGE_KEY, JSON.stringify(noPlan));
+    expect(load(env())!.reminderFor).toBeNull();
+  });
+
+  it('is removed by clearPlan and by clearAll', () => {
+    save({ ...fullState(), reminderFor: ID }, env());
+    flush();
+    clearPlan(env());
+    expect('reminderFor' in raw()).toBe(false);
+    save({ ...fullState(), reminderFor: ID }, env());
+    flush();
+    clearAll(env());
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe('the too-early reminder on start-up and reset (spec 005)', () => {
+  it('Start a new plan forgets it', () => {
+    const store = createStore({ ...fullState(), reminderFor: '0123456789abcdef' });
+    startNewPlan(store, env());
+    expect(store.getState().reminderFor).toBeNull();
+  });
+
+  it('Clear saved data forgets it', () => {
+    const store = createStore({ ...fullState(), reminderFor: '0123456789abcdef' });
+    clearSavedData(store, env());
+    expect(store.getState().reminderFor).toBeNull();
+  });
+});
+
+describe('preferences after spec 006 (contracts/saved-preferences.md)', () => {
+  const raw = () => JSON.parse(storage.getItem(STORAGE_KEY)!) as Record<string, unknown>;
+
+  it('defaults to empty preferences', () => {
+    expect(initialState().preferences).toEqual({});
+  });
+
+  it('loads an old save with muted, keepScreenOn and theme, and drops them on the next save', () => {
+    storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, preferences: { muted: true, keepScreenOn: false, theme: 'dark', notify: 'on' } }));
+    const loaded = load(env())!;
+    expect(loaded.preferences).toEqual({ notify: 'on' });
+    save({ ...initialState(), preferences: loaded.preferences }, env());
+    flush();
+    expect(raw().preferences).toEqual({ notify: 'on' });
+  });
+
+  it('loads a save whose preferences lack the old fields (previously rejected)', () => {
+    storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, preferences: {}, request }));
+    expect(load(env())).not.toBeNull();
+    expect(load(env())!.request).toEqual(request);
+  });
+
+  it('an empty state stores nothing', () => {
+    storage.setItem(STORAGE_KEY, 'x');
+    save(initialState(), env());
+    flush();
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
   });
 });

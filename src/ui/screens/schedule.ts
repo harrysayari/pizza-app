@@ -10,6 +10,7 @@ import type { AppState } from '../../state/store';
 import { renderIngredientRow } from '../components/ingredient-row';
 import { renderTimelineItem, type TimelineState } from '../components/timeline-item';
 import { renderCalendar, renderStartSteps } from '../slots/schedule-actions';
+import { renderTooEarly } from '../slots/too-early';
 import { renderTooSoon } from '../slots/too-soon';
 
 type Slot = string | Node;
@@ -158,6 +159,7 @@ export function renderScheduleScreen(state: AppState): HTMLElement {
     ...(largeBatch ? [largeBatch] : []),
     el('p', undefined, `Ready to bake ${formatWeekday(plan.bakeAt)} ${formatClock(plan.bakeAt)}`),
   );
+  append(left, renderTooEarly()); // spec 005: directly under the bake time
   const change = el('button', 'btn btn-secondary btn-block', 'Change choices');
   change.type = 'button';
   change.addEventListener('click', () => changeChoices());

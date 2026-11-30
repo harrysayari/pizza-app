@@ -34,19 +34,10 @@ export function buildCss(tokens) {
   ];
   const plain = (group) => tokens[group].tokens.map((t) => decl(t.name, t.value));
 
-  const darkMedia = [
-    '@media (prefers-color-scheme: dark) {',
-    '  :root:not([data-theme="light"]) {',
-    ...themeLines('dark').map((l) => '  ' + l),
-    '  }',
-    '}',
-  ].join('\n');
-
   const parts = [
     '/* Pizza Dough Planner: generated from tokens.json, do not edit. Run `npm run tokens`. */',
-    block(':root,\n[data-theme="light"]', themeLines('light')),
-    darkMedia,
-    block('[data-theme="dark"]', themeLines('dark')),
+    // Constitution 2.0.0, principle I: one light theme, whatever the device's dark-mode setting.
+    block(':root', themeLines('light')),
     block(':root', [
       ...plain('spacing'),
       ...plain('radius'),

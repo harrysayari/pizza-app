@@ -6,6 +6,8 @@
 
 **Status**: Draft (clarified; the constitution is amended to v1.2.1 and allows the reminder service)
 
+> **Superseded in part by spec 006 (2026-11-20, constitution 2.0.0):** FR-004 and FR-013 (there is no mute; notifications are never silent), FR-006 (the switch is on the step-by-step screen only; there is no settings screen), FR-018 and FR-023 (Clear saved data keeps notifications on and no longer asks the service to forget this phone; turning notifications off still does). See `specs/006-kitchen-simplification/spec.md`.
+
 **Input**: User description: "Timer-end notifications: an easier, harder-to-miss way to tell the cook when a timer is up. The app is now hosted over HTTPS, so browser notifications are possible. The user can opt in to notifications so they are told when a wait is over even when the app is in another tab or app, or the phone is locked; the alert is easier to notice and acknowledge; permission is asked only after a tap with a plain explanation, never on first load; the app works fully without it."
 
 ## Clarifications

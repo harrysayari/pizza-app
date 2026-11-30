@@ -7,8 +7,6 @@ import { localDateOf, systemClock, type Clock } from '../platform/clock';
 import { openStepFromNotification } from './actions/notify';
 import { goToSlide, offeredDays, setRequest } from './actions/plan';
 import { defaultDraft, draftFromRequest, sanitizeDraft } from '../domain/wizard';
-import { setMuted } from './actions/timer';
-import { forgetReminders } from './actions/notify';
 import { clearAll, clearPlan, flush, load, save, type PersistEnv } from './persistence';
 import { readLink, type LinkChoices } from './share-link';
 import { initialState, store as appStore, type Store } from './store';
@@ -54,6 +52,7 @@ function clearPlanState(store: Store): void {
     snoozes: {},
     timer: null,
     progress: { screen: 'plan', currentStepId: null },
+    reminderFor: null, // spec 005
   });
 }
 
@@ -65,14 +64,20 @@ export function startNewPlan(store: Store = appStore, env: HydrateEnv = {}): voi
   resetDraft(store, env);
 }
 
-/** Clear saved data: removes everything remembered on the device, preferences included. */
+/**
+ * Clear saved data: removes everything remembered on the device, except that timer notifications stay as they
+ * were (spec 006 FR-006): the choice is kept and saved, and the phone's subscription is left in place.
+ */
 export function clearSavedData(store: Store = appStore, env: HydrateEnv = {}): void {
   sharedChoice = null;
-  void forgetReminders();
+  const notify = store.getState().preferences.notify;
   clearAll(env);
-  store.update({ ...initialState() });
-  setMuted(false, store);
+  store.update({ ...initialState(), preferences: notify === 'on' ? { notify } : {} });
   resetDraft(store, env);
+  if (notify === 'on') {
+    save(store.getState(), env);
+    flush();
+  }
 }
 
 function applyLink(link: LinkChoices, store: Store, env: HydrateEnv, replacePlan: boolean): void {
@@ -125,9 +130,9 @@ function restore(store: Store, env: HydrateEnv, now: number): boolean {
     patch.snoozes = Object.fromEntries(Object.entries(saved.snoozes).filter(([id]) => ids.includes(id)));
     patch.timer = restoreTimer(saved.timer, ids, now);
     patch.progress = { screen: saved.progress.screen, currentStepId: current };
+    patch.reminderFor = saved.reminderFor; // spec 005: "added" only while it matches this plan's id
   }
   store.update(patch);
-  if (saved.preferences.muted) setMuted(true, store);
   return saved.request !== null;
 }
 

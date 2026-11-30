@@ -3,7 +3,7 @@
 // the state), and nothing is built until "Make my plan". Making the plan again keeps done steps, timers and
 // snoozes, and resets ticks only when the size or count changed (spec 003 FR-022, clarification A).
 
-import { isTooSoon } from '../../domain/earliest';
+import { isTooEarly, isTooSoon } from '../../domain/earliest';
 import { buildPlan, type Plan, type Request } from '../../domain/schedule';
 import { TIME_CHOICES, type TimeChoiceId } from '../../domain/recipe';
 import {
@@ -83,6 +83,18 @@ export function draftIsTooSoon(store: Store = appStore, clock: Clock = systemClo
   const c = currentChoices(store, now);
   if (!complete(c)) return false;
   return isTooSoon(now, c.day, TIME_CHOICES.find((t) => t.id === c.time)!);
+}
+
+/**
+ * Spec 005: when the answers give a bake further away than the longest preparation time, the instant to come
+ * back (the first step of the plan they would give). Null when incomplete or not too early.
+ */
+export function comeBackAt(store: Store = appStore, clock: Clock = systemClock): number | null {
+  const now = clock.now();
+  const c = currentChoices(store, now);
+  if (!complete(c)) return null;
+  const plan = buildPlan(c, now);
+  return isTooEarly(now, plan.bakeAt) ? plan.steps[0]!.startAt : null;
 }
 
 /** Build the plan from the answers and show the schedule. Nothing happens while incomplete or too soon. */

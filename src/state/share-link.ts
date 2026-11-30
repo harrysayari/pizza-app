@@ -57,24 +57,3 @@ export function readLink(url: string, today: string): LinkChoices {
   }
   return out;
 }
-
-/** A link built from the request alone. `base` is the page address; its query and hash are dropped. */
-export function writeLink(request: Request, base: string = defaultBase()): string {
-  const cut = base.search(/[?#]/);
-  const clean = cut < 0 ? base : base.slice(0, cut);
-  const p = new URLSearchParams({
-    s: String(request.size),
-    n: String(request.pizzas),
-    d: request.day,
-    t: request.time,
-  });
-  return `${clean}?${p.toString()}`;
-}
-
-function defaultBase(): string {
-  try {
-    return `${location.origin}${location.pathname}`;
-  } catch {
-    return '/';
-  }
-}

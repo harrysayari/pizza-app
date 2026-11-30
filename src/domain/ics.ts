@@ -1,5 +1,5 @@
-// iCalendar (RFC 5545) export of a plan, one event per step. Pure: the export instant is a parameter.
-// See specs/001-pizza-dough-planner/contracts/calendar-ics.md.
+// iCalendar (RFC 5545) export of a plan: one event per rest end (spec 006), and the spec 005 start reminder.
+// Pure: the export instant is a parameter. See specs/006-kitchen-simplification/contracts/rest-end-ics.md.
 
 import { formatGrams } from './amounts';
 import type { Plan, Step } from './schedule';
@@ -7,8 +7,10 @@ import type { Instant } from '../platform/clock';
 
 const CRLF = '\r\n';
 const MINUTE_MS = 60_000;
-const MIN_EVENT_MINUTES = 5;
+const REST_END_EVENT_MINUTES = 5;
 const MAX_OCTETS = 75;
+const START_REMINDER_MINUTES = 15;
+const START_REMINDER_EARLY_MINUTES = 30;
 
 /** 32-bit FNV-1a with a seed, as 8 hex digits. */
 function fnv1a(text: string, seed: number): string {
@@ -63,37 +65,43 @@ function fold(line: string): string {
   return parts.join(CRLF + ' ');
 }
 
-function describe(step: Step): string {
-  const text = [step.instruction];
-  if (step.amounts.length > 0) {
-    text.push(step.amounts.map((a) => `${formatGrams(a.grams)} ${a.name.toLowerCase()}`).join(', '));
-  }
+function amountsText(step: Step): string {
+  return step.amounts.map((a) => `${formatGrams(a.grams)} ${a.name.toLowerCase()}`).join(', ');
+}
+
+/** Spec 006: "Rest over. Next: <instruction>" with that step's amounts, or "Rest over. Time to bake." */
+function describe(next: Step | undefined): string {
+  if (!next) return 'Rest over. Time to bake.';
+  const text = [`Rest over. Next: ${next.instruction}`];
+  if (next.amounts.length > 0) text.push(amountsText(next));
   return text.join('\n');
 }
 
-function eventLines(plan: Plan, step: Step, next: Step | undefined, id: string, stamp: string): string[] {
-  const end = Math.max(step.endAt, step.startAt + MIN_EVENT_MINUTES * MINUTE_MS);
-  const wait = step.kind === 'wait';
-  const trigger = wait ? step.endAt : step.startAt;
-  const alarmText = wait ? (next ? `Time to move on: ${next.title}` : 'Time to bake.') : step.title;
+/** One event when a rest ends: the moment the cook has to come back (spec 006 FR-016 to FR-018). */
+function restEndLines(rest: Step, next: Step | undefined, id: string, stamp: string): string[] {
+  const what = next ? next.title : 'time to bake';
   return [
     'BEGIN:VEVENT',
-    `UID:${id}-${step.id}@pizza-dough-planner`,
+    `UID:${id}-${rest.id}@pizza-dough-planner`,
     `DTSTAMP:${stamp}`,
-    `DTSTART:${utc(step.startAt)}`,
-    `DTEND:${utc(end)}`,
-    `SUMMARY:${escapeText(`Pizza dough: ${step.title}`)}`,
-    `DESCRIPTION:${escapeText(describe(step))}`,
+    `DTSTART:${utc(rest.endAt)}`,
+    `DTEND:${utc(rest.endAt + REST_END_EVENT_MINUTES * MINUTE_MS)}`,
+    `SUMMARY:${escapeText(`Pizza dough: ${what}`)}`,
+    `DESCRIPTION:${escapeText(describe(next))}`,
     'TRANSP:TRANSPARENT',
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
-    `DESCRIPTION:${escapeText(alarmText)}`,
-    `TRIGGER;VALUE=DATE-TIME:${utc(trigger)}`,
+    `DESCRIPTION:${escapeText(next ? next.title : 'Time to bake')}`,
+    'TRIGGER;RELATED=START:PT0S',
     'END:VALARM',
     'END:VEVENT',
   ];
 }
 
+/**
+ * Add to calendar (spec 006, contracts/rest-end-ics.md): one event per rest, at the moment it ends, each with one
+ * alert then. Active steps get no event: the cook is already in the kitchen for them.
+ */
 export function buildIcs(plan: Plan, exportedAt: Instant): string {
   const id = planId(plan);
   const stamp = utc(exportedAt);
@@ -102,7 +110,45 @@ export function buildIcs(plan: Plan, exportedAt: Instant): string {
     'VERSION:2.0',
     'PRODID:-//Pizza Dough Planner//EN',
     'CALSCALE:GREGORIAN',
-    ...plan.steps.flatMap((s, i) => eventLines(plan, s, plan.steps[i + 1], id, stamp)),
+    ...plan.steps.flatMap((s, i) => (s.kind === 'wait' ? restEndLines(s, plan.steps[i + 1], id, stamp) : [])),
+    'END:VCALENDAR',
+  ];
+  return lines.map(fold).join(CRLF) + CRLF;
+}
+
+/**
+ * Spec 005: one event at the plan's first step with alerts 30 min before and at the start, the reminder offered when it is too early to
+ * start. Its UID ends in "-start", so it never clashes with the per-step events and adding it twice updates it.
+ * See specs/005-too-early-reminder/contracts/start-reminder-ics.md.
+ */
+export function buildStartReminderIcs(plan: Plan, exportedAt: Instant): string {
+  const first = plan.steps[0];
+  if (!first) throw new RangeError('plan has no steps');
+  const start = first.startAt;
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Pizza Dough Planner//EN',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${planId(plan)}-start@pizza-dough-planner`,
+    `DTSTAMP:${utc(exportedAt)}`,
+    `DTSTART:${utc(start)}`,
+    `DTEND:${utc(start + START_REMINDER_MINUTES * MINUTE_MS)}`,
+    `SUMMARY:${escapeText('Pizza dough: time to start')}`,
+    `DESCRIPTION:${escapeText(`Open Pizza Dough Planner and start with: ${first.title}.`)}`,
+    // Two alerts, written relative to the start (the most widely honoured form): 30 min ahead, then on time.
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${escapeText('Pizza dough: start in 30 minutes.')}`,
+    `TRIGGER;RELATED=START:-PT${START_REMINDER_EARLY_MINUTES}M`,
+    'END:VALARM',
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${escapeText('Time to start your pizza dough.')}`,
+    'TRIGGER;RELATED=START:PT0S',
+    'END:VALARM',
+    'END:VEVENT',
     'END:VCALENDAR',
   ];
   return lines.map(fold).join(CRLF) + CRLF;

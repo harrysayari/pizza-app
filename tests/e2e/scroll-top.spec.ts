@@ -33,16 +33,16 @@ test('Make my plan, Start step-by-step, Done and Back each land at the top', asy
   await scrollDown(page);
   expect(await scrollY(page)).toBeGreaterThan(0);
   await done(page).click();
-  await expect(page.getByText('Step 2 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="2"]')).toBeVisible();
   expect(await scrollY(page)).toBe(0);
 
   await scrollDown(page);
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.getByText('Step 1 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="1"]')).toBeVisible();
   expect(await scrollY(page)).toBe(0);
 });
 
-test('opening and leaving Settings land at the top, but ticking an ingredient does not move the page', async ({ page }) => {
+test('New plan lands at the top, but ticking an ingredient does not move the page', async ({ page }) => {
   await answerWizard(page, { day: 'Tomorrow', time: 'Dinner' });
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
 
@@ -52,9 +52,10 @@ test('opening and leaving Settings land at the top, but ticking an ingredient do
   await page.locator('label.ing').first().click();
   expect(await scrollY(page)).toBe(before); // a redraw on the same screen keeps the place
 
-  await scrollDown(page);
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const footer = page.locator('[data-slot="footer"]');
+  await footer.getByRole('button', { name: 'New plan' }).click();
+  await footer.getByRole('button', { name: 'Start a new plan' }).click();
+  await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
   expect(await scrollY(page)).toBe(0);
 });
 
@@ -74,7 +75,7 @@ test('Done on the last step lands at the top of "Your dough is ready"', async ({
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
   for (let n = 1; n < 14; n++) {
     await done(page).click();
-    await expect(page.getByText(`Step ${n + 1} of 14`)).toBeVisible();
+    await expect(page.locator(`article[data-step="${n + 1}"]`)).toBeVisible();
   }
   await scrollDown(page);
   expect(await scrollY(page)).toBeGreaterThan(0);

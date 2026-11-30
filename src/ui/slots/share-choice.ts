@@ -1,8 +1,7 @@
-// US6 slot: the way into settings and sharing, on every screen, and the one-time question
-// when a shared link arrives while a plan is already saved.
+// The one-time question when a shared link arrives while a plan is already saved (spec 001 US6).
+// Spec 006 removed the Settings button that used to live here; shared links still open.
 
 import { getPendingShare, resolveShare } from '../../state/hydrate';
-import { openSettings } from '../screens/settings';
 
 function button(text: string, className: string, key: string, onClick: () => void): HTMLButtonElement {
   const b = document.createElement('button');
@@ -14,15 +13,6 @@ function button(text: string, className: string, key: string, onClick: () => voi
   return b;
 }
 
-/** The Settings button. The shell adds it to every screen that does not already have one. */
-export function renderMenu(): string | Node {
-  const wrap = document.createElement('div');
-  wrap.className = 'menu-slot';
-  wrap.dataset.slot = 'menu';
-  wrap.style.marginBlockStart = 'var(--space-5)';
-  wrap.append(button('Settings', 'btn btn-secondary btn-block', 'menu', () => openSettings()));
-  return wrap;
-}
 
 /** "Open the shared plan or keep your current one?" Empty when no link is waiting. */
 export function renderShareChoice(): string | Node {

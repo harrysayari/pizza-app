@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readLink, writeLink } from '../../src/state/share-link';
+import { readLink } from '../../src/state/share-link';
 
 // Sunday 15 Nov 2026. Tomorrow is the 16th; tomorrow plus six days is the 22nd.
 const TODAY = '2026-11-15';
@@ -46,26 +46,5 @@ describe('readLink', () => {
 
   it('accepts a bare query string too', () => {
     expect(readLink('?s=16&n=2', TODAY)).toEqual({ size: 16, pizzas: 2 });
-  });
-});
-
-describe('writeLink', () => {
-  it('writes only the request', () => {
-    const url = writeLink({ size: 14, pizzas: 4, day: '2026-11-21', time: 'dinner' }, BASE);
-    const u = new URL(url);
-    expect(u.origin + u.pathname).toBe('https://pizza.example/');
-    expect([...u.searchParams.keys()].sort()).toEqual(['d', 'n', 's', 't']);
-    expect(u.searchParams.get('s')).toBe('14');
-    expect(u.searchParams.get('n')).toBe('4');
-    expect(u.searchParams.get('d')).toBe('2026-11-21');
-    expect(u.searchParams.get('t')).toBe('dinner');
-  });
-
-  it('replaces any query already on the base, and round-trips', () => {
-    const request = { size: 16 as const, pizzas: 12, day: '2026-11-18', time: 'early' as const };
-    const url = writeLink(request, `${BASE}?junk=1#x`);
-    expect(url).not.toContain('junk');
-    expect(url).not.toContain('#');
-    expect(readLink(url, TODAY)).toEqual(request);
   });
 });

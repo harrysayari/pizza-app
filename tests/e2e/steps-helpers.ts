@@ -10,14 +10,13 @@ export interface Rec {
   vibrate: unknown[];
   oscStarts: number;
   contexts: number;
-  wakeRequests: number;
 }
 
-/** Recording fakes for audio, vibration and the wake lock, installed before the page loads. */
-export async function stubBrowser(page: Page, wake: 'ok' | 'refuse' = 'ok'): Promise<void> {
-  await page.addInitScript((mode) => {
+/** Recording fakes for audio and vibration, installed before the page loads. */
+export async function stubBrowser(page: Page): Promise<void> {
+  await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
-    const rec: Rec = { vibrate: [], oscStarts: 0, contexts: 0, wakeRequests: 0 };
+    const rec: Rec = { vibrate: [], oscStarts: 0, contexts: 0 };
     w.__rec = rec;
     Object.defineProperty(navigator, 'vibrate', {
       configurable: true,
@@ -57,17 +56,7 @@ export async function stubBrowser(page: Page, wake: 'ok' | 'refuse' = 'ok'): Pro
     }
     w.AudioContext = FakeAudioContext;
     w.webkitAudioContext = FakeAudioContext;
-    Object.defineProperty(navigator, 'wakeLock', {
-      configurable: true,
-      value: {
-        request: async () => {
-          rec.wakeRequests++;
-          if (mode === 'refuse') throw new DOMException('refused', 'NotAllowedError');
-          return { released: false, release: async () => {}, addEventListener() {} };
-        },
-      },
-    });
-  }, wake);
+  });
 }
 
 export const rec = (page: Page): Promise<Rec> => page.evaluate(() => (window as unknown as { __rec: Rec }).__rec);
@@ -121,15 +110,15 @@ export async function answerWizard(page: Page, a: WizardAnswers = {}): Promise<v
 /** The step card's own button (the timer alert has one too). */
 export const done = (page: Page) => page.getByRole('article').getByRole('button', { name: 'Done, next step' });
 
-export async function openSteps(page: Page, wake: 'ok' | 'refuse' = 'ok'): Promise<void> {
-  await stubBrowser(page, wake);
+export async function openSteps(page: Page): Promise<void> {
+  await stubBrowser(page);
   await useFakeClock(page, NOW);
   await page.goto('/');
   await answerWizard(page);
   await page.clock.fastForward(TO_FIRST_STEP);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
   await expect(page.locator('[data-screen="steps"]')).toBeVisible();
-  await expect(page.getByText('Step 1 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="1"]')).toBeVisible();
 }
 
 export async function nextSteps(page: Page, n: number): Promise<void> {
@@ -140,8 +129,8 @@ export async function nextSteps(page: Page, n: number): Promise<void> {
 export async function startRest(page: Page): Promise<void> {
   await openSteps(page);
   await nextSteps(page, 1);
-  await expect(page.getByText('Step 2 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="2"]')).toBeVisible();
   await page.getByRole('button', { name: 'Start 15 min' }).click();
-  await expect(page.getByText('Resting')).toBeVisible();
+  await expect(page.getByText('Resting', { exact: true })).toBeVisible();
 }
 

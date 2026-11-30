@@ -6,6 +6,8 @@
 
 **Status**: Draft
 
+> **Superseded in part by spec 006 (2026-11-20, constitution 2.0.0):** FR-013 and SC-003 (there is no settings screen), FR-016 (the reference shows the light appearance only). Icons now take their own token colours (spec 006 FR-011). See `specs/006-kitchen-simplification/spec.md`.
+
 **Input**: User description: "Make the design minimalist, modern, with lots of white space, and a little fun: emojis and small icons of pizza slices, tomatoes, olive oil and similar. Don't necessarily use plus and minus buttons. This is an update to the design system. It can be its own spec, and the guided wizard (spec 003) uses it."
 
 ## Clarifications

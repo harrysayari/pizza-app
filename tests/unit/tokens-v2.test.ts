@@ -33,10 +33,10 @@ describe('design tokens v2', () => {
     expect(css).toContain('--space-9: 96px;');
   });
 
-  it('makes the raised shadow lighter than v1 in both themes', () => {
+  it('makes the raised shadow lighter than v1 (light theme only since spec 006)', () => {
     const v = plain('shadow', 'shadow-raised');
     expect(Math.max(...alphas(v.light))).toBeLessThan(0x1f); // v1 light peaked at 1F
-    expect(Math.max(...alphas(v.dark))).toBeLessThan(0x80); // v1 dark peaked at 80
+    expect(v.dark).toBeUndefined();
   });
 
   it('adds no colour token (tomato stays the one accent)', () => {

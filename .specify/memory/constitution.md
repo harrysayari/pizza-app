@@ -5,15 +5,17 @@
 ### I. Design Tokens Are the Source of Truth
 All colour, spacing, type, motion and tap-target values MUST come from `design/tokens.json`.
 `design/tokens.css` is generated from it and MUST NOT be edited by hand. Application and
-component styles MUST reference tokens and MUST NOT use literal colour values. Both the light
-and the dark ("dim kitchen") themes MUST be supported for every screen.
-Rationale: one source keeps the interface consistent and makes theming a data change.
+component styles MUST reference tokens and MUST NOT use literal colour values. The product
+has one light theme, and every screen MUST render in it whatever the device's dark-mode
+setting.
+Rationale: one source keeps the interface consistent, and a single theme keeps every screen
+tested in the colours the cook actually sees.
 
 ### II. Kitchen-Ready Usability
 The app is used with floury hands, in dim light, at arm's length. Every tappable control MUST
 meet the `tap-min` size and `tap-gap` spacing tokens. Body text MUST be at least 16px,
 step-mode instruction text at least 18px, and countdown digits at least 48px. Text MUST meet
-WCAG AA contrast in both themes. Every control MUST have an accessible name that a screen
+WCAG AA contrast. Every control MUST have an accessible name that a screen
 reader announces, and focus MUST always be visible. Meaning MUST NOT be conveyed by colour
 alone. Animation MUST honour the reduced-motion setting. The primary flow MUST work
 one-handed on a phone-width screen (about 430px).
@@ -54,8 +56,9 @@ Rationale: kitchens often have poor signal.
 ### VIII. Simple Inputs, Forgiving Behaviour
 Inputs MUST be tap choices (size, number of pizzas, bake day, bake time). The product MUST NOT
 use a date picker. A request that leaves too little time MUST show the earliest possible ready
-time with a one-tap way to use it, and MUST NOT end in an error dead end. Optional typed
-entry MUST fill the same visible choices, which the user can edit, and MUST NOT replace them.
+time with a one-tap way to use it, and MUST NOT end in an error dead end. Choices MUST be
+made by tapping: typed entry (a text box that reads a sentence) was removed on 2026-11-20 and
+is not offered.
 Voice input (a microphone button or speech recognition) MUST NOT be offered: it was built and
 removed on 2026-11-16 because it did not work well in the kitchen, and it MUST NOT be added
 back without amending this principle first.
@@ -118,4 +121,4 @@ open specs, plans and tasks MUST be checked for conflicts and updated. Complianc
 at each plan (Constitution Check) and each pull request. Runtime guidance for agents lives in
 `CLAUDE.md`.
 
-**Version**: 1.2.2 | **Ratified**: 2026-11-15 | **Last Amended**: 2026-11-16
+**Version**: 2.0.0 | **Ratified**: 2026-11-15 | **Last Amended**: 2026-11-20

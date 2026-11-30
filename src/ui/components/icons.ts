@@ -1,5 +1,6 @@
 // Feature 004: our own small drawn icons (no icon library, no images). Drawn on a 24 by 24 grid with a
 // 2px round stroke in currentColor; an optional accent fill comes from a token through --icon-accent.
+// Spec 006 FR-011: each icon carries data-icon, and design/components.css gives each one its token colours.
 // Decorative by default (hidden from screen readers); give a label only when the icon is a control by itself.
 
 export const ICON_NAMES = [
@@ -15,6 +16,7 @@ export const ICON_NAMES = [
   'tick',
   'back',
   'more',
+  'warning',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -51,6 +53,8 @@ const BODIES: Record<IconName, string> = {
   tick: '<path d="M5 12.5 10 17.5 19 7"/>',
   back: '<path d="M15 5 8 12l7 7"/>',
   more: '<circle class="i-solid" cx="6" cy="12" r="1.6"/><circle class="i-solid" cx="12" cy="12" r="1.6"/><circle class="i-solid" cx="18" cy="12" r="1.6"/>',
+  warning:
+    '<path class="i-accent" d="M12 3.5 21.5 20h-19Z"/><path d="M12 9.5v4.5"/><circle class="i-solid" cx="12" cy="17" r="1.1"/>',
 };
 
 const PIXELS = { sm: 24, md: 48, lg: 96 } as const;
@@ -71,7 +75,7 @@ export function icon(name: IconName, options: IconOptions = {}): string {
   const classes = ['icon', `icon-${size}`, ...(options.accent ? [`icon-${options.accent}`] : [])].join(' ');
   const px = PIXELS[size];
   return (
-    `<svg class="${classes}" viewBox="0 0 24 24" width="${px}" height="${px}" ${a11y(options.label)} ` +
+    `<svg class="${classes}" data-icon="${name}" viewBox="0 0 24 24" width="${px}" height="${px}" ${a11y(options.label)} ` +
     'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     body +
     '</svg>'

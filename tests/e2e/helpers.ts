@@ -75,20 +75,15 @@ export async function expectTextSizes(page: Page): Promise<void> {
   expect(problems, problems.join('\n')).toEqual([]);
 }
 
-/** Run axe in both themes by setting data-theme on <html>, then restore the system theme. */
+/** Run axe on the page as it is. */
 export async function expectNoAxeViolations(page: Page): Promise<void> {
-  for (const theme of ['light', 'dark'] as const) {
-    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
-    // Colour transitions can still be mid-flight right after a theme switch, which axe reads as low contrast.
-    await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    const results = await new AxeBuilder({ page }).analyze();
-    const summary = results.violations.map(
-      (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
-    );
-    expect(summary, `axe violations in ${theme} theme`).toEqual([]);
-  }
-  await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+  // Light theme only (constitution 2.0.0, spec 006).
+  // Colour transitions can still be mid-flight, which axe reads as low contrast.
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const results = await new AxeBuilder({ page }).analyze();
+  const summary = results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+  expect(summary, 'axe violations').toEqual([]);
 }
 
 /**

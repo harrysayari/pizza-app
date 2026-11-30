@@ -3,10 +3,14 @@ import { ICON_NAMES, icon, pizzaOfSize } from '../../src/ui/components/icons';
 
 // Feature 004 FR-009, FR-010: our own drawn icons, decorative unless labelled.
 describe('icon registry', () => {
-  it('has exactly the twelve icons of the spec', () => {
+  it('has the twelve icons of spec 004 plus the warning icon of spec 006', () => {
     expect([...ICON_NAMES].sort()).toEqual(
-      ['back', 'basil', 'moon', 'more', 'oil-drop', 'olive', 'pizza', 'pizza-slice', 'sun-high', 'sun-low', 'tick', 'tomato'].sort(),
+      ['back', 'basil', 'moon', 'more', 'oil-drop', 'olive', 'pizza', 'pizza-slice', 'sun-high', 'sun-low', 'tick', 'tomato', 'warning'].sort(),
     );
+  });
+
+  it('names itself with data-icon so the stylesheet can give it its token colours (spec 006 FR-011)', () => {
+    expect(icon('moon')).toContain('data-icon="moon"');
   });
 
   it('is hidden from screen readers by default', () => {

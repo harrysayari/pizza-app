@@ -4,7 +4,6 @@ import { defaultDraft, type Draft, type Slide } from '../domain/wizard';
 // the defaults and the get/subscribe/update mechanics.
 
 export type Screen = 'plan' | 'schedule' | 'steps';
-export type Theme = 'system' | 'light' | 'dark';
 export type TimerState = 'idle' | 'running' | 'paused' | 'finished';
 
 /** The user's choices (data-model.md, Request). */
@@ -25,9 +24,6 @@ export interface TimerData {
 }
 
 export interface Preferences {
-  muted: boolean;
-  keepScreenOn: boolean;
-  theme: Theme;
   /** Timer notifications. Absent means off. */
   notify?: 'on';
 }
@@ -57,6 +53,8 @@ export interface AppState {
   preferences: Preferences;
   progress: Progress;
   wizard: WizardState;
+  /** Spec 005: the planId the too-early calendar reminder was added for, or null. */
+  reminderFor: string | null;
 }
 
 export type Listener = (state: AppState) => void;
@@ -77,9 +75,10 @@ export function initialState(): AppState {
     doneAt: {},
     snoozes: {},
     timer: null,
-    preferences: { muted: false, keepScreenOn: true, theme: 'system' },
+    preferences: {},
     progress: { screen: 'plan', currentStepId: null },
     wizard: { slide: 1, draft: defaultDraft() },
+    reminderFor: null,
   };
 }
 

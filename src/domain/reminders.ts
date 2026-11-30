@@ -19,19 +19,18 @@ export interface ReminderInput {
   doneAt: Readonly<Record<string, Instant>>;
   snoozes: Readonly<Record<string, Instant>>;
   currentStepId: string | null;
-  muted: boolean;
   /** Notifications are on, the browser permission is granted and a subscription exists. */
   enabled: boolean;
   now: Instant;
 }
 
 export function desiredReminders(input: ReminderInput): Reminder[] {
-  const { steps, timer, doneAt, snoozes, currentStepId, muted, enabled, now } = input;
+  const { steps, timer, doneAt, snoozes, currentStepId, enabled, now } = input;
   if (!enabled) return [];
   const out: Reminder[] = [];
 
   if (timer !== null && timer.state === 'running' && timer.endAt > now && doneAt[timer.stepId] === undefined) {
-    out.push({ stepId: timer.stepId, endAt: timer.endAt, silent: muted });
+    out.push({ stepId: timer.stepId, endAt: timer.endAt, silent: false });
   }
 
   const i = steps.findIndex((s) => s.id === currentStepId);
@@ -39,7 +38,7 @@ export function desiredReminders(input: ReminderInput): Reminder[] {
   if (step !== undefined && step.kind === 'wait' && step.long && doneAt[step.id] === undefined) {
     const previousDone = i === 0 || doneAt[steps[i - 1]!.id] !== undefined;
     const endAt = snoozes[step.id] ?? step.endAt;
-    if (previousDone && endAt > now) out.push({ stepId: step.id, endAt, silent: muted });
+    if (previousDone && endAt > now) out.push({ stepId: step.id, endAt, silent: false });
   }
   return out;
 }

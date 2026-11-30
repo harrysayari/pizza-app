@@ -2,6 +2,9 @@ import { buildIcs, planId } from '../../domain/ics';
 import { copy, deliver } from '../../platform/calendar-file';
 import { localDateOf, systemClock } from '../../platform/clock';
 import { getPlan } from '../../state/actions/plan';
+import { getState } from '../../state/store';
+import { confirm } from '../components/confirm';
+import { comeBackText, tooEarlyStart } from './too-early';
 import { startSteps } from '../../state/actions/timer';
 
 // Schedule action slots. renderStartSteps() is filled by US2 (lane E), renderCalendar() by US4 (lane G).
@@ -11,7 +14,25 @@ export function renderStartSteps(): string | Node {
   b.className = 'btn btn-primary btn-block';
   b.textContent = 'Start step-by-step';
   b.dataset.key = 'start-steps';
-  b.addEventListener('click', () => startSteps());
+  b.addEventListener('click', () => {
+    // Spec 005 FR-008a: ask first while it is too early and nothing is under way yet.
+    const s = getState();
+    const start = tooEarlyStart(getPlan());
+    const underway = Object.keys(s.doneAt).length > 0 || s.timer !== null;
+    if (start === null || underway) {
+      startSteps();
+      return;
+    }
+    void confirm({
+      title: 'It is too early to start. Start anyway?',
+      text: `Come back on ${comeBackText(start)} for the best dough.`,
+      cancelLabel: 'Not yet',
+      confirmLabel: 'Start anyway',
+      returnFocusTo: b,
+    }).then((answer) => {
+      if (answer === 'start') startSteps();
+    });
+  });
   return b;
 }
 
@@ -72,7 +93,7 @@ export function renderCalendar(): string | Node {
     const add = calButton('Add to calendar', 'btn-secondary', () => void onAdd());
     wrap.append(add);
     if (status === 'added') {
-      wrap.append(banner(true, 'Added to your calendar', 'You will get a reminder for every step.'));
+      wrap.append(banner(true, 'Added to your calendar', 'You will get a reminder each time a rest is over.'));
     } else if (status !== 'idle') {
       const copyBtn =
         status === 'failed' ? calButton('Copy calendar file', 'btn-secondary', () => void onCopy()) : undefined;

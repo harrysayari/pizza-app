@@ -22,9 +22,3 @@ test('the explanation names what the reminder service keeps, and what it does no
   expect(text).toContain('calendar alarms');
   expect(text).not.toMatch(/nothing is sent/);
 });
-
-test('settings says what is sent, in plain words', async ({ page }) => {
-  await openSteps(page);
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(page.getByText(/sends nothing anywhere unless you turn on timer notifications/)).toBeVisible();
-});

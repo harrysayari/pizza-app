@@ -47,7 +47,7 @@ describe('buildIcs', () => {
   it('folds lines at 75 octets and unfolding restores the text', () => {
     const long: Plan = {
       ...plan,
-      steps: plan.steps.map((s, i) => (i === 0 ? { ...s, instruction: 'é'.repeat(200) } : s)),
+      steps: plan.steps.map((s) => (s.id === 'poolish-rest-sealed' ? { ...s, instruction: 'é'.repeat(200) } : s)),
     };
     const out = buildIcs(long, EXPORTED);
     const enc = new TextEncoder();
@@ -56,68 +56,67 @@ describe('buildIcs', () => {
     expect(unfold(out).some((l) => l.includes('é'.repeat(200)))).toBe(true);
   });
 
-  it('has one VEVENT per step', () => {
-    expect(events(ics)).toHaveLength(plan.steps.length);
+  // Spec 006 FR-016 to FR-018 (contracts/rest-end-ics.md): one event per rest, at its end.
+  const waits = plan.steps.filter((st) => st.kind === 'wait');
+  const nextOf = (id: string) => plan.steps[plan.steps.findIndex((st) => st.id === id) + 1];
+
+  it('has one VEVENT per rest step, in plan order, and none for active steps', () => {
+    expect(waits.map((w) => w.id)).toEqual([
+      'poolish-rest-open', 'poolish-rest-sealed', 'poolish-fridge', 'poolish-warm', 'final-oil-rest', 'final-bulk', 'final-proof',
+    ]);
+    expect(events(ics)).toHaveLength(7);
   });
 
-  it('gives each event a stable UID from the request and bake time', () => {
+  it('gives each event a stable UID from the plan and the rest, never the spec 005 "-start" one', () => {
     const again = events(buildIcs(buildPlan(REQ, NOW), EXPORTED + 5 * MIN));
-    const evs = events(ics);
-    const uids = evs.map((e) => prop(e, 'UID')!);
+    const uids = events(ics).map((e) => prop(e, 'UID')!);
     expect(uids).toEqual(again.map((e) => prop(e, 'UID')!));
-    expect(new Set(uids).size).toBe(uids.length);
-    plan.steps.forEach((s, i) => expect(uids[i]).toMatch(new RegExp(`^[0-9a-f]+-${s.id}@pizza-dough-planner$`)));
+    waits.forEach((w, i) => expect(uids[i]).toMatch(new RegExp(`^[0-9a-f]{16}-${w.id}@pizza-dough-planner$`)));
+    expect(uids.some((u) => u.includes('-start@'))).toBe(false);
     const other = events(buildIcs(buildPlan({ ...REQ, pizzas: 5 }, NOW), EXPORTED));
     expect(prop(other[0]!, 'UID')).not.toBe(uids[0]);
   });
 
-  it('writes DTSTAMP, DTSTART and DTEND in UTC', () => {
+  it('starts each event when its rest ends and lasts 5 minutes, all in UTC', () => {
     const evs = events(ics);
-    plan.steps.forEach((s, i) => {
+    waits.forEach((w, i) => {
       expect(prop(evs[i]!, 'DTSTAMP')).toBe('20261115T100000Z');
-      expect(prop(evs[i]!, 'DTSTART')).toBe(utc(s.startAt));
-      expect(prop(evs[i]!, 'DTEND')).toBe(utc(Math.max(s.endAt, s.startAt + 5 * MIN)));
+      expect(prop(evs[i]!, 'DTSTART')).toBe(utc(w.endAt));
+      expect(prop(evs[i]!, 'DTEND')).toBe(utc(w.endAt + 5 * MIN));
     });
   });
 
-  it('gives a short active step at least 5 minutes', () => {
-    const short: Plan = {
-      ...plan,
-      steps: plan.steps.map((s, i) => (i === 0 ? { ...s, endAt: s.startAt + 2 * MIN } : s)),
-    };
-    const ev = events(buildIcs(short, EXPORTED))[0]!;
-    expect(prop(ev, 'DTEND')).toBe(utc(short.steps[0]!.startAt + 5 * MIN));
-  });
-
-  it('writes summary, transparency and a description with amounts', () => {
+  it('names the next step, or "time to bake" after the final proof, and is transparent', () => {
     const evs = events(ics);
-    plan.steps.forEach((s, i) => {
-      expect(prop(evs[i]!, 'SUMMARY')).toBe(`Pizza dough: ${s.title}`);
+    waits.forEach((w, i) => {
+      const next = nextOf(w.id);
+      expect(prop(evs[i]!, 'SUMMARY')).toBe(next ? `Pizza dough: ${next.title}` : 'Pizza dough: time to bake');
       expect(evs[i]).toContain('TRANSP:TRANSPARENT');
     });
-    const mix = unfold(ics).find((l) => l.startsWith('DESCRIPTION:') && /\d+ g /.test(l));
-    expect(mix).toBeDefined();
+    expect(prop(evs[0]!, 'SUMMARY')).toBe('Pizza dough: Seal it and rest');
   });
 
-  it('puts an alarm at the start of an active step and the end of a wait step', () => {
+  it('describes the rest as over, with the next step and its amounts', () => {
     const evs = events(ics);
-    plan.steps.forEach((s, i) => {
-      const alarm = evs[i]!.filter((l) => l.startsWith('TRIGGER'));
-      expect(alarm).toHaveLength(1);
-      expect(alarm[0]).toBe(`TRIGGER;VALUE=DATE-TIME:${utc(s.kind === 'active' ? s.startAt : s.endAt)}`);
-      expect(evs[i]).toContain('ACTION:DISPLAY');
-    });
+    waits.forEach((w, i) => expect(prop(evs[i]!, 'DESCRIPTION')).toMatch(/^Rest over\. /));
+    const warm = evs[waits.findIndex((w) => w.id === 'poolish-warm')]!;
+    expect(prop(warm, 'DESCRIPTION')).toMatch(/Next: Add the Manitoba flour/);
+    expect(prop(warm, 'DESCRIPTION')).toMatch(/\d+ g manitoba/);
+    expect(prop(evs.at(-1)!, 'DESCRIPTION')).toBe('Rest over. Time to bake.');
   });
 
-  it('describes a wait alarm as moving on to the next step', () => {
-    const i = plan.steps.findIndex((s) => s.kind === 'wait');
-    const alarms = unfold(ics).join('\n').split('BEGIN:VALARM').slice(1);
-    expect(alarms.some((a) => a.includes(`DESCRIPTION:Time to move on: ${plan.steps[i + 1]!.title}`))).toBe(true);
+  it('has exactly one alert per event, at its start, written relative to it', () => {
+    const evs = events(ics);
+    for (const ev of evs) {
+      expect(ev.filter((l) => l.startsWith('TRIGGER'))).toEqual(['TRIGGER;RELATED=START:PT0S']);
+      expect(ev.filter((l) => l === 'BEGIN:VALARM')).toHaveLength(1);
+      expect(ev).toContain('ACTION:DISPLAY');
+    }
+    expect(ics).not.toContain('VALUE=DATE-TIME');
   });
 
-  it('puts the final-proof alarm at the bake time', () => {
-    const idx = plan.steps.findIndex((s) => s.id === 'final-proof');
-    expect(events(ics)[idx]).toContain(`TRIGGER;VALUE=DATE-TIME:${utc(plan.bakeAt)}`);
+  it('puts the last alert at the bake time', () => {
+    expect(prop(events(ics).at(-1)!, 'DTSTART')).toBe(utc(plan.bakeAt));
   });
 
   it('does not change with progress: the same plan gives the same file', () => {

@@ -25,27 +25,6 @@ test('no sound is made before the first tap', async ({ page }) => {
   expect(before.oscStarts).toBe(0);
 });
 
-test('muted: no sound, but the finished state and vibration still appear', async ({ page }) => {
-  await openSteps(page);
-  await nextSteps(page, 1);
-  await page.getByRole('button', { name: 'Mute sound' }).click();
-  await expect(page.getByRole('button', { name: 'Unmute sound' })).toBeVisible();
-  await page.getByRole('button', { name: 'Start 15 min' }).click();
-  await page.clock.fastForward(15 * MIN);
-  await expect(page.getByText('Time is up').first()).toBeVisible();
-  const r = await rec(page);
-  expect(r.oscStarts).toBe(0);
-  expect(r.vibrate).toEqual([[200, 100, 200]]);
-});
-
-test('muted stays muted on the next visit', async ({ page }) => {
-  await openSteps(page);
-  await nextSteps(page, 1);
-  await page.getByRole('button', { name: 'Mute sound' }).click();
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'Unmute sound' })).toBeVisible();
-});
-
 test('scenario 5: hiding the page for 18 minutes then showing it plays the alert and says how long ago', async ({ page }) => {
   await startRest(page);
   await setVisibility(page, 'hidden');
@@ -62,7 +41,7 @@ test('scenario 5: hiding the page for 18 minutes then showing it plays the alert
 test('scenario 6: the fridge step shows "Come back at" and no countdown', async ({ page }) => {
   await openSteps(page);
   await nextSteps(page, 3);
-  await expect(page.getByText('Step 4 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="4"]')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Into the fridge' })).toBeVisible();
   await expect(page.getByText(/Come back at (Sun|Mon) \d{1,2}:\d{2} (am|pm)/)).toBeVisible();
   await expect(page.locator('.timer')).toHaveCount(0);
@@ -85,22 +64,6 @@ test('scenario 7: finishing a step 25 minutes late shows "25 min behind" and a n
   await expect(page.getByText('Ready to bake Mon 7:30 pm')).toBeVisible();
 });
 
-test('a refused wake lock shows the "screen may lock" note', async ({ page }) => {
-  await openSteps(page, 'refuse');
-  await nextSteps(page, 1);
-  await page.getByRole('button', { name: 'Start 15 min' }).click();
-  await expect(page.getByText(/screen may lock/i)).toBeVisible();
-});
-
-test('keep screen on is requested when a timer starts and can be switched off', async ({ page }) => {
-  await openSteps(page);
-  await nextSteps(page, 1);
-  const toggle = page.getByRole('switch', { name: /Keep screen on/ });
-  await expect(toggle).toBeChecked();
-  await page.getByRole('button', { name: 'Start 15 min' }).click();
-  await expect.poll(async () => (await rec(page)).wakeRequests).toBe(1);
-});
-
 test('timer controls: pause, resume, add a minute and finish early', async ({ page }) => {
   await startRest(page);
   await page.getByRole('button', { name: '+1 min' }).click();
@@ -111,7 +74,7 @@ test('timer controls: pause, resume, add a minute and finish early', async ({ pa
   await page.clock.fastForward(5 * MIN);
   await expect(page.locator('.timer-digits')).toHaveText(frozen);
   await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(page.getByText('Resting')).toBeVisible();
+  await expect(page.getByText('Resting', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Finish early' }).click();
   await expect(page.getByText('Time is up').first()).toBeVisible();
   expect((await rec(page)).oscStarts).toBe(0);
@@ -121,7 +84,7 @@ test('Back goes to the previous step and Done on the last step finishes', async 
   await openSteps(page);
   await nextSteps(page, 1);
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.getByText('Step 1 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="1"]')).toBeVisible();
   await expect(page.locator('[data-art="pizza"]')).toHaveCount(0); // not before the dough is ready
   await nextSteps(page, 14);
   await expect(page.getByText(/All 14 steps are done/)).toBeVisible();
@@ -137,11 +100,11 @@ test('when the dough is ready the last screen shows a pizza drawing and says so'
   const box = (await art.boundingBox())!;
   expect(box.width).toBeGreaterThanOrEqual(160);
   expect(box.width).toBeLessThanOrEqual(390);
-  // Drawn from the colour tokens: the sauce takes the theme's tomato colour, not a fixed value.
-  const fills = async () => art.locator('.pizza-sauce').evaluate((e) => getComputedStyle(e).fill);
-  const light = await fills();
-  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-  expect(await fills()).not.toBe(light);
+  // Drawn from the colour tokens: the sauce takes the tomato token, not a fixed value.
+  const fill = await art.locator('.pizza-sauce').evaluate((e) => getComputedStyle(e).fill);
+  const tomato = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--tomato').trim());
+  const hex = (rgb: string) => '#' + (rgb.match(/\d+/g) ?? []).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('').toUpperCase();
+  expect(hex(fill)).toBe(tomato.toUpperCase());
 });
 
 test('FR-022: the alert note is shown and no copy promises alerts on a locked or closed page', async ({ page }) => {
@@ -170,25 +133,25 @@ test('FR-022: the alert note is shown and no copy promises alerts on a locked or
 // Added by lane J (T071): FR-015 had no test of the step card's content.
 test('FR-015: a step shows its position, title, instruction and its own amounts', async ({ page }) => {
   await openSteps(page);
-  await expect(page.getByText('Step 1 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="1"]')).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Mix the poolish' })).toBeVisible();
   await expect(page.locator('.step-text')).not.toBeEmpty();
   const amounts = page.getByRole('list', { name: 'Amounts for this step' });
   await expect(amounts).toContainText('202 g water');
   await expect(amounts).toContainText('5.0 g yeast');
   await nextSteps(page, 1);
-  await expect(page.getByText('Step 2 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="2"]')).toBeVisible();
   await expect(page.getByRole('heading', { level: 2 })).not.toHaveText('Mix the poolish');
 });
 
-test('step screen meets tap, text and contrast rules in both themes', async ({ page }) => {
+test('step screen meets tap, text and contrast rules', async ({ page }) => {
   await openSteps(page);
   await nextSteps(page, 1);
   await expectTapTargets(page);
   await expectTextSizes(page);
   await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Start 15 min' }).click();
-  await expect(page.getByText('Resting')).toBeVisible();
+  await expect(page.getByText('Resting', { exact: true })).toBeVisible();
   await expectTapTargets(page);
   await expectNoAxeViolations(page);
   await page.clock.fastForward(15 * MIN);
@@ -211,4 +174,26 @@ test('breadcrumb: Poolish > Rest > Final dough > Final rest, with the time for t
   await page.getByRole('button', { name: 'Start' }).click();
   await page.clock.fastForward(5 * MIN);
   await expect(crumbs.locator('.crumb-time')).toHaveText('10 min more');
+});
+
+// ---- Spec 006 FR-014, FR-015: the label instead of "Step N of 14", and the rest dots ----
+
+test('the step label says how far the rest is, and rest dots are larger', async ({ page }) => {
+  await openSteps(page);
+  await expect(page.getByText(/Step \d+ of 14/)).toHaveCount(0);
+  const label = page.locator('.step-count');
+  await expect(label).toHaveText('1 step until the rest');
+  await nextSteps(page, 1);
+  await expect(label).toHaveText('Resting');
+  await page.getByRole('button', { name: 'Start 15 min' }).click();
+  await expect(label).toHaveText('Resting: 15 min left');
+
+  const dots = page.locator('.dough-dots .dot');
+  await expect(dots).toHaveCount(14);
+  await expect(page.locator('.dough-dots .dot.is-rest')).toHaveCount(7);
+  const widths = await dots.evaluateAll((els) => els.map((e) => ({ rest: e.classList.contains('is-rest'), w: e.getBoundingClientRect().width })));
+  for (const d of widths) {
+    if (d.rest) expect(d.w).toBeGreaterThanOrEqual(16);
+    else expect(d.w).toBeLessThanOrEqual(12);
+  }
 });

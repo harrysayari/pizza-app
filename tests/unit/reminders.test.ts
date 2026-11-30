@@ -18,7 +18,6 @@ const base: ReminderInput = {
   doneAt: {},
   snoozes: {},
   currentStepId: null,
-  muted: false,
   enabled: true,
   now: T0,
 };
@@ -32,8 +31,8 @@ describe('desiredReminders', () => {
       { stepId: rest.id, endAt: T0 + 15 * MIN, silent: false },
     ]);
   });
-  it('is silent when sound is muted', () => {
-    expect(desiredReminders({ ...base, muted: true, timer: startTimer(rest, T0) })[0]!.silent).toBe(true);
+  it('is never silent: there is no mute any more (spec 006)', () => {
+    expect(desiredReminders({ ...base, timer: startTimer(rest, T0) })[0]!.silent).toBe(false);
   });
   it('leaves out paused, finished early, ended and done timers', () => {
     const running = startTimer(rest, T0);

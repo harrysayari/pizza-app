@@ -21,10 +21,10 @@ async function openSteps(page: Page): Promise<void> {
   await makePlan(page);
   await page.clock.fastForward(TO_FIRST_STEP);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
-  await expect(page.getByText('Step 1 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="1"]')).toBeVisible();
 }
 
-/** The three layout and contrast checks. expectNoAxeViolations runs both themes. */
+/** The layout and contrast checks (light theme only since spec 006). */
 async function checkScreen(page: Page): Promise<void> {
   await expectTapTargets(page);
   await expectTextSizes(page);
@@ -47,7 +47,7 @@ async function tabTo(page: Page, describe: string, match: (el: Element) => boole
 
 // ---------- every screen and state ----------
 
-test('plan wizard: tap, text and contrast rules in both themes on all three questions', async ({ page }) => {
+test('plan wizard: tap, text and contrast rules on all three questions', async ({ page }) => {
   await useFakeClock(page, NOW);
   await page.goto('/');
   await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
@@ -95,14 +95,48 @@ test('schedule screen after the calendar message appears', async ({ page }) => {
   await checkScreen(page);
 });
 
+// Spec 005: the too-early line, the schedule note and the "Start anyway?" question.
+test('too early: the wizard line, the schedule note and the confirm question', async ({ page }) => {
+  await useFakeClock(page, '2026-11-15T10:00:00');
+  await page.goto('/');
+  await goToWhen(page);
+  await tile(page, 'Sat').click();
+  await tile(page, 'Dinner').click();
+  await expect(page.locator('[data-slot="too-early-line"]')).toBeVisible();
+  await checkScreen(page);
+
+  await page.getByRole('button', { name: 'Make my plan' }).click();
+  await expect(page.locator('[data-slot="too-early"] .banner-title')).toHaveText('Too early to start');
+  await checkScreen(page);
+
+  await page.getByRole('button', { name: 'Start step-by-step' }).click();
+  const dialog = page.getByRole('dialog', { name: 'It is too early to start. Start anyway?' });
+  await expect(dialog).toBeVisible();
+  // The page behind a modal dialog cannot be tapped, so the tap rule applies to the dialog's own buttons.
+  const rects = await dialog.getByRole('button').evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().toJSON() as DOMRect));
+  expect(rects).toHaveLength(2);
+  for (const r of rects) expect(r.height).toBeGreaterThanOrEqual(47.5);
+  expect(rects[1]!.top - rects[0]!.bottom).toBeGreaterThanOrEqual(7.5);
+  await expectTextSizes(page);
+  await expectNoAxeViolations(page);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 700 });
+    const box = (await dialog.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+  }
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Start step-by-step' })).toBeFocused();
+});
+
 test('step mode: idle timer, running, paused, finished and the come-back step', async ({ page }) => {
   await openSteps(page);
   await checkScreen(page); // step 1, no timer
   await done(page).click();
-  await expect(page.getByText('Step 2 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="2"]')).toBeVisible();
   await checkScreen(page); // idle timer
   await page.getByRole('button', { name: 'Start 15 min' }).click();
-  await expect(page.getByText('Resting')).toBeVisible();
+  await expect(page.getByText('Resting', { exact: true })).toBeVisible();
   await checkScreen(page);
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.getByText('Paused')).toBeVisible();
@@ -128,16 +162,15 @@ test('step mode: the late estimate and the all-done state', async ({ page }) => 
   await checkScreen(page);
 });
 
-test('settings screen and both confirmations', async ({ page }) => {
+test('the footer and both confirmations (spec 006)', async ({ page }) => {
   await makePlan(page);
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(page.locator('[data-screen="settings"]')).toBeVisible();
+  const footer = page.locator('[data-slot="footer"]');
   await checkScreen(page);
-  await page.getByRole('button', { name: 'Start a new plan' }).click();
+  await footer.getByRole('button', { name: 'New plan' }).click();
   await expect(page.getByText('Start a new plan?')).toBeVisible();
   await checkScreen(page);
-  await page.getByRole('button', { name: 'Keep my plan' }).click();
-  await page.getByRole('button', { name: 'Clear saved data' }).click();
+  await footer.getByRole('button', { name: 'Not now' }).click();
+  await footer.getByRole('button', { name: 'Clear saved data' }).click();
   await expect(page.getByText('Clear saved data?')).toBeVisible();
   await checkScreen(page);
 });
@@ -167,11 +200,11 @@ test('SC-008: a keyboard-only user can complete a plan and the first step', asyn
 
   await tabTo(page, 'Start step-by-step', (el) => el.textContent === 'Start step-by-step');
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Step 1 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="1"]')).toBeVisible();
 
   await tabTo(page, 'Done, next step', (el) => el.textContent === 'Done, next step');
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Step 2 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="2"]')).toBeVisible();
 });
 
 test('FR-033: the focused control always shows a visible focus indicator', async ({ page }) => {
@@ -247,8 +280,6 @@ test('FR-033: every control has an accessible name on every screen', async ({ pa
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
   await done(page).click();
   await page.getByRole('button', { name: 'Start 15 min' }).click();
-  expect(await unnamed(page)).toEqual([]);
-  await page.getByRole('button', { name: 'Settings' }).click();
   expect(await unnamed(page)).toEqual([]);
 });
 

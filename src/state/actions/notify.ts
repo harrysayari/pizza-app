@@ -139,7 +139,6 @@ export async function syncReminders(store: Store = appStore, clock: Clock = syst
             doneAt: s.doneAt,
             snoozes: s.snoozes ?? {},
             currentStepId: s.progress.currentStepId ?? null,
-            muted: s.preferences.muted,
             enabled: true,
             now: clock.now(),
           })
@@ -218,7 +217,7 @@ function show(store: Store, w: { stepId: string; title: string }, repeat: boolea
   void notifications.show(NOTIFY_TITLE, {
     body: w.title,
     tag: `pdp-${w.stepId}`,
-    silent: store.getState().preferences.muted,
+    silent: false,
     renotify: repeat,
     data: { stepId: w.stepId },
   });

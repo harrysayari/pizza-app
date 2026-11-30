@@ -1,5 +1,7 @@
 # Contract: on-screen text
 
+> **Changed by spec 006:** the schedule note's body and the look of the "when" line (now a warning with an icon). See `specs/006-kitchen-simplification/contracts/ui-copy.md`.
+
 `<weekday>` is the full name (Friday). `<time>` uses `formatClock` (7:37 pm). `<shortest>` and `<longest>` use `formatDuration` (21 hr 23 min, 30 hr 23 min). Example values are for Sun 15 Nov 2026 10:00 with a Saturday dinner (19:30) bake.
 
 ## Wizard, "when" question (slide 3)

@@ -1,4 +1,4 @@
-// US2 actions: moving between steps, timers, alerts, mute and keep-screen-on.
+// US2 actions: moving between steps, timers and alerts. (Mute and keep-screen-on were removed in spec 006.)
 // Time always comes from the injected clock; the display loop only redraws from timestamps.
 
 import {
@@ -13,21 +13,13 @@ import {
 import type { Plan, Step } from '../../domain/schedule';
 import { createAudio } from '../../platform/audio';
 import { systemClock, type Clock } from '../../platform/clock';
-import * as wakeLock from '../../platform/wake-lock';
 import { store as appStore, type Store } from '../store';
 
 const REFRESH_MS = 250;
 
-export type WakeStatus = 'unknown' | 'held' | 'refused' | 'unsupported';
-
 const audio = createAudio();
-let wakeStatus: WakeStatus = 'unknown';
 let installed = false;
 let frameListener: (() => void) | null = null;
-
-export function getWakeStatus(): WakeStatus {
-  return wakeStatus;
-}
 
 function plan(store: Store): Plan | null {
   return store.getState().plan as Plan | null;
@@ -37,28 +29,9 @@ function toTimer(store: Store): Timer | null {
   return store.getState().timer;
 }
 
-// ---- Wake lock ----
-
-async function holdScreen(store: Store): Promise<void> {
-  if (!store.getState().preferences.keepScreenOn) return;
-  if (!wakeLock.wakeLockSupported()) {
-    wakeStatus = 'unsupported';
-    store.update({});
-    return;
-  }
-  const ok = await wakeLock.request();
-  wakeStatus = ok ? 'held' : 'refused';
-  store.update({});
-}
-
-function releaseScreen(): void {
-  if (wakeStatus === 'held') wakeStatus = 'unknown';
-  void wakeLock.release();
-}
-
 // ---- Alerts and the display loop ----
 
-/** Play the chime (the alert module repeats it; it is silent before the first tap or when muted). */
+/** Play the chime (the alert module repeats it; it is silent before the first tap). */
 export function chime(): void {
   audio.chime();
 }
@@ -70,7 +43,6 @@ export function tick(store: Store = appStore, clock: Clock = systemClock): void 
   const r = tickTimer(t, clock.now());
   if (!r.fire) return;
   store.update({ timer: r.timer });
-  releaseScreen();
 }
 
 /** The steps screen registers a cheap in-place redraw here, called every 250 ms while visible. */
@@ -82,7 +54,6 @@ export function setFrameListener(fn: (() => void) | null): void {
 export function installTimerEffects(store: Store = appStore, clock: Clock = systemClock): void {
   if (installed) return;
   installed = true;
-  audio.setMuted(store.getState().preferences.muted);
   try {
     const unlock = (): void => audio.unlock();
     document.addEventListener('pointerdown', unlock, { capture: true });
@@ -145,7 +116,6 @@ export function doneStepById(stepId: string, store: Store = appStore, clock: Clo
   const snoozes = { ...s.snoozes };
   delete snoozes[stepId];
   const ownTimer = s.timer !== null && s.timer.stepId === stepId;
-  if (ownTimer) releaseScreen();
   const here = currentStepIndex(p, s.progress.currentStepId);
   store.update({
     doneAt,
@@ -180,21 +150,18 @@ export function backStep(store: Store = appStore): void {
 export function startStepTimer(step: Step, store: Store = appStore, clock: Clock = systemClock): void {
   audio.unlock();
   store.update({ timer: startTimer(step, clock.now()) });
-  void holdScreen(store);
 }
 
 export function pauseStepTimer(store: Store = appStore, clock: Clock = systemClock): void {
   const t = toTimer(store);
   if (t === null) return;
   store.update({ timer: pauseTimer(t, clock.now()) });
-  releaseScreen();
 }
 
 export function resumeStepTimer(store: Store = appStore, clock: Clock = systemClock): void {
   const t = toTimer(store);
   if (t === null) return;
   store.update({ timer: resumeTimer(t, clock.now()) });
-  void holdScreen(store);
 }
 
 export function addMinuteToTimer(store: Store = appStore): void {
@@ -207,22 +174,5 @@ export function finishTimerEarly(store: Store = appStore, clock: Clock = systemC
   const t = toTimer(store);
   if (t === null) return;
   store.update({ timer: finishEarly(t, clock.now()) });
-  releaseScreen();
 }
 
-// ---- Preferences ----
-
-export function setMuted(muted: boolean, store: Store = appStore): void {
-  audio.setMuted(muted);
-  store.update({ preferences: { ...store.getState().preferences, muted } });
-}
-
-export function setKeepScreenOn(on: boolean, store: Store = appStore): void {
-  store.update({ preferences: { ...store.getState().preferences, keepScreenOn: on } });
-  const t = toTimer(store);
-  if (!on) {
-    releaseScreen();
-  } else if (t !== null && t.state === 'running') {
-    void holdScreen(store);
-  }
-}

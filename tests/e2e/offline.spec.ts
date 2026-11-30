@@ -31,11 +31,15 @@ test('load once, go offline, reload, plan and follow the steps', async ({ page, 
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your steps' })).toBeVisible();
 
+  // The last offered day is 7 days away, always too early to start (spec 005): the note shows offline too,
+  // and Start step-by-step asks first.
+  await expect(page.locator('[data-slot="too-early"]')).toContainText('Too early to start');
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start anyway' }).click();
   await expect(page.locator('[data-screen="steps"]')).toBeVisible();
-  await expect(page.getByText('Step 1 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="1"]')).toBeVisible();
   await page.getByRole('button', { name: 'Done, next step' }).click();
-  await expect(page.getByText('Step 2 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="2"]')).toBeVisible();
 
   // The fonts and styles came from the cache too: the page still has its theme.
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);

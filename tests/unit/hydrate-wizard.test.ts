@@ -9,7 +9,7 @@ import { createStore, initialState } from '../../src/state/store';
 const NOW = new Date(2026, 10, 15, 10, 0).getTime(); // Sunday 15 Nov 2026
 const clock = { now: () => NOW };
 const SAT = '2026-11-21';
-const PREFS = { muted: false, keepScreenOn: true, theme: 'system' };
+const PREFS = {};
 
 class MemoryStorage {
   data = new Map<string, string>();

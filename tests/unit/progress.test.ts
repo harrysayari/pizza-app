@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { progressCrumbs, stepTimeText } from '../../src/domain/progress';
+import { progressCrumbs, restLabel, stepTimeText } from '../../src/domain/progress';
 import { buildPlan } from '../../src/domain/schedule';
 
 const MIN = 60_000;
@@ -40,5 +40,43 @@ describe('stepTimeText (the time shown on the current part)', () => {
   it('says "under 1 min more" in the last minute and "Time is up" when finished', () => {
     expect(stepTimeText({ plannedMinutes: 15, timer: 'running', remainingMs: 20_000 })).toBe('under 1 min more');
     expect(stepTimeText({ plannedMinutes: 15, timer: 'finished', remainingMs: 0 })).toBe('Time is up');
+  });
+});
+
+// ---- Spec 006 FR-014: the step label instead of "Step N of 14" ----
+
+
+describe('restLabel', () => {
+  const idle = { state: 'idle' as const, remainingMs: 0 };
+
+  it('counts this active step and the active steps after it up to the next rest', () => {
+    expect(restLabel(plan, at('poolish-mix'), null)).toBe('1 step until the rest');
+    expect(restLabel(plan, at('final-flours'), null)).toBe('4 steps until the rest');
+    expect(restLabel(plan, at('final-work'), null)).toBe('1 step until the rest');
+    expect(restLabel(plan, at('final-form'), null)).toBe('1 step until the rest');
+    expect(restLabel(plan, at('final-portion'), null)).toBe('1 step until the rest');
+  });
+
+  it('on a timed rest: Resting, then time left while running or paused, then Rest over', () => {
+    const i = at('poolish-rest-open');
+    expect(restLabel(plan, i, null)).toBe('Resting');
+    expect(restLabel(plan, i, idle)).toBe('Resting');
+    expect(restLabel(plan, i, { state: 'running', remainingMs: 15 * MIN })).toBe('Resting: 15 min left');
+    expect(restLabel(plan, i, { state: 'paused', remainingMs: 61 * 60_000 })).toBe('Resting: 1 hr 1 min left');
+    expect(restLabel(plan, i, { state: 'running', remainingMs: 30_000 })).toBe('Resting: 1 min left');
+    expect(restLabel(plan, i, { state: 'finished', remainingMs: 0 })).toBe('Rest over');
+  });
+
+  it('on the fridge rest (no timer): Resting until its end', () => {
+    const fridge = plan.steps[at('poolish-fridge')]!;
+    const d = new Date(fridge.endAt);
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()];
+    expect(restLabel(plan, at('poolish-fridge'), null)).toMatch(new RegExp(`^Resting until ${day} \\d{1,2}:\\d{2} (am|pm)$`));
+  });
+
+  it('gives a label for every one of the 14 steps (SC-004)', () => {
+    const labels = plan.steps.map((_, i) => restLabel(plan, i, null));
+    expect(labels).toHaveLength(14);
+    for (const l of labels) expect(l).toMatch(/^(\d+ steps? until the rest|Resting( until .+)?)$/);
   });
 });

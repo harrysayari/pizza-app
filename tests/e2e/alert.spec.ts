@@ -34,7 +34,7 @@ test('it shows on the schedule screen too, and Done there moves on', async ({ pa
   await alert(page).getByRole('button', { name: 'Done, next step' }).click();
   await expect(alert(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
-  await expect(page.getByText('Step 3 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="3"]')).toBeVisible();
 });
 
 test('"Done, next step" ends the alert and goes to the next step', async ({ page }) => {
@@ -42,7 +42,7 @@ test('"Done, next step" ends the alert and goes to the next step', async ({ page
   await page.clock.fastForward(15 * MIN);
   await alert(page).getByRole('button', { name: 'Done, next step' }).click();
   await expect(alert(page)).toHaveCount(0);
-  await expect(page.getByText('Step 3 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="3"]')).toBeVisible();
 });
 
 test('"+1 min" runs the timer for one more minute and clears the alert', async ({ page }) => {
@@ -79,18 +79,6 @@ test('acting on the alert stops the sound at once (FR-005)', async ({ page }) =>
   await page.clock.fastForward(30_000);
   expect((await rec(page)).oscStarts).toBe(before.oscStarts);
   expect((await rec(page)).vibrate.at(-1)).toBe(0); // vibration cancelled
-});
-
-test('muted: no sound, the banner and vibration still appear (FR-004)', async ({ page }) => {
-  await openSteps(page);
-  await page.getByRole('button', { name: 'Mute sound' }).click();
-  await nextSteps(page, 1);
-  await page.getByRole('button', { name: 'Start 15 min' }).click();
-  await page.clock.fastForward(15 * MIN);
-  await expect(alert(page)).toBeVisible();
-  const r = await rec(page);
-  expect(r.oscStarts).toBe(0);
-  expect(r.vibrate.length).toBeGreaterThan(0);
 });
 
 test('finishing early gives no alert', async ({ page }) => {

@@ -44,11 +44,9 @@
     },
     "preferences": {
       "type": "object",
-      "required": ["muted", "keepScreenOn", "theme"],
+      "description": "Spec 006: muted, keepScreenOn and theme were removed; older saves that have them still load and they are ignored.",
       "properties": {
-        "muted": { "type": "boolean", "default": false },
-        "keepScreenOn": { "type": "boolean", "default": true },
-        "theme": { "enum": ["system", "light", "dark"], "default": "system" }
+        "notify": { "const": "on" }
       }
     },
     "progress": {
@@ -57,6 +55,11 @@
         "screen": { "enum": ["plan", "schedule", "steps"] },
         "currentStepId": { "type": ["string", "null"] }
       }
+    },
+    "reminderFor": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "Spec 005: the planId the too-early calendar reminder was added for. Written only with a complete plan; absent or invalid means not added. Never in a share link."
     }
   }
 }

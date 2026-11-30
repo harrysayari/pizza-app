@@ -1,11 +1,10 @@
 // Step mode: one step per screen, a timer for short waits, a come-back time for the long one.
 
 import { estimateReady } from '../../domain/estimate';
-import { progressCrumbs, stepTimeText } from '../../domain/progress';
+import { progressCrumbs, restLabel, stepTimeText } from '../../domain/progress';
 import { formatGrams } from '../../domain/amounts';
 import { formatClock, formatDuration, formatWeekday, type Plan, type Step } from '../../domain/schedule';
 import { localDateOf, systemClock } from '../../platform/clock';
-import { wakeLockSupported } from '../../platform/wake-lock';
 import { changeChoices, getPlan, preserveFocus } from '../../state/actions/plan';
 import {
   addMinuteToTimer,
@@ -14,13 +13,10 @@ import {
   currentStepIndex,
   doneStep,
   finishTimerEarly,
-  getWakeStatus,
   installTimerEffects,
   pauseStepTimer,
   resumeStepTimer,
   setFrameListener,
-  setKeepScreenOn,
-  setMuted,
   startStepTimer,
 } from '../../state/actions/timer';
 import type { AppState } from '../../state/store';
@@ -28,7 +24,6 @@ import { renderCrumbs, updateCrumbTime } from '../components/crumbs';
 import { renderPizzaArt } from '../components/pizza-art';
 import { renderStepCard } from '../components/step-card';
 import { renderTimer, updateTimer, type TimerProps } from '../components/timer';
-import { renderToggle } from '../components/toggle';
 import { renderNotifyControl } from '../slots/notify-control';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -80,24 +75,7 @@ function crumbTime(step: Step, state: AppState, now: number): string {
 function controls(state: AppState): HTMLElement {
   const box = el('div', 'stack');
   box.style.gap = 'var(--space-3)';
-  const wake = getWakeStatus();
-  const reason = !wakeLockSupported()
-    ? 'Not available in this browser'
-    : wake === 'refused'
-      ? 'The screen may lock while you wait'
-      : undefined;
   box.append(
-    renderToggle({
-      label: 'Keep screen on',
-      checked: state.preferences.keepScreenOn,
-      disabledReason: reason,
-      key: 'keep-screen',
-      onChange: (on) => setKeepScreenOn(on),
-    }),
-  );
-  const muted = state.preferences.muted;
-  box.append(
-    button(muted ? 'Unmute sound' : 'Mute sound', 'btn btn-secondary', 'mute', () => setMuted(!muted)),
     button('Back to schedule', 'btn btn-secondary', 'to-schedule', () => backToSchedule()),
     renderNotifyControl(state, 'h3'),
   );
@@ -157,7 +135,10 @@ export function renderStepsScreen(state: AppState): HTMLElement {
         const live = document.querySelector<HTMLElement>('.timer');
         if (live && view.state === 'running') {
           const t = systemClock.now();
-          updateTimer(live, timerView(step, state, t));
+          const v = timerView(step, state, t);
+          updateTimer(live, v);
+          const count = document.querySelector('.step-count');
+          if (count) count.textContent = restLabel(plan, index, v);
           updateCrumbTime(document, crumbTime(step, state, t));
         }
       });
@@ -177,6 +158,8 @@ export function renderStepsScreen(state: AppState): HTMLElement {
       renderStepCard({
         index: index + 1,
         total,
+        label: restLabel(plan, index, step.kind === 'wait' && !step.long ? timerView(step, state, now) : null),
+        rests: plan.steps.map((s) => s.kind === 'wait'),
         title: step.title,
         text,
         amounts: step.amounts.map((a) => ({ amount: formatGrams(a.grams), name: a.name.toLowerCase() })),

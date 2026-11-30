@@ -20,7 +20,7 @@ E2E_PORT=4396 npx playwright test              # full suite: too-soon, calendar,
 | 1 | Answer the wizard: 14", 4 pizzas, Sat, Dinner | Under the time tiles: "Too early to start now: come back on Friday at 7:37 pm." Make my plan is enabled. |
 | 2 | Change to Tomorrow (Mon), Dinner, then Tomorrow, Lunch | Mon 19:30 is 33 hr 30 min away: the line stays ("come back on Sunday at 7:37 pm"). Mon 12:30 is 26 hr 30 min away: the line is gone. |
 | 3 | Back to Sat Dinner, Make my plan | Under "Ready to bake Sat 7:30 pm": the "Too early to start" note with the 21 hr 23 min to 30 hr 23 min range and Friday 7:37 pm |
-| 4 | Tap "Yes, add a reminder" | `pizza-dough-start-2026-11-20.ics` downloads with 1 VEVENT and an alarm at Fri 19:37 local. The note becomes "Reminder added to your calendar". |
+| 4 | Tap "Yes, add a reminder" | `pizza-dough-start-2026-11-20.ics` downloads with 1 VEVENT and two alerts (30 min before and at the start: Fri 19:07 and 19:37 local). The note becomes "Reminder added to your calendar". |
 | 5 | Reload the page | Still "Reminder added", with no button |
 | 6 | Tap Start step-by-step | The dialog "It is too early to start. Start anyway?" opens with focus on Not yet. Escape closes it, and focus is back on Start step-by-step. |
 | 7 | Open the dialog again and use the browser Back | The dialog closes and the schedule stays |

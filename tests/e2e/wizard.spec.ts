@@ -81,10 +81,10 @@ test('scenario 9: a saved plan on a step reloads onto that step, with no wizard'
   await page.clock.fastForward((9 * 60 + 37) * 60_000);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
   await page.getByRole('article').getByRole('button', { name: 'Done, next step' }).click();
-  await expect(page.getByText('Step 2 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="2"]')).toBeVisible();
   await page.waitForTimeout(500);
   await page.reload();
-  await expect(page.getByText('Step 2 of 14')).toBeVisible();
+  await expect(page.locator('article[data-step="2"]')).toBeVisible();
   await expect(page.locator('[data-screen="plan"]')).toHaveCount(0);
 });
 
@@ -195,9 +195,9 @@ test('scenario 14: Change choices keeps done steps and the running timer, and on
 test('scenario 15: Start a new plan goes back to the first question with the defaults', async ({ page }) => {
   await open(page);
   await answerWizard(page, { size: '16"', pizzas: 9 });
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('button', { name: 'Start a new plan' }).click();
-  await page.getByRole('button', { name: 'Yes, start a new plan' }).click();
+  const footer = page.locator('[data-slot="footer"]');
+  await footer.getByRole('button', { name: 'New plan' }).click();
+  await footer.getByRole('button', { name: 'Start a new plan' }).click();
   await expect(slide(page, 1)).toBeVisible();
   await expect(tile(page, '14"').locator('input')).toBeChecked();
   await nextButton(page).click();

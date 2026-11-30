@@ -112,10 +112,10 @@ test.describe('control states (Android Chrome)', () => {
     await expect(control(page)).toHaveAttribute('data-state', 'unavailable');
     await expect(control(page)).toContainText('Notifications are not available');
     await nextSteps(page, 1);
-    await expect(page.getByText('Step 2 of 14')).toBeVisible();
+    await expect(page.locator('article[data-step="2"]')).toBeVisible();
   });
 
-  test('the choice is remembered, kept by Start a new plan and cleared by Clear saved data (FR-018)', async ({ page }) => {
+  test('the choice is remembered, and kept by New plan and by Clear saved data (FR-018, spec 006 FR-006)', async ({ page }) => {
     await stubNotification(page, 'default', 'granted', 2); // the prompt on load and on the first tap were dismissed
     await openSteps(page);
     await page.getByRole('button', { name: 'Turn on notifications' }).click();
@@ -123,20 +123,22 @@ test.describe('control states (Android Chrome)', () => {
     await expect(control(page)).toHaveAttribute('data-state', 'on');
     await page.reload();
     await expect(control(page)).toHaveAttribute('data-state', 'on');
+    const notify = () => page.evaluate(() => JSON.parse(localStorage.getItem('pdp:v1') ?? '{}').preferences?.notify);
+    const footer = page.locator('[data-slot="footer"]');
 
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('button', { name: 'Start a new plan' }).click();
-    await page.getByRole('button', { name: 'Yes, start a new plan' }).click();
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await expect(control(page)).toHaveAttribute('data-state', 'on');
+    await footer.getByRole('button', { name: 'New plan' }).click();
+    await footer.getByRole('button', { name: 'Start a new plan' }).click();
+    await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
+    await expect.poll(notify).toBe('on');
 
-    await page.getByRole('button', { name: 'Clear saved data' }).click();
-    await page.getByRole('button', { name: 'Yes, clear everything' }).click();
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await expect(control(page)).toHaveAttribute('data-state', 'off');
+    await footer.getByRole('button', { name: 'Clear saved data' }).click();
+    await expect(footer).toContainText('Timer notifications stay on.');
+    await footer.getByRole('button', { name: 'Clear saved data' }).click();
+    await expect(page.locator('[data-screen="plan"][data-slide="1"]')).toBeVisible();
+    await expect.poll(notify).toBe('on');
   });
 
-  test('every state meets the size, tap and contrast rules in both themes', async ({ page }) => {
+  test('every state meets the size, tap and contrast rules', async ({ page }) => {
     await stubNotification(page, 'default', 'granted', 2); // the prompt on load and on the first tap were dismissed
     await openSteps(page);
     await expectTapTargets(page);
@@ -238,15 +240,6 @@ test.describe('notification when a timer ends in the background (Android Chrome)
     expect(await shown(page)).toHaveLength(1);
   });
 
-  test('silent when sound is muted (FR-013)', async ({ page, context }) => {
-    await setup(page, context);
-    await page.getByRole('button', { name: 'Mute sound' }).click();
-    await setVisibility(page, 'hidden');
-    await page.clock.fastForward(15 * MIN);
-    await expect.poll(async () => (await shown(page)).length).toBe(1);
-    expect((await shown(page))[0]!.options.silent).toBe(true);
-  });
-
   test('tapping the notification opens the app on that step with the alert showing (FR-010)', async ({ page }) => {
     await openSteps(page);
     await nextSteps(page, 1);
@@ -259,6 +252,6 @@ test.describe('notification when a timer ends in the background (Android Chrome)
     await page.goto('/?step=poolish-rest-open');
     await expect(page.locator('[data-screen="steps"]')).toBeVisible();
     await expect(page.getByRole('alert')).toBeVisible();
-    await expect(page.getByText('Step 2 of 14')).toBeVisible();
+    await expect(page.locator('article[data-step="2"]')).toBeVisible();
   });
 });

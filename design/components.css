@@ -119,7 +119,6 @@ button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radi
 .tile-main { font-size: 18px; line-height: 24px; font-weight: 700; }
 .tile-lg .tile-main { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 600; }
 .tile-sub { font-size: 16px; line-height: 20px; color: var(--ink-muted); }
-.tile-face .icon { color: var(--ink); }
 .tile-check {
   display: none;
   position: absolute;
@@ -168,6 +167,30 @@ button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radi
 .icon .i-dough { fill: var(--dough); }
 .icon-tomato { --icon-accent: var(--tomato-soft); color: var(--tomato); }
 .icon-basil { --icon-accent: var(--basil-soft); color: var(--basil); }
+/* Spec 006 FR-011: every icon in its own token colours (stroke, then accent fill). Controls stay ink.
+   All of these reach 3:1 on the surfaces and on a selected tile's tomato-soft. */
+.icon[data-icon="pizza"], .icon[data-icon="pizza-slice"], .icon[data-icon="tomato"] { color: var(--tomato); --icon-accent: var(--tomato-soft); }
+.icon[data-icon="basil"], .icon[data-icon="olive"], .icon[data-icon="tick"] { color: var(--basil); --icon-accent: var(--basil-soft); }
+.icon[data-icon="oil-drop"], .icon[data-icon="sun-high"], .icon[data-icon="warning"] { color: var(--semolina-text); --icon-accent: var(--semolina-soft); }
+.icon[data-icon="sun-low"] { color: var(--tomato); --icon-accent: var(--semolina-soft); }
+.icon[data-icon="moon"] { color: var(--basil); --icon-accent: var(--basil-soft); }
+.icon[data-icon="back"], .icon[data-icon="more"] { color: inherit; }
+
+/* Spec 006 FR-012: the too-early line on the "when" question is a warning. */
+.warning-line {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--semolina-text);
+  border-radius: var(--radius-lg);
+  background: var(--semolina-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+.warning-line .icon { margin-top: 2px; }
 /* Decorative emoji sit in running text only and never change the layout. */
 .emoji { display: inline; font-style: normal; margin-inline: 0.15em; }
 
@@ -269,10 +292,15 @@ button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radi
 .step { display: grid; gap: var(--space-5); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--surface-raised); border: 1px solid var(--border); }
 .step-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .step-count { font-size: 14px; line-height: 20px; color: var(--ink-muted); white-space: nowrap; }
-.dough-dots { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.dough-dots { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 5px; }
 .dot { width: 12px; height: 12px; border: 2px solid var(--border-strong); border-radius: var(--radius-pill); }
 .dot.is-done { background: var(--basil); border-color: var(--basil); }
 .dot.is-now { background: var(--dough); border-color: var(--ink); }
+/* Spec 006 FR-015: rests are larger and in the semolina colours; done and now keep their fill and border, so
+   state never depends on colour alone. */
+.dot.is-rest { width: 18px; height: 18px; border-color: var(--semolina-text); background: var(--semolina-soft); }
+.dot.is-rest.is-done { background: var(--basil); border-color: var(--basil); }
+.dot.is-rest.is-now { background: var(--dough); border-color: var(--ink); }
 .step-title { font-family: var(--font-display); font-size: 26px; line-height: 32px; font-weight: 600; text-wrap: balance; }
 .step-text { font-size: 18px; line-height: 28px; }
 .step-amounts { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; }
@@ -328,3 +356,19 @@ button.tile { appearance: none; padding: 0; border: 0; border-radius: var(--radi
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Spec 005: confirm question ("Start anyway?"). Native modal dialog; tokens only. */
+.confirm {
+  width: min(28rem, calc(100vw - 2 * var(--space-4)));
+  max-width: none;
+  padding: var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-raised);
+}
+.confirm h2 { margin: 0 0 var(--space-3); }
+.confirm p { margin: 0 0 var(--space-5); }
+.confirm-actions { display: flex; flex-direction: column; gap: var(--tap-gap); }
+.confirm::backdrop { background: var(--ink); opacity: 0.45; }
