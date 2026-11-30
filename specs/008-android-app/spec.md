@@ -83,8 +83,8 @@ ring time, and the phone shows an alarm set for that time. No other tap is neede
    the phone for the rest's end.
 2. **Given** a rest has just started, **When** its screen shows, **Then** it says in plain words
    what to do with the dough now and when the alarm will ring: the length ("in 15 minutes") and the
-   clock time ("at 7:55 pm"), or for a rest over 2 hours, the weekday and time ("on Saturday at
-   2:55 pm").
+   clock time ("at 7:55 pm"), or for a rest over 2 hours, the day and time ("tomorrow at
+   2:55 pm"; "today", "tomorrow", or the weekday beyond tomorrow).
 3. **Given** a rest is running, **When** the cook looks at the screen, **Then** they see the time
    left (or the end day and time for a rest over 2 hours), what comes next, and a **Rest is over
    early** button.
@@ -368,8 +368,8 @@ alarm rings at its time. Open the app: the same step and countdown show.
   with no further tap.
 - **FR-009**: A rest's screen MUST say what to do with the dough now and when the alarm will ring,
   using the rest's length and clock time for rests of 2 hours or less ("I'll ring you in 15
-  minutes, at 7:55 pm.") and the weekday and time for longer rests ("I'll ring you on Saturday at
-  2:55 pm."). The words for each rest MUST come from the recipe data.
+  minutes, at 7:55 pm.") and the day and time for longer rests ("I'll ring you tomorrow at 2:55 pm.";
+  "today", "tomorrow", or the weekday beyond tomorrow). The words for each rest MUST come from the recipe data.
 - **FR-010**: A rest's screen MUST show the time left, updated at least every second for rests of
   2 hours or less, or the end weekday and time for longer rests, plus what comes next and a **Rest
   is over early** button that does what Done does.

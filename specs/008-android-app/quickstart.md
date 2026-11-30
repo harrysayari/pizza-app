@@ -48,7 +48,7 @@ Move the emulator clock with `adb root && adb shell date <MMDDhhmmYYYY.ss>` (or
 | 1 | Tap Undo within 60 s | Back on "Mix the poolish", not done; no alarm in `dumpsys alarm`; no countdown notification |
 | 2 | Start the 15-minute rest, press Home, swipe the app away, lock, move the clock to 5 s before the end | The alarm screen shows over the lock screen with "Uncovered rest is over." / "Next: seal it and rest 1 hour.", Done and Open; it rings |
 | 2 | Tap Done on that alarm | Ringing stops; a new alarm is set for 1 hour later; the countdown notification shows the sealed rest; open the app: it is on "Seal it and rest", running |
-| 2 | Let an alarm ring untouched | It stops after 2 min, rings again 5 min later for 2 min, then leaves "… ended <n> min ago. …" |
+| 2 | Let an alarm ring untouched | It stops after 2 min, rings again 5 min later for 2 min, then leaves "… (<n> minutes ago). …" |
 | 3 | Tap Done on "Mix the poolish" 25 min late (move the clock first) | Later alarms follow FR-015 to FR-017; no ready-time message |
 | 3 | Put the poolish in the fridge 3 hours late | "Your dough will now be ready at <time>, 30 min later than planned." |
 | 4 | Make 14", 4 pizzas, Saturday, Dinner at a fixed clock in the web app and the app | Same amounts, step times, titles and part headings |

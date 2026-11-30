@@ -79,7 +79,7 @@ interface DoughAlarm {
    `setAndAllowWhileIdle` and the plain `rest-alert` channel (research R4). It always posts the
    countdown notification when notifications are granted (research R11).
 2. At `alarmAt` the module rings (research R5): 2 minutes, silence, 2 more minutes starting 5
-   minutes after the first stop, then a quiet notification "<step title> ended <n> min ago. <body>". Each
+   minutes after the first stop, then a quiet notification "<alarm title> (<n> minutes ago). <body>" (contracts/alarm-copy.md). Each
    phase change appends `rang` or `missed` to the journal.
 3. **Done** on an alarm with `nextIsRest`: stops ringing, starts `chain[0]` at the tap time with
    `alarmAt = clamp(target ?? now + minMs, now + minMs, now + maxMs)`, shifts the chain, appends
