@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { INGREDIENTS, SIZES, STEPS, TIME_CHOICES, isLongWait } from '../../src/domain/recipe';
+import { TIME_CHOICES } from '../../src/domain/choices';
+import { isLongWait } from '../../src/domain/recipe';
+import { POOLISH } from '../../src/domain/recipes';
 
-describe('recipe constants (data-model.md)', () => {
+const { ingredients: INGREDIENTS, ballGrams: SIZES, steps: STEPS } = POOLISH;
+
+describe('the poolish recipe (data-model.md)', () => {
   it('has ball weights and time choices', () => {
     expect(SIZES).toEqual({ 12: 280, 14: 310, 16: 350 });
     expect(TIME_CHOICES.map((t) => [t.id, t.time])).toEqual([
@@ -21,6 +25,11 @@ describe('recipe constants (data-model.md)', () => {
     expect(STEPS.map((s) => s.minutes)).toEqual([3, 15, 60, 1080, 60, 5, 5, 15, 10, 15, 5, 60, 10, 90]);
     expect(STEPS[3]?.range).toEqual([960, 1440]);
     expect(STEPS[13]?.range).toEqual([60, 120]);
+  });
+
+  it('names the fridge as its long rest and has 1230 g as its reference batch', () => {
+    expect(POOLISH.longRest).toBe('poolish-fridge');
+    expect(POOLISH.referenceTotalGrams).toBe(1230);
   });
 
   it('flags only the fridge step as a long wait', () => {

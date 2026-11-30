@@ -20,7 +20,16 @@
       }
     },
     "bakeAt": { "type": "string", "format": "date-time" },
-    "fridgeMinutes": { "type": "integer", "minimum": 960, "maximum": 1440 },
+    "recipe": {
+      "type": "string",
+      "description": "Spec 007: the id of the recipe the saved plan uses. Missing means poolish; an id the app does not know drops the plan."
+    },
+    "fridgeMinutes": {
+      "type": "integer",
+      "minimum": 960,
+      "maximum": 1440,
+      "description": "Minutes of the recipe's long rest (the fridge, for poolish); checked against that recipe's range."
+    },
     "ticked": {
       "type": "array",
       "items": { "type": "string" },

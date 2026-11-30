@@ -11,13 +11,6 @@ export interface Crumb {
   state: CrumbState;
 }
 
-const LABELS: Readonly<Record<PartId, string>> = {
-  poolish: 'Poolish',
-  'rest-poolish': 'Rest',
-  'make-dough': 'Final dough',
-  'rest-dough': 'Final rest',
-};
-
 /** One crumb per part. `currentIndex` is the 0-based step; pass the step count for "all done". */
 export function progressCrumbs(plan: Plan, currentIndex: number): Crumb[] {
   const parts = planParts(plan);
@@ -25,7 +18,7 @@ export function progressCrumbs(plan: Plan, currentIndex: number): Crumb[] {
   const now = parts.findIndex((p) => p.steps.some((s) => s.id === currentId));
   return parts.map((p, i) => ({
     id: p.id,
-    label: LABELS[p.id],
+    label: plan.recipe.parts.find((d) => d.id === p.id)!.label,
     state: now === -1 || i < now ? 'done' : i === now ? 'now' : 'next',
   }));
 }

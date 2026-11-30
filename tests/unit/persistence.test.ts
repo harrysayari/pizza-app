@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { POOLISH } from '../../src/domain/recipes';
 import { buildPlan } from '../../src/domain/schedule';
 import { planFromSaved, stepsFromSaved } from '../../src/domain/saved';
 import { clearAll, clearPlan, flush, load, save, STORAGE_KEY } from '../../src/state/persistence';
@@ -36,12 +37,12 @@ class ThrowingStorage {
 const request = { size: 14 as const, pizzas: 4, day: '2026-11-21', time: 'dinner' as const };
 
 function fullState(): AppState {
-  const plan = buildPlan(request, NOW);
+  const plan = buildPlan(POOLISH, request, NOW);
   return {
     ...initialState(),
     request,
     bakeAt: plan.bakeAt,
-    fridgeMinutes: plan.fridgeMinutes,
+    fridgeMinutes: plan.longRestMinutes,
     plan,
     ticked: { 'p-water': true, 'f-salt': true },
     doneAt: { 'poolish-mix': NOW + 60_000 },
@@ -223,26 +224,26 @@ describe('clearing', () => {
 
 describe('rebuilding the plan from saved inputs', () => {
   it('rebuilds the same steps as buildPlan from request, bakeAt and fridgeMinutes', () => {
-    const plan = buildPlan(request, NOW);
-    const steps = stepsFromSaved({ request, bakeAt: plan.bakeAt, fridgeMinutes: plan.fridgeMinutes });
+    const plan = buildPlan(POOLISH, request, NOW);
+    const steps = stepsFromSaved({ recipe: POOLISH, request, bakeAt: plan.bakeAt, longRestMinutes: plan.longRestMinutes });
     expect(steps).toEqual(plan.steps);
   });
 
   it('is identical after a reload with a later clock, and keeps a shortened fridge time', () => {
     // Friday 20 Nov 8:30 pm for a Saturday 7:30 pm bake: the fridge rest is shortened.
-    const tight = buildPlan(request, new Date(2026, 10, 20, 20, 30).getTime());
-    expect(tight.fridgeMinutes).toBeLessThan(1080);
-    const s = { ...initialState(), request, bakeAt: tight.bakeAt, fridgeMinutes: tight.fridgeMinutes, plan: tight };
+    const tight = buildPlan(POOLISH, request, new Date(2026, 10, 20, 20, 30).getTime());
+    expect(tight.longRestMinutes).toBeLessThan(1080);
+    const s = { ...initialState(), request, bakeAt: tight.bakeAt, fridgeMinutes: tight.longRestMinutes, plan: tight };
     save(s, env());
     flush();
     const loaded = load(env())!;
     const later = new Date(2026, 10, 22, 9, 0).getTime(); // the request's day is now past
     const rebuilt = planFromSaved(
-      { request: loaded.request!, bakeAt: loaded.bakeAt!, fridgeMinutes: loaded.fridgeMinutes! },
+      { recipe: POOLISH, request: loaded.request!, bakeAt: loaded.bakeAt!, longRestMinutes: loaded.fridgeMinutes! },
       later,
     );
     expect(rebuilt.steps).toEqual(tight.steps);
-    expect(rebuilt.fridgeMinutes).toBe(tight.fridgeMinutes);
+    expect(rebuilt.longRestMinutes).toBe(tight.longRestMinutes);
     expect(rebuilt.bakeAt).toBe(tight.bakeAt);
     expect(rebuilt.request).toEqual(request);
   });
@@ -433,5 +434,65 @@ describe('preferences after spec 006 (contracts/saved-preferences.md)', () => {
     save(initialState(), env());
     flush();
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe('the recipe in saved data (spec 007 US2, data-model.md)', () => {
+  it('saved data from before spec 007 (no recipe named) loads as poolish', () => {
+    const plan = buildPlan(POOLISH, request, NOW);
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ version: 1, preferences: {}, request, bakeAt: new Date(plan.bakeAt).toISOString(), fridgeMinutes: plan.longRestMinutes }),
+    );
+    const loaded = load(env())!;
+    expect(loaded.recipeId).toBe('poolish');
+    expect(loaded.request).toEqual(request);
+    expect(loaded.bakeAt).toBe(plan.bakeAt);
+    expect(loaded.fridgeMinutes).toBe(plan.longRestMinutes);
+  });
+
+  it('a saved plan names its recipe, keeps version 1 and the fridgeMinutes key', () => {
+    save({ ...fullState(), recipeId: 'poolish' }, env());
+    flush();
+    const raw = JSON.parse(storage.getItem(STORAGE_KEY)!) as Record<string, unknown>;
+    expect(raw.version).toBe(1);
+    expect(raw.recipe).toBe('poolish');
+    expect(typeof raw.fridgeMinutes).toBe('number');
+    expect(raw).not.toHaveProperty('longRestMinutes');
+  });
+
+  it('a recipe the app does not know drops the plan, keeps the rest and does not throw', () => {
+    const plan = buildPlan(POOLISH, request, NOW);
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        preferences: { notify: 'on' },
+        recipe: 'sourdough',
+        request,
+        bakeAt: new Date(plan.bakeAt).toISOString(),
+        fridgeMinutes: plan.longRestMinutes,
+      }),
+    );
+    const loaded = load(env())!;
+    expect(loaded).not.toBeNull();
+    expect(loaded.recipeId).toBeNull();
+    expect(loaded.bakeAt).toBeNull();
+    expect(loaded.fridgeMinutes).toBeNull();
+    expect(loaded.preferences).toEqual({ notify: 'on' });
+  });
+
+  it('what the new code writes still has every key the current release reads, unchanged', () => {
+    const s = fullState();
+    save(s, env());
+    flush();
+    const raw = JSON.parse(storage.getItem(STORAGE_KEY)!) as Record<string, unknown>;
+    // The current release accepts version 1 and ignores keys it does not know (schema additionalProperties: true).
+    const { recipe: _recipe, ...asBefore } = raw;
+    storage.setItem(STORAGE_KEY, JSON.stringify(asBefore));
+    const old = load(env())!;
+    storage.setItem(STORAGE_KEY, JSON.stringify(raw));
+    const now = load(env())!;
+    expect(now).toEqual(old);
   });
 });

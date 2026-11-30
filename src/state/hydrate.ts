@@ -2,6 +2,7 @@
 // keep saving on every change, and the two resets (Start a new plan, Clear saved data).
 // Every browser call is wrapped; with nothing saved the app simply starts empty.
 
+import { recipeById } from '../domain/recipes';
 import { planFromSaved, restoreTimer } from '../domain/saved';
 import { localDateOf, systemClock, type Clock } from '../platform/clock';
 import { openStepFromNotification } from './actions/notify';
@@ -45,6 +46,7 @@ function clearPlanState(store: Store): void {
   store.update({
     request: null,
     bakeAt: null,
+    recipeId: null,
     fridgeMinutes: null,
     plan: null,
     ticked: {},
@@ -114,8 +116,9 @@ function restore(store: Store, env: HydrateEnv, now: number): boolean {
     const days = offeredDays(now).map((d) => d.value);
     patch.wizard = { slide: saved.wizard.slide, draft: sanitizeDraft(saved.wizard.draft, days) };
   }
-  if (saved.request !== null && saved.bakeAt !== null && saved.fridgeMinutes !== null) {
-    const inputs = { request: saved.request, bakeAt: saved.bakeAt, fridgeMinutes: saved.fridgeMinutes };
+  const recipe = saved.recipeId === null ? null : recipeById(saved.recipeId);
+  if (recipe !== null && saved.request !== null && saved.bakeAt !== null && saved.fridgeMinutes !== null) {
+    const inputs = { recipe, request: saved.request, bakeAt: saved.bakeAt, longRestMinutes: saved.fridgeMinutes };
     const ids = planFromSaved(inputs, now).steps.map((s) => s.id);
     const doneAt = Object.fromEntries(Object.entries(saved.doneAt).filter(([id]) => ids.includes(id)));
     const plan = planFromSaved(inputs, now, Object.keys(doneAt).length > 0);
@@ -125,6 +128,7 @@ function restore(store: Store, env: HydrateEnv, now: number): boolean {
         : null;
     patch.plan = plan;
     patch.bakeAt = saved.bakeAt;
+    patch.recipeId = recipe.id;
     patch.fridgeMinutes = saved.fridgeMinutes;
     patch.doneAt = doneAt;
     patch.snoozes = Object.fromEntries(Object.entries(saved.snoozes).filter(([id]) => ids.includes(id)));

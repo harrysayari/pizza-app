@@ -1,6 +1,6 @@
 // Running-late estimate. Pure. It never changes the planned step times (FR-040).
 
-import type { Instant } from '../platform/clock';
+import type { Instant } from './time';
 import type { Plan } from './schedule';
 
 const MINUTE_MS = 60_000;

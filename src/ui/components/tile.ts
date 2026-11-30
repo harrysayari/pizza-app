@@ -2,7 +2,8 @@
 // A tile group is a radio group: exactly one selected, arrow keys move within it, and the selected tile shows a
 // tick as well as a heavier edge. Markup follows specs/004-minimal-visual-refresh/contracts/design-system-v2.md.
 
-import { SIZES, TIME_CHOICES, type PizzaSize, type TimeChoiceId } from '../../domain/recipe';
+import { PIZZA_SIZES, TIME_CHOICES, type PizzaSize, type TimeChoiceId } from '../../domain/choices';
+import { DEFAULT_RECIPE } from '../../domain/recipes';
 import { offeredDays, timeChoiceSub } from '../../state/actions/plan';
 import { icon, pizzaOfSize, type IconName } from './icons';
 
@@ -156,9 +157,9 @@ export const TIME_ICONS: Readonly<Record<TimeChoiceId, IconName>> = { lunch: 'su
 
 /** 12", 14" and 16", each with a drawing whose size grows with the pizza. */
 export function sizeTiles(): TileOption[] {
-  return (Object.keys(SIZES) as unknown as string[]).map((k) => {
-    const inches = Number(k) as PizzaSize;
-    return { value: k, label: `${k}"`, sub: `${SIZES[inches]} g ball`, iconSvg: pizzaOfSize(inches) };
+  return PIZZA_SIZES.map((inches) => {
+    const k = String(inches);
+    return { value: k, label: `${k}"`, sub: `${DEFAULT_RECIPE.ballGrams[inches]} g ball`, iconSvg: pizzaOfSize(inches) };
   });
 }
 

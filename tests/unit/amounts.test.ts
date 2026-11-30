@@ -1,29 +1,29 @@
 import { describe, expect, it } from 'vitest';
+import { POOLISH } from '../../src/domain/recipes';
 import { LARGE_BATCH_GRAMS, ballGrams, formatGrams, isLargeBatch, scaleIngredients } from '../../src/domain/amounts';
-import { INGREDIENTS } from '../../src/domain/recipe';
 
 const sum = (xs: { grams: number }[]) => xs.reduce((a, x) => a + x.grams, 0);
 
 describe('scaleIngredients', () => {
   it('returns the reference grams for 1,230 g', () => {
-    const out = scaleIngredients(1230);
-    expect(out.map((i) => [i.id, i.grams])).toEqual(INGREDIENTS.map((i) => [i.id, i.grams]));
+    const out = scaleIngredients(POOLISH, 1230);
+    expect(out.map((i) => [i.id, i.grams])).toEqual(POOLISH.ingredients.map((i) => [i.id, i.grams]));
   });
 
   it('keeps recipe order, group and name', () => {
-    const out = scaleIngredients(560);
+    const out = scaleIngredients(POOLISH, 560);
     expect(out.map((i) => [i.id, i.group, i.name])).toEqual(
-      INGREDIENTS.map((i) => [i.id, i.group, i.name]),
+      POOLISH.ingredients.map((i) => [i.id, i.group, i.name]),
     );
   });
 
   it('gives about 1.1 g of yeast for one 12" pizza', () => {
-    const yeast = scaleIngredients(ballGrams(12)).find((i) => i.id === 'p-yeast');
+    const yeast = scaleIngredients(POOLISH, ballGrams(POOLISH, 12)).find((i) => i.id === 'p-yeast');
     expect(yeast?.grams).toBeCloseTo(1.1382, 3);
   });
 
   it('stays exact and positive for 12 x 16" (4,200 g)', () => {
-    const out = scaleIngredients(4200);
+    const out = scaleIngredients(POOLISH, 4200);
     expect(sum(out)).toBeCloseTo(4200, 9);
     for (const i of out) {
       expect(Number.isFinite(i.grams)).toBe(true);
@@ -34,7 +34,7 @@ describe('scaleIngredients', () => {
 
 describe('ballGrams', () => {
   it('maps sizes to ball weights', () => {
-    expect([ballGrams(12), ballGrams(14), ballGrams(16)]).toEqual([280, 310, 350]);
+    expect([ballGrams(POOLISH, 12), ballGrams(POOLISH, 14), ballGrams(POOLISH, 16)]).toEqual([280, 310, 350]);
   });
 });
 
@@ -43,8 +43,8 @@ describe('every size and count', () => {
     Array.from({ length: 12 }, (_, n) => [size, n + 1] as const),
   );
   it.each(cases)('%i" x %i sums to the total', (size, count) => {
-    const total = ballGrams(size) * count;
-    const out = scaleIngredients(total);
+    const total = ballGrams(POOLISH, size) * count;
+    const out = scaleIngredients(POOLISH, total);
     expect(sum(out)).toBeCloseTo(total, 9);
     expect(out.every((i) => i.grams > 0 && Number.isFinite(i.grams))).toBe(true);
   });
@@ -71,10 +71,10 @@ describe('isLargeBatch (spec edge case: largest batch)', () => {
   });
 
   it('flags the biggest batches and not a normal one', () => {
-    expect(isLargeBatch(12 * ballGrams(16))).toBe(true); // 4,200 g
-    expect(isLargeBatch(12 * ballGrams(12))).toBe(true); // 3,360 g
-    expect(isLargeBatch(4 * ballGrams(14))).toBe(false); // 1,240 g
-    expect(isLargeBatch(9 * ballGrams(14))).toBe(false); // 2,790 g
-    expect(isLargeBatch(10 * ballGrams(14))).toBe(true); // 3,100 g
+    expect(isLargeBatch(12 * ballGrams(POOLISH, 16))).toBe(true); // 4,200 g
+    expect(isLargeBatch(12 * ballGrams(POOLISH, 12))).toBe(true); // 3,360 g
+    expect(isLargeBatch(4 * ballGrams(POOLISH, 14))).toBe(false); // 1,240 g
+    expect(isLargeBatch(9 * ballGrams(POOLISH, 14))).toBe(false); // 2,790 g
+    expect(isLargeBatch(10 * ballGrams(POOLISH, 14))).toBe(true); // 3,100 g
   });
 });

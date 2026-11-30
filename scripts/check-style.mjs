@@ -1,7 +1,8 @@
 // Constitution I: no literal colours under src/. Colours come from design/tokens.css.
 // Feature 004 FR-011: no emoji under src/ except in src/ui/components/decor.ts (callers use decor('pizza')).
+// Spec 007 FR-008: files under src/domain/ import only other files under src/domain/ (the shared recipe engine).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { join, extname, dirname, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const ROOT = new URL('../src', import.meta.url).pathname;
@@ -31,17 +32,37 @@ export function findEmoji(text) {
 }
 
 const DECOR_FILE = join(ROOT, 'ui', 'components', 'decor.ts');
+const DOMAIN = join(ROOT, 'domain');
+// `… from '…'` (also the closing line of a multi-line import), a bare `import '…'`, or `import('…')`.
+const SPECIFIER = /^(?!\s*(?:\/\/|\*)).*?(?:^|[\s}])from\s*['"]([^'"]+)['"]|^\s*import\s*\(?\s*['"]([^'"]+)['"]/;
+
+/** The import specifier on a line of a domain file that leaves src/domain/, or null when it stays inside. */
+export function domainEscape(file, line) {
+  const m = SPECIFIER.exec(line);
+  if (!m) return null;
+  const spec = m[1] ?? m[2];
+  if (!spec.startsWith('./') && !spec.startsWith('../')) return spec;
+  const target = resolve(dirname(file), spec);
+  return target === DOMAIN || target.startsWith(DOMAIN + sep) ? null : spec;
+}
 
 function main() {
   const hits = [];
   const emoji = [];
+  const escapes = [];
   for (const file of walk(ROOT)) {
+    const inDomain = file.startsWith(DOMAIN + sep);
     readFileSync(file, 'utf8')
       .split('\n')
       .forEach((line, i) => {
         if (PATTERNS.some((p) => p.test(line))) hits.push(`${file}:${i + 1}: ${line.trim()}`);
         if (file !== DECOR_FILE && findEmoji(line).length > 0) emoji.push(`${file}:${i + 1}: ${line.trim()}`);
+        if (inDomain && domainEscape(file, line) !== null) escapes.push(`${file}:${i + 1}: ${line.trim()}`);
       });
+  }
+  if (escapes.length > 0) {
+    console.error('Imports leaving src/domain/ (the recipe engine must stand alone, spec 007 FR-008):');
+    for (const h of escapes) console.error('  ' + h);
   }
   if (hits.length > 0) {
     console.error('Literal colour values found under src/ (use design tokens instead):');
@@ -51,8 +72,8 @@ function main() {
     console.error('Emoji found outside src/ui/components/decor.ts (use decor(name) instead):');
     for (const h of emoji) console.error('  ' + h);
   }
-  if (hits.length > 0 || emoji.length > 0) process.exit(1);
-  console.log('check-style: no literal colours or stray emoji under src/');
+  if (hits.length > 0 || emoji.length > 0 || escapes.length > 0) process.exit(1);
+  console.log('check-style: no literal colours or stray emoji under src/, and src/domain/ imports only itself');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

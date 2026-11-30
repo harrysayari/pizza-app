@@ -2,7 +2,7 @@
 // passed in. The draft has the same shape as the plan screen's choices; it becomes a request when day and
 // time are both set and the user taps "Make my plan".
 
-import type { PizzaSize, TimeChoiceId } from './recipe';
+import { PIZZA_SIZES, type PizzaSize, type TimeChoiceId } from './choices';
 
 export type Slide = 1 | 2 | 3;
 
@@ -36,7 +36,7 @@ export function draftFromRequest(r: { size: PizzaSize; pizzas: number; day: stri
   return { size: r.size, pizzas: r.pizzas, day: r.day, time: r.time };
 }
 
-const SIZES: readonly unknown[] = [12, 14, 16];
+const SIZES: readonly unknown[] = PIZZA_SIZES;
 const TIMES: readonly unknown[] = ['lunch', 'early', 'dinner'];
 
 /** Keep each answer only if it is still valid; a bad one goes back to its default, the others stay (FR-013). */

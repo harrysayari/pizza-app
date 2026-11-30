@@ -1,0 +1,298 @@
+---
+
+description: "Task list for spec 008: Android app with guided steps and alarms"
+---
+
+# Tasks: Android App with Guided Steps and Alarms
+
+**Input**: Design documents from `specs/008-android-app/` (plan.md, spec.md, research.md,
+data-model.md, contracts/alarm-module.md, contracts/alarm-copy.md, contracts/deep-links.md,
+quickstart.md)
+
+**Prerequisites**: spec 007 (recipe as data) fully implemented and merged: every task in
+`specs/007-recipe-as-data/tasks.md` checked, its golden test, `npm run test:domain`, lint, unit,
+e2e and budget gates green. 007 leaves the engine self-contained in `src/domain/` (007 research
+R1); Phase 1 of this file moves it to `packages/domain/`.
+
+**Tests**: required. Constitution IV says tests for a behaviour are written and seen failing
+before the code that satisfies it, and FR-019 asks for tested pure alarm rules. Test tasks come
+first in every phase.
+
+**Organization**: grouped by user story (spec.md, Stories 1 to 7) so each can be built and checked
+on its own.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: can run in parallel (different files, no dependency on an unfinished task)
+- **[Story]**: US1 to US7, matching spec.md
+- Paths are repository-relative. `apps/mobile/modules/dough-alarm/android/src/main/java/.../` is
+  written `DA/` below, where `...` is the package path derived from the application id (T008).
+
+---
+
+## Phase 0: Gate (spec 007 done)
+
+- [ ] T001 Confirm spec 007 is complete: every task in `specs/007-recipe-as-data/tasks.md` is checked, `npm run lint`, `npm test`, `npm run test:domain`, `E2E_PORT=4395 npm run test:e2e` and `npm run build` pass on the branch this work starts from, and nothing in `src/domain/` imports outside it. Stop here if any fails.
+
+---
+
+## Phase 1: Setup (shared infrastructure)
+
+**Purpose**: move the engine into a workspace package, scaffold the Expo app and the native
+module, and extend the token and style tooling. The web app must behave identically after T002
+to T007.
+
+- [ ] T002 Move the engine with history: `git mv src/domain packages/domain/src`, and move the domain test files named in the `test:domain` group of `vite.config.ts` (007 research R10) plus `tests/unit/fixtures/golden-plans.json` to `packages/domain/tests/`, keeping their contents unchanged except relative import paths
+- [ ] T003 Create `packages/domain/package.json` (name `@pizza/domain`, `"private": true`, `"type": "module"`, `"exports": { ".": "./src/index.ts" }`, no dependencies), `packages/domain/tsconfig.json` (strict, no DOM lib) and `packages/domain/src/index.ts` re-exporting the public surface listed in `specs/007-recipe-as-data/contracts/engine-api.md`
+- [ ] T004 Add `"workspaces": ["packages/*", "apps/*"]` to the root `package.json`, depend on `@pizza/domain` from the web app, and run `npm install`
+- [ ] T005 Repoint every web import of `src/domain/...` in `src/` and `tests/` to `@pizza/domain` (or its subpaths), and update `tsconfig.json` and `vite.config.ts` (resolve alias if needed; `test:domain` now runs `vitest run --environment node --root packages/domain`)
+- [ ] T006 Update `scripts/check-style.mjs` (the domain import rule now covers `packages/domain/src/**`: relative imports only, never leaving the package), `scripts/export-step-ids.mjs` (reads `packages/domain/src/recipes/poolish.ts`) and `tests/unit/steps-drift.test.ts`
+- [ ] T007 Run the full web gates (`npm run lint`, `npm test`, `npm run test:domain`, `npm run steps && git diff --exit-code service/src/steps.json`, `E2E_PORT=4395 npm run test:e2e`, `npm run build`); the golden-plan test must pass unchanged, and gzipped JS must not grow
+- [ ] T008 Owner decision recorded in `specs/008-android-app/research.md` R14: the final Android application id (cannot change after the first Play upload) and the app's display name
+- [ ] T009 Scaffold the Expo app in `apps/mobile/` (`npx create-expo-app` with the TypeScript template, latest stable SDK, New Architecture), add `expo-dev-client`, `expo-sqlite`, `expo-font`, `react-native-svg` and `@pizza/domain`; remove template screens, navigation and sample assets
+- [ ] T010 Configure `apps/mobile/app.json`: name and application id from T008, `"userInterfaceStyle": "light"`, URL scheme `doughplanner` (contracts/deep-links.md), Android `minSdkVersion` 26 and `targetSdkVersion` 36 (via `expo-build-properties`), no `expo-updates`, and the plugin entry for `dough-alarm`; add `apps/mobile/android/` and `apps/mobile/ios/` to `.gitignore`
+- [ ] T011 [P] Create the local module `apps/mobile/modules/dough-alarm` with `npx create-expo-module --local`; keep `index.ts`, `expo-module.config.json` (Android only for now) and an empty `DA/DoughAlarmModule.kt`
+- [ ] T012 [P] Set up Jest in `apps/mobile` (`jest-expo` preset, `@testing-library/react-native`, `apps/mobile/jest.config.js`, `npm -w apps/mobile test`) with one passing smoke test in `apps/mobile/tests/smoke.test.tsx`
+- [ ] T013 [P] Set up Robolectric for the module in `apps/mobile/modules/dough-alarm/android/build.gradle` (JUnit 4, Robolectric, AndroidX test core) with one passing test in `apps/mobile/modules/dough-alarm/android/src/test/java/.../SmokeTest.kt`
+- [ ] T014 [P] Create `apps/mobile/e2e/` with a Maestro `config.yaml` and a flow `apps/mobile/e2e/launch.yaml` that launches the development build and sees the first wizard question's heading
+- [ ] T015 [P] Bundle the fonts (Atkinson Hyperlegible regular and bold, Fraunces in the weights the web uses) as TTF in `apps/mobile/assets/fonts/` with their OFL licence files, loaded with `expo-font` in `apps/mobile/src/app.tsx` before first render (research R13)
+- [ ] T016 Extend `scripts/build-tokens.mjs` to also write `apps/mobile/src/theme/tokens.ts` (colours, spacing, type sizes, radii, motion, `tap-min`, `tap-gap` as numbers in dp, 1 CSS px = 1 dp) and `apps/mobile/modules/dough-alarm/android/src/main/res/values/tokens.xml` (colours and dimensions for the alarm screen and notification accent), each with a "generated, do not edit" header
+- [ ] T017 Extend `scripts/check-style.mjs` to scan `apps/mobile/src/**` and the module's `res/layout/**` and `*.kt` files: no literal colours (tokens only), and no emoji outside `apps/mobile/src/components/decor.ts`
+- [ ] T018 Add root scripts in `package.json`: `mobile:test` (`npm -w apps/mobile test`), `mobile:android` (`npm -w apps/mobile run android`), and make `npm run lint` also type-check `apps/mobile` and `packages/domain`
+- [ ] T019 Owner review of `specs/008-android-app/contracts/alarm-copy.md` (every rest sentence, alarm title and body, countdown, missed, ready-time, permission, undo and reminder text). Record approval or edits in that file. Blocks T024 and every UI task that shows copy
+
+---
+
+## Phase 2: Foundational (blocking prerequisites)
+
+**Purpose**: the engine's alarm rules and copy, the app's store, persistence and platform wrapper,
+the base components, and the native module's storage. No story work starts until this phase is
+done.
+
+### Tests first (write, run, see them fail)
+
+- [ ] T020 [P] Write `packages/domain/tests/recipe-rest-copy.test.ts`: `checkRecipe` reports a waiting step without `rest.nowSentence` or `rest.endText`, a step after the first without `nextText`, and a recipe whose last step is not a rest; passes for `POOLISH` (data-model.md §1.1)
+- [ ] T021 [P] Write `packages/domain/tests/alarm-timing.test.ts` with an injected clock: `restAlarmRule` for each of the 7 poolish rests (fixed: `minMs === maxMs` = recipe length, no target; fridge: target = bake time minus planned lengths after it, range 960 to 1440 min; final proof: target = bake time, range 60 to 120 min); `alarmAt(rule, startedAt) = clamp(target ?? startedAt + minMs, startedAt + minMs, startedAt + maxMs)` for on-time, late and early Done up to 8 hours on every step, never outside the range (FR-015 to FR-017, SC-004); `restChain(plan, i)` stops before the next active step; `snoozeAllowed` true only for ranged rests while `alarmAt + 5 min ≤ startedAt + maxMs`; `ringTimes(alarmAt)` = first `[alarmAt, +2 min]`, repeat `[+7 min, +9 min]`, `missedAt` `+9 min`; export the clamp test vectors as `packages/domain/tests/fixtures/alarm-vectors.json` for the Kotlin tests
+- [ ] T022 [P] Write `packages/domain/tests/alarm-copy.test.ts`: `restScreenSentence` gives "Leave it uncovered at room temperature. I'll ring you in 15 minutes, at 7:55 pm." for rests of 2 hours or less and "Put the sealed poolish in the fridge. I'll ring you on Saturday at 2:55 pm." for longer ones, plus the "alerts" and "none" variants; `alarmText` gives `{ title: endText, body: "Next: <nextText>." }` and "Your dough is ready to bake." for the last rest; every text equals contracts/alarm-copy.md as approved in T019
+- [ ] T023 [P] Write `packages/domain/tests/alert-level.test.ts` and `packages/domain/tests/start-reminders.test.ts`: `alertLevel` is "full" when notifications are granted and exact alarms allowed (whatever `fullScreen` is, research R6), "alerts" with notifications only, "none" otherwise; `startReminderTimes(comeBackAt)` = `[comeBackAt − 30 min, comeBackAt]`
+
+### Engine implementation
+
+- [ ] T024 Add `rest: { nowSentence, endText }` to every waiting step and `nextText` to every step after the first in `packages/domain/src/recipes/poolish.ts`, with the approved texts from contracts/alarm-copy.md; extend the `RecipeStep` type in `packages/domain/src/recipe.ts` and the rules in `packages/domain/src/recipe-check.ts` (T020 passes)
+- [ ] T025 Implement `restAlarmRule`, `alarmAt`, `restChain`, `snoozeAllowed`, `ringTimes` in `packages/domain/src/alarm-timing.ts`, reading ranges and lengths from `plan.recipe` only, never from a poolish step id (constitution XI) (T021 passes)
+- [ ] T026 Implement `restScreenSentence`, `alarmText` and `readyMessage` (stub returning null until US3) in `packages/domain/src/alarm-copy.ts`, using `formatClock`, `formatWeekday`, `formatDuration` (T022 passes)
+- [ ] T027 [P] Implement `alertLevel` and `startReminderTimes` in `packages/domain/src/alarm-timing.ts` and export everything new from `packages/domain/src/index.ts` (T023 passes)
+
+### App foundation
+
+- [ ] T028 [P] Write `apps/mobile/tests/persistence.test.ts`: the `AppState` document under key `dough-planner/state` (data-model.md §2) round-trips; unknown `version` or bad JSON starts fresh; `recipeId` absent means poolish; `running` that does not name a waiting step at `progress.current` is dropped; `undo.until` in the past is dropped on load
+- [ ] T029 Implement `apps/mobile/src/store/state.ts` (the `AppState` type of data-model.md §2, saved plan inputs as in `specs/007-recipe-as-data/data-model.md`: request, bake instant, `longRestMinutes`, recipe id), `apps/mobile/src/store/store.ts` (single store, subscribe, dispatch) and `apps/mobile/src/store/persistence.ts` (`expo-sqlite/kv-store`, synchronous read at start-up, write after every action) (T028 passes)
+- [ ] T030 [P] Implement `apps/mobile/src/platform/clock.ts` (`Clock` with `now()`, a fake for tests) and `apps/mobile/src/platform/back.ts` (Android hardware back via `BackHandler`)
+- [ ] T031 Define the JavaScript API of contracts/alarm-module.md in `apps/mobile/modules/dough-alarm/index.ts` (types `RestAlarm`, `ChainedRest`, `Permissions`, `JournalEntry`, `DoughAlarm`; error codes `E_NO_REST`, `E_SNOOZE_LIMIT`, `E_INVALID`) and wrap it in `apps/mobile/src/platform/alarm.ts`, with a Jest mock in `apps/mobile/tests/__mocks__/alarm.ts` that records calls
+- [ ] T032 [P] Implement `DA/Store.kt`: SharedPreferences for `ScheduledRest`, `Chain`, `Reminders` and `Journal` (data-model.md §3); at most one `ScheduledRest`; journal capped at 50 entries; `cancelAll` clears everything except the journal; with Robolectric tests in `apps/mobile/modules/dough-alarm/android/src/test/java/.../StoreTest.kt` written first
+- [ ] T033 [P] Build the base components in `apps/mobile/src/components/`: `tile.tsx`, `button.tsx`, `confirm-sheet.tsx` (one modal question), `icons.tsx` (render the SVG strings from the web's `src/ui/components/icons.ts` with `react-native-svg`), `decor.tsx` (the only emoji), `footer.tsx` (**New plan** and **Clear saved data**, spec 006); sizes from `theme/tokens.ts` (`tap-min` 48 dp, `tap-gap` 8 dp, body 16 sp, step text 18 sp, countdown 48 sp), `allowFontScaling` on, `accessibilityLabel` on every control; Jest tests for labels and minimum sizes in `apps/mobile/tests/components.test.tsx` written first
+- [ ] T034 Implement `apps/mobile/src/app.tsx`: load fonts, read saved state, render the current screen from `state.screen` with no navigation library, handle back through `platform/back.ts`; a test in `apps/mobile/tests/app.test.tsx` that it renders the saved screen
+
+**Checkpoint**: engine rules, copy and checks green in Vitest; the app starts on an emulator and
+renders an empty first screen; Jest and Robolectric run.
+
+---
+
+## Phase 3: User Story 1 - Done starts the next rest and sets the alarm (Priority: P1) 🎯 MVP
+
+**Goal**: one step per screen; Done marks the step, opens the next, and on a rest starts its
+countdown and sets one alarm with the phone, with the sentence saying what to do and when it rings;
+Undo for 60 seconds; Back one step with a question after that.
+
+**Independent test**: with a plan seeded in the store (fixed clock), tap Done on "Mix the poolish":
+"Rest uncovered" shows a 15:00 countdown and "Leave it uncovered at room temperature. I'll ring you
+in 15 minutes, at <time>."; `scheduleRest` was called once with the engine's `alarmAt`; Undo
+within 60 s returns to "Mix the poolish" and cancels the alarm (quickstart Story 1 rows).
+
+### Tests for User Story 1
+
+- [ ] T035 [P] [US1] Write `apps/mobile/tests/steps-actions.test.ts`: Done on an active step sets `doneAt[stepId] = now` and `current + 1`; when the next step is a rest, `running = { stepId, startedAt: now, alarmAt: alarmAt(rule, now), snoozes: 0 }`, `scheduleRest` called once with `restChain` and `alarmText` from the engine, `undo = { stepId, until: now + 60 s }`; only one rest runs at a time (FR-014); Undo before `until` removes `doneAt`, clears `running`, calls `cancelRest`; after `until` Undo is gone; Back one step asks "Go back to <step title>? The rest timer will stop." with **Go back** and **Stay** (FR-012, FR-013); "Rest is over early" acts as Done (FR-011); no pause action exists
+- [ ] T036 [P] [US1] Write `apps/mobile/tests/steps-screen.test.tsx`: one step per screen with title, instruction, scaled amounts and ball weight where the recipe says (FR-007); the rest sentence from `restScreenSentence`; the countdown updates every second for rests of 2 hours or less and shows the end weekday and time for longer rests (FR-010); **Undo** visible for 60 s; **5 more minutes** only on ranged rests within range after the rest rang; when on screen as a rest ends it shows the finished state and rings in app through `ringInApp` (FR-025)
+- [ ] T037 [P] [US1] Write the Maestro flow `apps/mobile/e2e/us1-done-starts-rest.yaml` for the quickstart Story 1 rows (Done → countdown and sentence; `adb shell dumpsys alarm` shows one alarm-clock alarm; Undo removes it)
+- [ ] T038 [P] [US1] Write `apps/mobile/modules/dough-alarm/android/src/test/java/.../AlarmSchedulerTest.kt`: `scheduleRest` uses `setAlarmClock` at `alarmAt` when exact alarms are allowed and replaces any previous alarm; `cancelRest` removes alarm, countdown and chain; `E_INVALID` for `alarmAt < startedAt` or `minMs > maxMs`
+
+### Implementation for User Story 1
+
+- [ ] T039 [US1] Implement the step actions (`done`, `restOverEarly`, `undo`, `backOneStep`, `confirmBack`) in `apps/mobile/src/store/actions/steps.ts`, calling only engine functions for times and text and `platform/alarm.ts` for the phone (T035 passes)
+- [ ] T040 [US1] Implement `DA/AlarmScheduler.kt` (`setAlarmClock` with a show-intent to the step deep link, replace semantics, validation errors) and expose `scheduleRest`, `cancelRest`, `ringInApp`, `stopRing` from `DA/DoughAlarmModule.kt`; declare `SCHEDULE_EXACT_ALARM` and the alarm receiver in `apps/mobile/modules/dough-alarm/android/src/main/AndroidManifest.xml` (T038 passes)
+- [ ] T041 [US1] Build the steps screen in `apps/mobile/src/screens/steps.tsx` and the countdown in `apps/mobile/src/components/countdown.tsx` (48 sp digits, 1 s ticks, reduced motion respected, announces a finished rest with `AccessibilityInfo.announceForAccessibility`) (T036 passes)
+- [ ] T042 [US1] Run `apps/mobile/e2e/us1-done-starts-rest.yaml` on the emulator and fix until green (T037 passes)
+
+**Checkpoint**: Story 1 works on the emulator with the app open; alarms are set with the phone.
+
+---
+
+## Phase 4: User Story 2 - The alarm rings with the phone locked, and says what to do next (Priority: P1)
+
+**Goal**: with the app closed and the phone locked, the alarm rings over the lock screen, names
+the finished rest and the next step, offers Done (when another rest follows) or Open, offers
+5 more minutes on ranged rests, rings 2 min + 2 min, then leaves a missed notification; a
+lock-screen countdown runs during the rest; the app replays what happened when opened.
+
+**Independent test**: quickstart Story 2 rows: swipe the app away, lock, move the clock; the
+alarm screen shows "Uncovered rest is over." / "Next: seal it and rest 1 hour."; Done on it starts
+the sealed rest without opening the app; opening the app shows "Seal it and rest", running.
+
+### Tests for User Story 2
+
+- [ ] T043 [P] [US2] Write `.../RingCycleTest.kt` (Robolectric): at `alarmAt` the insistent alarm-category notification and `AlarmActivity` start; ringing stops after 2 min; repeats from +7 to +9 min; then posts "<step title> ended <n> min ago. <body>" and journals `rang` and `missed` (contracts/alarm-module.md guarantee 2, FR-023)
+- [ ] T044 [P] [US2] Write `.../ActionReceiverTest.kt`: Done with `nextIsRest` stops ringing, starts `chain[0]` at the tap time with `alarmAt = clamp(target ?? now + minMs, now + minMs, now + maxMs)`, shifts the chain, journals `done`; results equal `packages/domain/tests/fixtures/alarm-vectors.json` (constitution III justification in plan.md); 5 more minutes only while `alarmAt + 5 min ≤ snoozeMaxAt`, journals `snooze`, else `E_SNOOZE_LIMIT` (FR-011, FR-022)
+- [ ] T045 [P] [US2] Write `.../CountdownTest.kt`: the `rest-countdown` channel is low importance and silent; chronometer counting down to `alarmAt` for rests of 2 hours or less; "Ends <weekday> at <time>" text for longer rests; public on the lock screen; dismissing it leaves the alarm (FR-024, research R11)
+- [ ] T046 [P] [US2] Write `apps/mobile/tests/journal-replay.test.ts`: on open and on `addJournalListener` events, `done`, `snooze`, `rang` and `missed` entries after `journalSeq` update `progress` exactly as the in-app actions would, then `clearJournal(uptoSeq)`; `doughplanner://step/<stepId>` drains the journal first and opens that step, or the current one if it is done; an unknown step or no plan opens the first wizard question (contracts/deep-links.md)
+- [ ] T047 [P] [US2] Write the Maestro flow `apps/mobile/e2e/us2-locked-alarm.yaml` for the quickstart Story 2 rows (alarm over the lock screen, Done on the alarm, untouched ring cycle)
+
+### Implementation for User Story 2
+
+- [ ] T048 [US2] Implement `DA/AlarmReceiver.kt`: on the alarm, post the insistent notification on an alarm-category channel (`rest-alarm`, alarm audio attributes, so Do Not Disturb treats it like a clock alarm, FR-020) with a full-screen intent to `AlarmActivity`, schedule the stop, repeat and missed steps from `ringTimes`, and journal each phase (T043 passes)
+- [ ] T049 [US2] Implement `DA/AlarmActivity.kt` and its layout in `apps/mobile/modules/dough-alarm/android/src/main/res/layout/activity_alarm.xml`: shows over the lock screen (`setShowWhenLocked`, `setTurnScreenOn`), title and body from the stored rest, buttons Done or Open and 5 more minutes when allowed, colours and sizes from the generated `tokens.xml`, text in sp, scrollable, `contentDescription` on every control; declare it and `USE_FULL_SCREEN_INTENT` in the module manifest
+- [ ] T050 [US2] Implement `DA/ActionReceiver.kt` for Done and 5 more minutes from the notification and `AlarmActivity`, and expose `snooze` from `DoughAlarmModule.kt` (T044 passes)
+- [ ] T051 [US2] Implement `DA/Countdown.kt`, posted by `scheduleRest` when notifications are granted and removed by `cancelRest`; on API 36 request promotion as a Live Update (`setRequestPromotedOngoing`, `POST_PROMOTED_NOTIFICATIONS`) (T045 passes)
+- [ ] T052 [US2] Implement `readJournal`, `clearJournal` and `addJournalListener` in `DoughAlarmModule.kt`, the replay in `apps/mobile/src/store/actions/journal.ts`, and deep-link handling with `Linking` in `apps/mobile/src/app.tsx` (T046 passes)
+- [ ] T053 [US2] Run `apps/mobile/e2e/us2-locked-alarm.yaml` on the emulator and fix until green (T047 passes)
+
+**Checkpoint**: MVP complete. Stories 1 and 2 work with a seeded plan, app closed, phone locked.
+
+---
+
+## Phase 5: User Story 3 - Running late moves the later alarms, and the cook hears only if dinner moves (Priority: P2)
+
+**Goal**: ranged rests absorb lateness, fixed rests always run in full; the ready time is
+re-estimated from actual Done times; a message appears only when it moves by 5 minutes or more.
+
+**Independent test**: quickstart Story 3 rows: Done 25 min late on "Mix the poolish" shows no
+message; the fridge started 3 hours late shows "Your dough will now be ready at <time>, 30 min
+later than planned."
+
+- [ ] T054 [P] [US3] Write `packages/domain/tests/ready-estimate.test.ts`: `estimateReadyWithAlarms(plan, progress, now)` from actual Done times, the running rest's `alarmAt` plus snoozes, the rule applied to each later rest assuming planned active lengths; `readyMessage` null when `|readyAt − bakeAt| < 5 min`, otherwise "Your dough will now be ready at <clock>, <difference> later than planned." or "… earlier than planned." (FR-018, SC-004); the web's `estimateReady` is unchanged
+- [ ] T055 [P] [US3] Write `apps/mobile/tests/ready-message.test.tsx`: after each Done and snooze the steps screen shows the message only when `readyMessage` returns text, and hides it again when the estimate returns within 5 minutes
+- [ ] T056 [US3] Implement `estimateReadyWithAlarms` and `readyMessage` in `packages/domain/src/alarm-copy.ts` and `packages/domain/src/alarm-timing.ts` (T054 passes)
+- [ ] T057 [US3] Show the ready-time message on `apps/mobile/src/screens/steps.tsx`, recomputed after Done, snooze and journal replay (T055 passes)
+- [ ] T058 [US3] Write and run the Maestro flow `apps/mobile/e2e/us3-running-late.yaml` (quickstart Story 3 rows, clock moved with `adb`)
+
+---
+
+## Phase 6: User Story 4 - Plan the dough exactly as on the web (Priority: P2)
+
+**Goal**: the three-question wizard (size, how many, when), the schedule (ball weight, total,
+ingredients by group with ticks, four parts), phone back moves one question back, New plan and
+Clear saved data on every screen; no calendar, share, typing or voice.
+
+**Independent test**: for every wizard request at a fixed clock, the app's plan equals the web
+engine's (SC-005); quickstart Story 4 row matches the web app by eye.
+
+- [ ] T059 [P] [US4] Write `apps/mobile/tests/parity.test.ts`: for 3 sizes × 12 counts × 7 days × 3 times at the four clocks of 007's golden test, the plan built through the app's store equals `buildPlan(DEFAULT_RECIPE, …)` field for field, and its parts and crumbs equal `planParts` and `progressCrumbs` (FR-001, SC-005)
+- [ ] T060 [P] [US4] Write `apps/mobile/tests/wizard.test.tsx` and `apps/mobile/tests/schedule-screen.test.tsx`: tile choices only, no date picker or text entry (FR-002, constitution VIII); too-soon behaviour and the earliest ready time with a one-tap way to use it as in specs 003 and 006; hardware back moves one question or one screen back and never leaves mid-plan (FR-004); the schedule shows what specs 001 and 006 show with groups from `plan.recipe.groups` (FR-003); every screen ends with New plan and Clear saved data, each asking first (FR-005); no Add to calendar, Share, typed entry or voice control exists (FR-006)
+- [ ] T061 [US4] Implement the wizard actions in `apps/mobile/src/store/actions/plan.ts` (draft, slides, `makePlan` with `DEFAULT_RECIPE`, back) and the screens `apps/mobile/src/screens/size.tsx`, `count.tsx`, `when.tsx` with `apps/mobile/src/components/wizard-progress.tsx`
+- [ ] T062 [US4] Implement `apps/mobile/src/screens/schedule.tsx` (ball weight, total dough, ingredients by group with ticks, four collapsible parts, **Start step-by-step**) (T059, T060 pass)
+- [ ] T063 [US4] Implement New plan and Clear saved data in `apps/mobile/src/store/actions/reset.ts`: confirm, then `cancelAll()` on the module and reset the state (FR-035 is completed in US7)
+- [ ] T064 [US4] Write and run `apps/mobile/e2e/us4-plan.yaml`: make 14", 4 pizzas, Saturday, Dinner at a fixed clock and check amounts, times and part headings against values taken from the web app's golden fixture
+
+---
+
+## Phase 7: User Story 5 - Allow alarms when they are needed, and still cook if not (Priority: P2)
+
+**Goal**: one explanation screen on the first Start step-by-step or Remind me; three alert levels
+(full, alerts, none) stated in plain words; every step works with every permission declined.
+
+**Independent test**: quickstart Story 5 rows: fresh install, Not now → steps open with the "none"
+message and **Turn on alerts**; exact alarms denied → the "alerts" message and **Turn on alarms**.
+
+- [ ] T065 [P] [US5] Write `apps/mobile/tests/permissions.test.tsx`: the explanation screen ("To ring you when each rest is over, even with your phone locked, the app needs to send alerts and ring alarms." with **Allow** and **Not now**) appears once, on the first Start step-by-step or Remind me (FR-026); `permissionsExplained` saved; the step screen states the level ("Alerts may arrive a few minutes late and follow your phone's sound settings." with **Turn on alarms**; "The app can only ring while it is open on your screen." with **Turn on alerts**) (FR-027); declining never blocks planning, the schedule or a step (FR-028, SC-006); the rest sentence switches to its "alerts" and "none" variants
+- [ ] T066 [P] [US5] Write `.../PermissionsTest.kt`: `getPermissions` reports `exactAlarms` true below API 31 and `fullScreen` true below API 34; without exact alarms `scheduleRest` falls back to `setAndAllowWhileIdle` on the `rest-alert` channel and never throws (contracts/alarm-module.md guarantee 1)
+- [ ] T067 [US5] Implement `getPermissions`, `requestNotifications` (POST_NOTIFICATIONS on API 33+), `openExactAlarmSettings`, `openFullScreenSettings` and `openNotificationSettings` in `DoughAlarmModule.kt`, and the inexact fallback in `AlarmScheduler.kt` (T066 passes)
+- [ ] T068 [US5] Implement `apps/mobile/src/screens/permissions.tsx` and the level line in `apps/mobile/src/components/alert-level.tsx`; re-read permissions when the app returns to the foreground (`AppState`) (T065 passes)
+- [ ] T069 [US5] Write and run `apps/mobile/e2e/us5-permissions.yaml` (quickstart Story 5 rows, using `adb shell pm clear` and `adb shell cmd appops set <id> SCHEDULE_EXACT_ALARM deny`)
+
+---
+
+## Phase 8: User Story 6 - Too early: the app reminds me when to start (Priority: P3)
+
+**Goal**: spec 005's too-early rule and come-back time; **Remind me** sets two phone reminders
+(30 minutes before and at the come-back time) that open the schedule; "It is too early to start.
+Start anyway?" guards the first Start step-by-step.
+
+**Independent test**: quickstart Story 6 row: clock Sun 15 Nov 2026 10:00, plan Saturday dinner,
+Remind me → "Reminder set. Come back on Friday at 7:37 pm to start your dough."; reminders at
+Fri 7:07 pm and 7:37 pm open the schedule.
+
+- [ ] T070 [P] [US6] Write `apps/mobile/tests/too-early.test.tsx`: the too-early line on the "when" question and its note use the engine exactly as specs 005 and 006 (FR-029); Remind me calls `scheduleReminders` with `startReminderTimes(comeBackAt)` and the texts "Pizza dough: start in 30 minutes." and "Time to start your pizza dough." (FR-030); without alerts it shows "The app can't remind you without alerts. Come back on <weekday> at <time>." with **Turn on alerts**; the Start anyway question appears once and is remembered (FR-031)
+- [ ] T071 [P] [US6] Write `.../RemindersTest.kt`: reminders post at their times with a `doughplanner://schedule` intent; `cancelReminders` removes them
+- [ ] T072 [US6] Implement `scheduleReminders` and `cancelReminders` in `DoughAlarmModule.kt` and `AlarmScheduler.kt` (T071 passes)
+- [ ] T073 [US6] Implement the reminder action in `apps/mobile/src/store/actions/reminder.ts`, the too-early note and Remind me in `apps/mobile/src/screens/schedule.tsx`, and the Start anyway question with `confirm-sheet.tsx` (T070 passes)
+- [ ] T074 [US6] Write and run `apps/mobile/e2e/us6-too-early.yaml` (quickstart Story 6 row)
+
+---
+
+## Phase 9: User Story 7 - Close the app, restart the phone, come back to the same place (Priority: P3)
+
+**Goal**: everything saved survives closing, reboot and update; alarms and reminders are set again
+by themselves; a rest that ended while it could not ring is shown at once; New plan and Clear saved
+data cancel everything.
+
+**Independent test**: quickstart Story 7 rows: start the fridge rest, reboot, do not open the app,
+move the clock → it rings; power off past a 15-minute rest's end, boot → the missed notification
+shows at once; New plan → `dumpsys alarm` lists no app alarms.
+
+- [ ] T075 [P] [US7] Write `.../BootReceiverTest.kt`: on `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED` and `TIME_SET` the stored rest and reminders are scheduled again; one already past posts the missed notification immediately and journals `missed` (FR-033, FR-034, contracts/alarm-module.md guarantee 5)
+- [ ] T076 [P] [US7] Write `apps/mobile/tests/restore.test.tsx`: reopening restores the wizard answers, plan, ticks, done steps and running rest at the same screen (FR-032); on open the app calls `scheduleRest` again for a running rest whose alarm is in the future; New plan and Clear saved data call `cancelAll` and leave no reminders (FR-035, SC-008)
+- [ ] T077 [US7] Implement `DA/BootReceiver.kt` and declare `RECEIVE_BOOT_COMPLETED` and the three intents in the module manifest (T075 passes)
+- [ ] T078 [US7] Implement re-registration on open in `apps/mobile/src/store/actions/restore.ts` and complete `cancelAll` (alarm, ringing, countdown, chain, reminders) in `DoughAlarmModule.kt` (T076 passes)
+- [ ] T079 [US7] Write and run `apps/mobile/e2e/us7-restart.yaml` (quickstart Story 7 rows that the emulator can script; the reboot rows by hand if Maestro cannot)
+
+---
+
+## Phase 10: Polish and cross-cutting concerns
+
+- [ ] T080 [P] Accessibility pass: `accessibilityLabel` and `contentDescription` on every control, visible focus, announcements for a new step and a finished rest, reduced motion; Jest checks in `apps/mobile/tests/a11y.test.tsx` (FR-041, SC-009)
+- [ ] T081 [P] Largest font and display size: every screen, `AlarmActivity` and every notification shows all its words (FR-040); fix clipping in the affected files
+- [ ] T082 [P] Privacy: confirm `apps/mobile/app.json` and the merged manifest have no `INTERNET`-using library besides React Native itself, no analytics or crash SDK, no `expo-updates`; record a traffic capture in aeroplane mode and normal mode showing no requests (FR-036, FR-037, SC-007)
+- [ ] T083 Run the device checklist in `specs/008-android-app/quickstart.md` (items 1 to 8) on a Pixel and a Samsung phone with a release build; record phone, Android version and result in `specs/008-android-app/checklists/device-results.md` (SC-002)
+- [ ] T084 [P] Update `CLAUDE.md`: workspaces layout (`packages/domain`, `apps/mobile`), the new commands (`mobile:test`, `mobile:android`, Robolectric, Maestro with `adb` clock moves), the constitution version (v3.0.0) and where the engine now lives
+- [ ] T085 [P] Write the Play Store listing text, the Data safety answers (no data collected or shared) and the exact-alarm and full-screen-intent declarations ("rings the cook when a dough rest is over") in `specs/008-android-app/release/play-listing.md` (research R14)
+- [ ] T086 Release: Play App Signing with the upload key kept out of the repository (git-ignored like `.env.deploy`), `./gradlew bundleRelease` after `npx expo prebuild`, internal track for the owner's phones, then the closed test with at least 12 testers for 14 days, collecting the SC-010 questions (research R14). Owner action; do not upload without the owner's go-ahead
+- [ ] T087 Final gates: `npm run lint`, `npm test`, `npm run test:domain`, `npm run mobile:test`, `./gradlew :dough-alarm:testDebugUnitTest`, all Maestro flows, `E2E_PORT=4395 npm run test:e2e` and `npm run build` for the web app (unchanged behaviour and budget)
+
+---
+
+## Dependencies and execution order
+
+### Phase dependencies
+
+- **Phase 0** blocks everything (spec 007 must be done).
+- **Phase 1**: T002 → T003 → T004 → T005 → T006 → T007 in order (the web must be green before the
+  app starts). T008 before T009/T010. T011 to T015 in parallel after T010. T016 and T017 after
+  T009. T019 (copy review) can start at once and blocks T024 and all copy-showing UI.
+- **Phase 2** blocks all stories. Tests T020 to T023 in parallel, then T024 → T025 → T026, T027;
+  app foundation T028 → T029, T030 to T033 in parallel, T034 last.
+- **US1 (Phase 3)** after Phase 2. **US2 (Phase 4)** after US1 (it extends the scheduler and the
+  steps screen). Together they are the MVP.
+- **US3** after US1 (needs the step actions); independent of US2.
+- **US4** after Phase 2; can run in parallel with US1 (different files), but US1's independent
+  test seeds a plan so it does not wait for US4.
+- **US5** after US1 (the step screen shows the level) and T040 (the scheduler to fall back).
+- **US6** after US4 (the schedule screen) and US5 (the alerts fallback text).
+- **US7** after US2 (journal, missed notification) and US6 (reminders to re-register).
+- **Polish** after the stories it checks; T086 last.
+
+### Parallel examples
+
+- Phase 1: T011, T012, T013, T014, T015 together after T010.
+- Phase 2: T020, T021, T022, T023 together; then T030, T031, T032, T033 together.
+- US1: T035, T036, T037, T038 together; then T039 and T040 in parallel, T041 after T039.
+- US2: T043, T044, T045, T046, T047 together; T048 → T049; T050 and T051 in parallel.
+- US4 can be built by a second person or agent alongside US1 and US2.
+
+## Implementation strategy
+
+1. **MVP (Stories 1 and 2)**: Phases 0 to 4. With a seeded plan, the cook taps Done, the rest
+   starts by itself, and the alarm rings with the phone locked and says what to do next. Validate
+   on the emulator and one real phone before going on.
+2. **Increment 2 (Stories 3, 4, 5)**: running late, the full planning wizard and schedule, and the
+   permission levels: a complete app for the internal test track.
+3. **Increment 3 (Stories 6, 7)**: too-early reminders and surviving restarts, then the polish
+   phase, the device checklist and the closed test.

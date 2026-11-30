@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { POOLISH } from '../../src/domain/recipes';
 import { buildPlan } from '../../src/domain/schedule';
 import { defaultDraft } from '../../src/domain/wizard';
 import {
@@ -45,10 +46,10 @@ describe('the draft on the plan screen', () => {
     setRequest({ pizzas: 6, day: SAT, time: 'dinner' }, store, clock);
     makePlan(store, clock);
     const s = store.getState();
-    const expected = buildPlan({ size: 14, pizzas: 6, day: SAT, time: 'dinner' }, NOW);
+    const expected = buildPlan(POOLISH, { size: 14, pizzas: 6, day: SAT, time: 'dinner' }, NOW);
     expect(s.request).toEqual({ size: 14, pizzas: 6, day: SAT, time: 'dinner' });
     expect(s.bakeAt).toBe(expected.bakeAt);
-    expect(s.fridgeMinutes).toBe(expected.fridgeMinutes);
+    expect(s.fridgeMinutes).toBe(expected.longRestMinutes);
     expect(s.progress.screen).toBe('schedule');
     expect(s.wizard).toEqual({ slide: 1, draft: defaultDraft() });
   });

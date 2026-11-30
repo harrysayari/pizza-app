@@ -42,6 +42,9 @@ export interface WizardState {
 export interface AppState {
   request: RequestState | null;
   bakeAt: number | null;
+  /** Spec 007: the recipe the plan was made from; null with no plan. */
+  recipeId: string | null;
+  /** Minutes of the recipe's long rest (the fridge, for poolish); named after the saved-data key. */
   fridgeMinutes: number | null;
   /** The derived Plan. Typed by the domain lane (src/domain/schedule.ts); opaque to the shell. */
   plan: unknown | null;
@@ -69,6 +72,7 @@ export function initialState(): AppState {
   return {
     request: null,
     bakeAt: null,
+    recipeId: null,
     fridgeMinutes: null,
     plan: null,
     ticked: {},

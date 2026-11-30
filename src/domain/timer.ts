@@ -1,7 +1,7 @@
 // Timer state machine. Pure: every function takes `now` and returns a new Timer.
 // Times are stored as absolute instants, so a sleeping page never drifts.
 
-import type { Instant } from '../platform/clock';
+import type { Instant } from './time';
 import type { Step } from './schedule';
 
 const MINUTE_MS = 60_000;

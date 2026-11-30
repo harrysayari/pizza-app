@@ -2,7 +2,8 @@
 // that cannot work. Shown above the Make-my-plan button and above the timeline.
 
 import { earliestReady, isTooSoon } from '../../domain/earliest';
-import { TIME_CHOICES, type TimeChoiceId } from '../../domain/recipe';
+import { TIME_CHOICES, type TimeChoiceId } from '../../domain/choices';
+import { DEFAULT_RECIPE } from '../../domain/recipes';
 import { buildPlan, formatClock, type Plan } from '../../domain/schedule';
 import { localDateOf, systemClock } from '../../platform/clock';
 import { currentChoices, getPlan, makePlan, offeredDays, setRequest } from '../../state/actions/plan';
@@ -29,10 +30,10 @@ function labelTiles(now: number, day: string | null): void {
     face.append(sub);
   };
   for (const d of offeredDays(now)) {
-    if (TIME_CHOICES.every((t) => isTooSoon(now, d.value, t))) mark('day', d.value);
+    if (TIME_CHOICES.every((t) => isTooSoon(DEFAULT_RECIPE, now, d.value, t))) mark('day', d.value);
   }
   if (day !== null) {
-    for (const t of TIME_CHOICES) if (isTooSoon(now, day, t)) mark('time', t.id);
+    for (const t of TIME_CHOICES) if (isTooSoon(DEFAULT_RECIPE, now, day, t)) mark('time', t.id);
   }
 }
 
@@ -48,13 +49,13 @@ export function renderTooSoon(): string | Node {
   if (onSchedule) {
     plan = getPlan();
   } else if (choices.day !== null && choices.time !== null) {
-    plan = buildPlan({ size: choices.size, pizzas: choices.pizzas, day: choices.day, time: choices.time }, now);
+    plan = buildPlan(DEFAULT_RECIPE, { size: choices.size, pizzas: choices.pizzas, day: choices.day, time: choices.time }, now);
   } else {
     plan = null;
   }
   if (plan === null || plan.status !== 'tooSoon') return '';
 
-  const earliest = earliestReady(now, localDateOf(now));
+  const earliest = earliestReady(DEFAULT_RECIPE, now, localDateOf(now));
   const label = dayTime(earliest.bakeAt);
   return renderBanner({
     title: `Not enough time for ${dayTime(plan.bakeAt)}`,

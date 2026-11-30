@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "lint": "tsc --noEmit && node scripts/check-style.mjs",
     "test": "vitest run",
+    "test:domain": "vitest run --project domain",
     "test:e2e": "playwright test",
     "deploy": "node scripts/deploy.mjs",
     "steps": "node --experimental-strip-types --no-warnings scripts/export-step-ids.mjs",

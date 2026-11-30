@@ -5,7 +5,8 @@
 
 import { isTooEarly, isTooSoon } from '../../domain/earliest';
 import { buildPlan, type Plan, type Request } from '../../domain/schedule';
-import { TIME_CHOICES, type TimeChoiceId } from '../../domain/recipe';
+import { TIME_CHOICES, type TimeChoiceId } from '../../domain/choices';
+import { DEFAULT_RECIPE } from '../../domain/recipes';
 import {
   defaultDraft,
   draftFromRequest,
@@ -82,7 +83,7 @@ export function draftIsTooSoon(store: Store = appStore, clock: Clock = systemClo
   const now = clock.now();
   const c = currentChoices(store, now);
   if (!complete(c)) return false;
-  return isTooSoon(now, c.day, TIME_CHOICES.find((t) => t.id === c.time)!);
+  return isTooSoon(DEFAULT_RECIPE, now, c.day, TIME_CHOICES.find((t) => t.id === c.time)!);
 }
 
 /**
@@ -93,8 +94,8 @@ export function comeBackAt(store: Store = appStore, clock: Clock = systemClock):
   const now = clock.now();
   const c = currentChoices(store, now);
   if (!complete(c)) return null;
-  const plan = buildPlan(c, now);
-  return isTooEarly(now, plan.bakeAt) ? plan.steps[0]!.startAt : null;
+  const plan = buildPlan(DEFAULT_RECIPE, c, now);
+  return isTooEarly(DEFAULT_RECIPE, now, plan.bakeAt) ? plan.steps[0]!.startAt : null;
 }
 
 /** Build the plan from the answers and show the schedule. Nothing happens while incomplete or too soon. */
@@ -103,12 +104,13 @@ export function makePlan(store: Store = appStore, clock: Clock = systemClock): v
   const choices = currentChoices(store, now);
   if (!complete(choices) || draftIsTooSoon(store, clock)) return;
   const request: RequestState = { ...choices };
-  const plan = buildPlan(request, now);
+  const plan = buildPlan(DEFAULT_RECIPE, request, now);
   store.update({
     request,
     plan,
     bakeAt: plan.bakeAt,
-    fridgeMinutes: plan.fridgeMinutes,
+    recipeId: plan.recipe.id,
+    fridgeMinutes: plan.longRestMinutes,
     ticked: ticksFor(store, request),
     progress: { ...store.getState().progress, screen: 'schedule' },
     wizard: { slide: 1, draft: defaultDraft() },

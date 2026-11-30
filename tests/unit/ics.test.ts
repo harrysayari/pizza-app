@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { POOLISH } from '../../src/domain/recipes';
 import { buildIcs } from '../../src/domain/ics';
 import { buildPlan, type Plan, type Request } from '../../src/domain/schedule';
 
@@ -27,7 +28,7 @@ const prop = (ev: string[], name: string): string | undefined =>
   ev.find((l) => l.startsWith(`${name}:`) || l.startsWith(`${name};`))?.replace(/^[^:]*:/, '');
 
 describe('buildIcs', () => {
-  const plan = buildPlan(REQ, NOW);
+  const plan = buildPlan(POOLISH, REQ, NOW);
   const ics = buildIcs(plan, EXPORTED);
 
   it('uses CRLF line endings only and ends with a CRLF', () => {
@@ -68,12 +69,12 @@ describe('buildIcs', () => {
   });
 
   it('gives each event a stable UID from the plan and the rest, never the spec 005 "-start" one', () => {
-    const again = events(buildIcs(buildPlan(REQ, NOW), EXPORTED + 5 * MIN));
+    const again = events(buildIcs(buildPlan(POOLISH, REQ, NOW), EXPORTED + 5 * MIN));
     const uids = events(ics).map((e) => prop(e, 'UID')!);
     expect(uids).toEqual(again.map((e) => prop(e, 'UID')!));
     waits.forEach((w, i) => expect(uids[i]).toMatch(new RegExp(`^[0-9a-f]{16}-${w.id}@pizza-dough-planner$`)));
     expect(uids.some((u) => u.includes('-start@'))).toBe(false);
-    const other = events(buildIcs(buildPlan({ ...REQ, pizzas: 5 }, NOW), EXPORTED));
+    const other = events(buildIcs(buildPlan(POOLISH, { ...REQ, pizzas: 5 }, NOW), EXPORTED));
     expect(prop(other[0]!, 'UID')).not.toBe(uids[0]);
   });
 

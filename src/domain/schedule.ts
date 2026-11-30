@@ -2,19 +2,10 @@
 // Durations add as absolute milliseconds, so daylight-saving changes never alter a step's length.
 
 import { ballGrams, scaleIngredients, type Ingredient } from './amounts';
-import {
-  FRIDGE_DEFAULT_MINUTES,
-  FRIDGE_RANGE,
-  SIZES,
-  STEPS,
-  TIME_CHOICES,
-  isLongWait,
-  type PizzaSize,
-  type StepKind,
-  type TimeChoiceId,
-} from './recipe';
+import { TIME_CHOICES, type PizzaSize, type TimeChoiceId } from './choices';
+import { isLongWait, longRestStep, type Recipe, type StepKind } from './recipe';
 import { earliestReady, minimumLeadMinutes } from './earliest';
-import { localDateOf, type Instant } from '../platform/clock';
+import { localDateOf, type Instant } from './time';
 
 const MINUTE_MS = 60_000;
 
@@ -41,11 +32,14 @@ export interface Step {
 }
 
 export interface Plan {
+  /** The recipe the plan was built from. Saved data stores only its id. */
+  recipe: Recipe;
   request: Request;
   bakeAt: Instant;
   ballGrams: number;
   totalGrams: number;
-  fridgeMinutes: number;
+  /** Minutes given to the recipe's long rest (the fridge, for poolish); 0 when it has none. */
+  longRestMinutes: number;
   steps: Step[];
   status: 'ok' | 'tooSoon';
   /** Set when `status` is `tooSoon` (earliest.ts), otherwise null. */
@@ -53,11 +47,7 @@ export interface Plan {
 }
 
 export interface BuildOptions {
-  fridgeMinutes?: number;
-}
-
-function stepMinutes(id: string, planning: number, fridgeMinutes: number): number {
-  return id === 'poolish-fridge' ? fridgeMinutes : planning;
+  longRestMinutes?: number;
 }
 
 export { minimumLeadMinutes };
@@ -83,8 +73,8 @@ function daysAhead(now: Instant, day: { y: number; m: number; d: number }): numb
   return Math.round((b - a) / 86_400_000);
 }
 
-function validate(request: Request, now: Instant, opts: BuildOptions): { y: number; m: number; d: number } {
-  if (!(request.size in SIZES)) throw new RangeError(`size must be 12, 14 or 16, got ${request.size}`);
+function validate(recipe: Recipe, request: Request, now: Instant, opts: BuildOptions): { y: number; m: number; d: number } {
+  if (!(request.size in recipe.ballGrams)) throw new RangeError(`size must be 12, 14 or 16, got ${request.size}`);
   if (!Number.isInteger(request.pizzas) || request.pizzas < 1 || request.pizzas > 12) {
     throw new RangeError(`pizzas must be an integer from 1 to 12, got ${request.pizzas}`);
   }
@@ -94,36 +84,45 @@ function validate(request: Request, now: Instant, opts: BuildOptions): { y: numb
   const day = parseDay(request.day);
   const ahead = daysAhead(now, day);
   if (ahead < 1 || ahead > 7) throw new RangeError('day must be tomorrow or one of the next six days after it');
-  const f = opts.fridgeMinutes;
-  if (f !== undefined && (!Number.isInteger(f) || f < FRIDGE_RANGE[0] || f > FRIDGE_RANGE[1])) {
-    throw new RangeError(`fridgeMinutes must be an integer from ${FRIDGE_RANGE[0]} to ${FRIDGE_RANGE[1]}`);
+  const f = opts.longRestMinutes;
+  if (f !== undefined) {
+    const rest = longRestStep(recipe);
+    if (rest === null) throw new RangeError(`recipe "${recipe.id}" has no long rest to set`);
+    const [lo, hi] = rest.range ?? [rest.minutes, rest.minutes];
+    if (!Number.isInteger(f) || f < lo || f > hi) {
+      throw new RangeError(`longRestMinutes must be an integer from ${lo} to ${hi}`);
+    }
   }
   return day;
 }
 
-export function buildPlan(request: Request, now: Instant, opts: BuildOptions = {}): Plan {
-  const day = validate(request, now, opts);
+export function buildPlan(recipe: Recipe, request: Request, now: Instant, opts: BuildOptions = {}): Plan {
+  const day = validate(recipe, request, now, opts);
   const choice = TIME_CHOICES.find((t) => t.id === request.time)!;
   const [hh, mm] = choice.time.split(':').map(Number) as [number, number];
   const bakeAt = new Date(day.y, day.m - 1, day.d, hh, mm).getTime();
 
-  // The fridge rest starts at 1080 and shortens toward 960 only as far as needed to keep the first
-  // step from being in the past. An explicit fridgeMinutes is used as given.
+  // The long rest (poolish: the fridge, 1080) starts at its planned length and shortens toward the low
+  // end of its range only as far as needed to keep the first step from being in the past. An explicit
+  // longRestMinutes is used as given.
+  const rest = longRestStep(recipe);
   const available = Math.floor((bakeAt - now) / MINUTE_MS);
-  const fixedMinutes = minimumLeadMinutes() - FRIDGE_RANGE[0];
-  const fridgeMinutes =
-    opts.fridgeMinutes ??
-    Math.max(FRIDGE_RANGE[0], Math.min(FRIDGE_DEFAULT_MINUTES, available - fixedMinutes));
-  const ball = ballGrams(request.size);
+  let longRestMinutes = 0;
+  if (rest !== null) {
+    const low = rest.range?.[0] ?? rest.minutes;
+    const fixedMinutes = minimumLeadMinutes(recipe) - low;
+    longRestMinutes = opts.longRestMinutes ?? Math.max(low, Math.min(rest.minutes, available - fixedMinutes));
+  }
+  const ball = ballGrams(recipe, request.size);
   const totalGrams = request.pizzas * ball;
-  const scaled = scaleIngredients(totalGrams);
+  const scaled = scaleIngredients(recipe, totalGrams);
 
   // Back-time from bakeAt: the last step ends exactly there, each earlier step ends where the next starts.
   const steps: Step[] = [];
   let end = bakeAt;
-  for (let i = STEPS.length - 1; i >= 0; i--) {
-    const r = STEPS[i]!;
-    const minutes = stepMinutes(r.id, r.minutes, fridgeMinutes);
+  for (let i = recipe.steps.length - 1; i >= 0; i--) {
+    const r = recipe.steps[i]!;
+    const minutes = r.id === recipe.longRest ? longRestMinutes : r.minutes;
     const startAt = end - minutes * MINUTE_MS;
     steps.unshift({
       id: r.id,
@@ -140,14 +139,15 @@ export function buildPlan(request: Request, now: Instant, opts: BuildOptions = {
     end = startAt;
   }
 
-  const tooSoon = bakeAt - now < minimumLeadMinutes() * MINUTE_MS;
-  const earliest = tooSoon ? earliestReady(now, localDateOf(now)) : null;
+  const tooSoon = bakeAt - now < minimumLeadMinutes(recipe) * MINUTE_MS;
+  const earliest = tooSoon ? earliestReady(recipe, now, localDateOf(now)) : null;
   return {
+    recipe,
     request: { ...request },
     bakeAt,
     ballGrams: ball,
     totalGrams,
-    fridgeMinutes,
+    longRestMinutes,
     steps,
     status: tooSoon ? 'tooSoon' : 'ok',
     earliest: earliest ? { day: earliest.day, time: earliest.time.id } : null,
@@ -179,7 +179,8 @@ export function formatDuration(minutes: number): string {
   return m === 0 ? `${h} hr` : `${h} hr ${m} min`;
 }
 
-export type PartId = 'poolish' | 'rest-poolish' | 'make-dough' | 'rest-dough';
+/** A recipe part's id (poolish: 'poolish', 'rest-poolish', 'make-dough', 'rest-dough'). */
+export type PartId = string;
 
 export interface PlanPart {
   id: PartId;
@@ -193,19 +194,12 @@ export interface PlanPart {
   minutes: number;
 }
 
-/** Each part ends at the step named in `last`; the steps are never copied or changed. */
-const PART_DEFS: readonly { id: PartId; title: string; note: string; last: string }[] = [
-  { id: 'poolish', title: 'Part 1: Poolish', note: 'Mix the poolish by hand.', last: 'poolish-mix' },
-  { id: 'rest-poolish', title: 'Part 2: Rest', note: 'On the counter, in the fridge, then out for 1 hr.', last: 'poolish-warm' },
-  { id: 'make-dough', title: 'Part 3: Make the final dough', note: 'Flours, salt water, mix and work into a ball.', last: 'final-work' },
-  { id: 'rest-dough', title: 'Part 4: Rest', note: 'Rest, shape, cut and prove until bake time.', last: 'final-proof' },
-];
-
-/** The plan in four parts for the schedule screen (FR-041), each with its own total time. */
+/** The plan in its recipe's parts for the schedule screen (FR-041; four for poolish), each with its own total time. */
 export function planParts(plan: Plan): PlanPart[] {
   const parts: PlanPart[] = [];
   let from = 0;
-  for (const def of PART_DEFS) {
+  // Each part ends at the step named in `last`; the steps are never copied or changed.
+  for (const def of plan.recipe.parts) {
     const at = plan.steps.findIndex((s) => s.id === def.last);
     if (at < from) continue;
     const steps = plan.steps.slice(from, at + 1);

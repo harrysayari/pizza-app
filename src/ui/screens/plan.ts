@@ -2,7 +2,7 @@
 // (feature 004). The answers so far live in `wizard.draft`; nothing is built until "Make my plan".
 
 import { SLIDE_COUNT, SLIDE_TITLES, readyHint } from '../../domain/wizard';
-import type { PizzaSize, TimeChoiceId } from '../../domain/recipe';
+import type { PizzaSize, TimeChoiceId } from '../../domain/choices';
 import { systemClock } from '../../platform/clock';
 import {
   cancelChange,

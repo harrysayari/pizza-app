@@ -1,21 +1,22 @@
-import { INGREDIENTS, REFERENCE_TOTAL_GRAMS, SIZES, type IngredientGroup, type PizzaSize } from './recipe';
+import type { PizzaSize } from './choices';
+import type { Recipe } from './recipe';
 
 export interface Ingredient {
   id: string;
-  group: IngredientGroup;
+  group: string;
   name: string;
   /** Full precision. Round only for display, with formatGrams. */
   grams: number;
 }
 
-export function ballGrams(size: PizzaSize): number {
-  return SIZES[size];
+export function ballGrams(recipe: Recipe, size: PizzaSize): number {
+  return recipe.ballGrams[size];
 }
 
-/** Recipe grams x (total / 1230), full precision, no allowance for loss. */
-export function scaleIngredients(totalGrams: number): Ingredient[] {
-  const factor = totalGrams / REFERENCE_TOTAL_GRAMS;
-  return INGREDIENTS.map((i) => ({ id: i.id, group: i.group, name: i.name, grams: i.grams * factor }));
+/** Recipe grams x (total / reference total, 1230 for poolish), full precision, no allowance for loss. */
+export function scaleIngredients(recipe: Recipe, totalGrams: number): Ingredient[] {
+  const factor = totalGrams / recipe.referenceTotalGrams;
+  return recipe.ingredients.map((i) => ({ id: i.id, group: i.group, name: i.name, grams: i.grams * factor }));
 }
 
 /** Display only: whole grams, except under 10 g shown to one decimal. */

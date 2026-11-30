@@ -1,7 +1,7 @@
 // The alert for a finished timer or long wait. Pure: it is worked out from state and the time,
 // so reopening the page after a missed end shows the same alert (spec FR-016).
 
-import type { Instant } from '../platform/clock';
+import type { Instant } from './time';
 import type { Step } from './schedule';
 import type { Timer } from './timer';
 

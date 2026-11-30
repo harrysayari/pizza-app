@@ -1,32 +1,34 @@
 // Rebuilding a plan from what was saved. Pure: no DOM, no storage, no real clock.
-// Only the request, the bake instant and the fridge duration are stored. The steps are rebuilt
+// Only the recipe id, the request, the bake instant and the long-rest (fridge) duration are stored. The steps are rebuilt
 // from those three, with no validation against `now`, so reopening later never re-plans the
 // schedule against a newer clock (data-model.md, Saved object).
 
 import { scaleIngredients, ballGrams } from './amounts';
 import { earliestReady, minimumLeadMinutes } from './earliest';
-import { STEPS, isLongWait } from './recipe';
+import { isLongWait, type Recipe } from './recipe';
 import type { Plan, Request, Step } from './schedule';
-import { localDateOf, type Instant } from '../platform/clock';
+import { localDateOf, type Instant } from './time';
 import { tickTimer, type Timer } from './timer';
 
 const MINUTE_MS = 60_000;
 
 export interface SavedPlanInputs {
+  recipe: Recipe;
   request: Request;
   bakeAt: Instant;
-  fridgeMinutes: number;
+  longRestMinutes: number;
 }
 
 /** Steps back-timed from `bakeAt`, exactly as buildPlan laid them out when the plan was made. */
 export function stepsFromSaved(saved: SavedPlanInputs): Step[] {
-  const total = saved.request.pizzas * ballGrams(saved.request.size);
-  const scaled = scaleIngredients(total);
+  const { recipe } = saved;
+  const total = saved.request.pizzas * ballGrams(recipe, saved.request.size);
+  const scaled = scaleIngredients(recipe, total);
   const steps: Step[] = [];
   let end = saved.bakeAt;
-  for (let i = STEPS.length - 1; i >= 0; i--) {
-    const r = STEPS[i]!;
-    const minutes = r.id === 'poolish-fridge' ? saved.fridgeMinutes : r.minutes;
+  for (let i = recipe.steps.length - 1; i >= 0; i--) {
+    const r = recipe.steps[i]!;
+    const minutes = r.id === recipe.longRest ? saved.longRestMinutes : r.minutes;
     const startAt = end - minutes * MINUTE_MS;
     steps.unshift({
       id: r.id,
@@ -50,15 +52,17 @@ export function stepsFromSaved(saved: SavedPlanInputs): Step[] {
  * (data-model.md, Plan), but a plan the cook has already started is never called too soon.
  */
 export function planFromSaved(saved: SavedPlanInputs, now: Instant, started = false): Plan {
-  const ball = ballGrams(saved.request.size);
-  const tooSoon = !started && saved.bakeAt - now < minimumLeadMinutes() * MINUTE_MS;
-  const earliest = tooSoon ? earliestReady(now, localDateOf(now)) : null;
+  const { recipe } = saved;
+  const ball = ballGrams(recipe, saved.request.size);
+  const tooSoon = !started && saved.bakeAt - now < minimumLeadMinutes(recipe) * MINUTE_MS;
+  const earliest = tooSoon ? earliestReady(recipe, now, localDateOf(now)) : null;
   return {
+    recipe,
     request: { ...saved.request },
     bakeAt: saved.bakeAt,
     ballGrams: ball,
     totalGrams: saved.request.pizzas * ball,
-    fridgeMinutes: saved.fridgeMinutes,
+    longRestMinutes: saved.longRestMinutes,
     steps: stepsFromSaved(saved),
     status: tooSoon ? 'tooSoon' : 'ok',
     earliest: earliest ? { day: earliest.day, time: earliest.time.id } : null,

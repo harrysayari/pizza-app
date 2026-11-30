@@ -3,7 +3,7 @@
 
 import { formatGrams } from './amounts';
 import type { Plan, Step } from './schedule';
-import type { Instant } from '../platform/clock';
+import type { Instant } from './time';
 
 const CRLF = '\r\n';
 const MINUTE_MS = 60_000;

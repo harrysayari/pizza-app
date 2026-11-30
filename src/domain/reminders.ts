@@ -3,7 +3,7 @@
 // pausing, finishing early, +1 min, Done, snoozing, muting and turning off all work by changing the
 // inputs: there is no separate cancel path (specs/002 research R7).
 
-import type { Instant } from '../platform/clock';
+import type { Instant } from './time';
 import type { Step } from './schedule';
 import type { Timer } from './timer';
 

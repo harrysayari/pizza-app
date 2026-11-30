@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { POOLISH } from '../../src/domain/recipes';
 import { buildPlan } from '../../src/domain/schedule';
 import { defaultDraft } from '../../src/domain/wizard';
 import { clearSavedData, getPendingShare, hydrate, resolveShare, startNewPlan } from '../../src/state/hydrate';
@@ -60,7 +61,7 @@ describe('hydrate and the wizard', () => {
 
   it('a saved plan reopens on its screen; the wizard holds the plan answers', () => {
     const request = { size: 16 as const, pizzas: 9, day: SAT, time: 'lunch' as const };
-    const plan = buildPlan(request, NOW);
+    const plan = buildPlan(POOLISH, request, NOW);
     storage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -68,7 +69,7 @@ describe('hydrate and the wizard', () => {
         preferences: PREFS,
         request,
         bakeAt: new Date(plan.bakeAt).toISOString(),
-        fridgeMinutes: plan.fridgeMinutes,
+        fridgeMinutes: plan.longRestMinutes,
         progress: { screen: 'steps', currentStepId: plan.steps[2]!.id },
       }),
     );
@@ -93,10 +94,10 @@ describe('hydrate and the wizard', () => {
 
   it('a link while a plan is saved still asks first', () => {
     const request = { size: 14 as const, pizzas: 4, day: SAT, time: 'dinner' as const };
-    const plan = buildPlan(request, NOW);
+    const plan = buildPlan(POOLISH, request, NOW);
     storage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ version: 1, preferences: PREFS, request, bakeAt: new Date(plan.bakeAt).toISOString(), fridgeMinutes: plan.fridgeMinutes, progress: { screen: 'schedule', currentStepId: null } }),
+      JSON.stringify({ version: 1, preferences: PREFS, request, bakeAt: new Date(plan.bakeAt).toISOString(), fridgeMinutes: plan.longRestMinutes, progress: { screen: 'schedule', currentStepId: null } }),
     );
     const store = store0();
     hydrate(store, env(`https://example.test/pizza/?s=16&n=2&d=${SAT}&t=lunch`));

@@ -1,7 +1,7 @@
 // Share link: the four choices in the address (contracts/share-link.md). Choices only, never
 // progress, ticks or timers. Invalid or missing params are ignored, never an error.
 
-import { SIZES, TIME_CHOICES } from '../domain/recipe';
+import { PIZZA_SIZES, TIME_CHOICES } from '../domain/choices';
 import type { Request } from '../domain/schedule';
 
 export type LinkChoices = Partial<Request>;
@@ -44,7 +44,7 @@ export function readLink(url: string, today: string): LinkChoices {
   try {
     const p = searchOf(url);
     const s = p.get('s');
-    if (s !== null && /^\d+$/.test(s) && Number(s) in SIZES) out.size = Number(s) as Request['size'];
+    if (s !== null && /^\d+$/.test(s) && (PIZZA_SIZES as readonly number[]).includes(Number(s))) out.size = Number(s) as Request['size'];
     const n = p.get('n');
     if (n !== null && /^\d+$/.test(n) && Number(n) >= 1 && Number(n) <= 12) out.pizzas = Number(n);
     const d = p.get('d');

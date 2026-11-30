@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { POOLISH } from '../../src/domain/recipes';
 import { isTooEarly, longestPrepMinutes, minimumLeadMinutes, plannedPrepMinutes, shortestPrepMinutes } from '../../src/domain/earliest';
 import { buildPlan } from '../../src/domain/schedule';
 import { buildIcs, buildStartReminderIcs, planId } from '../../src/domain/ics';
@@ -8,27 +9,27 @@ const at = (d: number, h: number, m = 0) => new Date(2026, 10, d, h, m).getTime(
 
 describe('preparation time (spec 005)', () => {
   it('is 1283 min (21 hr 23 min) at the shortest: fridge 16 hr, proof 1 hr', () => {
-    expect(shortestPrepMinutes()).toBe(1283);
+    expect(shortestPrepMinutes(POOLISH)).toBe(1283);
   });
 
   it('is 1823 min (30 hr 23 min) at the longest: fridge 24 hr, proof 2 hr', () => {
-    expect(longestPrepMinutes()).toBe(1823);
+    expect(longestPrepMinutes(POOLISH)).toBe(1823);
   });
 
   it('keeps the too-soon minimum and the planned length inside the range', () => {
-    const plan = buildPlan({ size: 14, pizzas: 4, day: '2026-11-21', time: 'dinner' }, at(15, 10));
+    const plan = buildPlan(POOLISH, { size: 14, pizzas: 4, day: '2026-11-21', time: 'dinner' }, at(15, 10));
     const planned = (plan.bakeAt - plan.steps[0]!.startAt) / MIN;
     expect(planned).toBe(1433);
-    expect(shortestPrepMinutes()).toBeLessThanOrEqual(minimumLeadMinutes());
-    expect(minimumLeadMinutes()).toBeLessThanOrEqual(planned);
-    expect(planned).toBeLessThanOrEqual(longestPrepMinutes());
+    expect(shortestPrepMinutes(POOLISH)).toBeLessThanOrEqual(minimumLeadMinutes(POOLISH));
+    expect(minimumLeadMinutes(POOLISH)).toBeLessThanOrEqual(planned);
+    expect(planned).toBeLessThanOrEqual(longestPrepMinutes(POOLISH));
   });
 });
 
 describe('plannedPrepMinutes (spec 006 FR-013)', () => {
   it('is 1433 min, shown as about 24 hours', () => {
-    expect(plannedPrepMinutes()).toBe(1433);
-    expect(Math.round(plannedPrepMinutes() / 60)).toBe(24);
+    expect(plannedPrepMinutes(POOLISH)).toBe(1433);
+    expect(Math.round(plannedPrepMinutes(POOLISH) / 60)).toBe(24);
   });
 });
 
@@ -36,20 +37,20 @@ describe('isTooEarly (spec 005 FR-002)', () => {
   const bake = at(21, 19, 30);
 
   it('is false at exactly the longest preparation time and true one minute more', () => {
-    expect(isTooEarly(bake - 1823 * MIN, bake)).toBe(false);
-    expect(isTooEarly(bake - 1824 * MIN, bake)).toBe(true);
+    expect(isTooEarly(POOLISH, bake - 1823 * MIN, bake)).toBe(false);
+    expect(isTooEarly(POOLISH, bake - 1824 * MIN, bake)).toBe(true);
   });
 
   it('is false inside the window and true six days ahead', () => {
-    expect(isTooEarly(bake - 1433 * MIN, bake)).toBe(false);
-    expect(isTooEarly(at(15, 10), bake)).toBe(true);
+    expect(isTooEarly(POOLISH, bake - 1433 * MIN, bake)).toBe(false);
+    expect(isTooEarly(POOLISH, at(15, 10), bake)).toBe(true);
   });
 
   it('counts real elapsed time, so a clock change does not move the boundary', () => {
     // Whatever the runner's zone, the test is on milliseconds: 1823 min of real time is never too early.
     const dstBake = new Date(2026, 2, 29, 19, 30).getTime();
-    expect(isTooEarly(dstBake - 1823 * MIN, dstBake)).toBe(false);
-    expect(isTooEarly(dstBake - 1823 * MIN - 1, dstBake)).toBe(true);
+    expect(isTooEarly(POOLISH, dstBake - 1823 * MIN, dstBake)).toBe(false);
+    expect(isTooEarly(POOLISH, dstBake - 1823 * MIN - 1, dstBake)).toBe(true);
   });
 });
 
@@ -59,7 +60,7 @@ const utc = (t: number): string => new Date(t).toISOString().replace(/[-:]/g, ''
 const unfold = (ics: string): string[] => ics.replace(/\r\n[ \t]/g, '').split('\r\n');
 
 describe('buildStartReminderIcs (spec 005 FR-005, FR-006)', () => {
-  const plan = buildPlan({ size: 14, pizzas: 4, day: '2026-11-21', time: 'dinner' }, at(15, 10));
+  const plan = buildPlan(POOLISH, { size: 14, pizzas: 4, day: '2026-11-21', time: 'dinner' }, at(15, 10));
   const exported = Date.UTC(2026, 10, 15, 10);
   const ics = buildStartReminderIcs(plan, exported);
   const lines = unfold(ics);

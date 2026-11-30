@@ -48,3 +48,14 @@ describe('readLink', () => {
     expect(readLink('?s=16&n=2', TODAY)).toEqual({ size: 16, pizzas: 2 });
   });
 });
+
+describe('share links and recipes (spec 007 US2)', () => {
+  it('a link in the current format opens the same choices; no recipe is read', () => {
+    expect(readLink(`${BASE}?s=12&n=2&d=2026-11-18&t=lunch&r=sourdough`, TODAY)).toEqual({
+      size: 12,
+      pizzas: 2,
+      day: '2026-11-18',
+      time: 'lunch',
+    });
+  });
+});

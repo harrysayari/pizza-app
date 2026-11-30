@@ -2,6 +2,8 @@
 // wrapped: with no storage, a blocked one or a full one, the app keeps working and just forgets.
 // The step list is never stored; see src/domain/saved.ts.
 
+import { longRestStep } from '../domain/recipe';
+import { DEFAULT_RECIPE, recipeById } from '../domain/recipes';
 import { clampSlide, defaultDraft } from '../domain/wizard';
 import { systemClock, type Clock } from '../platform/clock';
 import {
@@ -34,6 +36,8 @@ export interface PersistEnv {
 export interface Loaded {
   request: RequestState | null;
   bakeAt: number | null;
+  /** Spec 007: a recipe the app knows; saved data from before spec 007 names none and is poolish. Null with no plan. */
+  recipeId: string | null;
   fridgeMinutes: number | null;
   ticked: Record<string, boolean>;
   doneAt: Record<string, number>;
@@ -137,9 +141,13 @@ function parse(raw: string | null): Loaded | null {
 
   const request = readRequest(obj.request);
   const bakeAt = request ? instant(obj.bakeAt) : null;
+  // Spec 007: no recipe named means poolish; one the app does not know drops the plan like a malformed one.
+  const recipe = obj.recipe === undefined ? DEFAULT_RECIPE : typeof obj.recipe === 'string' ? recipeById(obj.recipe) : null;
+  const rest = recipe === null ? null : longRestStep(recipe);
+  const [lo, hi] = rest?.range ?? [0, 0];
   const f = obj.fridgeMinutes;
-  const fridgeOk = typeof f === 'number' && Number.isInteger(f) && f >= 960 && f <= 1440;
-  const planOk = request !== null && bakeAt !== null && fridgeOk;
+  const fridgeOk = typeof f === 'number' && Number.isInteger(f) && f >= lo && f <= hi;
+  const planOk = recipe !== null && request !== null && bakeAt !== null && fridgeOk;
 
   const ticked: Record<string, boolean> = {};
   if (Array.isArray(obj.ticked)) for (const id of obj.ticked) if (typeof id === 'string') ticked[id] = true;
@@ -163,6 +171,7 @@ function parse(raw: string | null): Loaded | null {
   return {
     request,
     bakeAt: planOk ? bakeAt : null,
+    recipeId: planOk ? recipe.id : null,
     fridgeMinutes: planOk ? (f as number) : null,
     ticked,
     doneAt,
@@ -208,6 +217,7 @@ function serialise(s: AppState, now: number): string {
   const out: Record<string, unknown> = { version: 1, savedAt: iso(now) };
   if (s.request !== null) out.request = s.request;
   if (s.request !== null && s.bakeAt !== null && s.fridgeMinutes !== null) {
+    out.recipe = s.recipeId ?? DEFAULT_RECIPE.id; // spec 007; older builds ignore it
     out.bakeAt = iso(s.bakeAt);
     out.fridgeMinutes = s.fridgeMinutes;
     if (s.reminderFor !== null) out.reminderFor = s.reminderFor; // spec 005

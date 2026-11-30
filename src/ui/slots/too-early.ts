@@ -25,7 +25,7 @@ export function comeBackText(instant: number): string {
 /** The plan on screen is too early to start: its first step's start, else null. */
 export function tooEarlyStart(plan: Plan | null, now: number = systemClock.now()): number | null {
   const first = plan?.steps[0];
-  return plan && first && isTooEarly(now, plan.bakeAt) ? first.startAt : null;
+  return plan && first && isTooEarly(plan.recipe, now, plan.bakeAt) ? first.startAt : null;
 }
 
 /**
@@ -60,7 +60,7 @@ export function renderTooEarly(): string | Node {
   wrap.className = 'stack';
   wrap.dataset.slot = 'too-early';
   const when = comeBackText(start);
-  const hours = Math.round(plannedPrepMinutes() / 60); // spec 006 FR-013: "about 24 hours"
+  const hours = Math.round(plannedPrepMinutes(plan.recipe) / 60); // spec 006 FR-013: "about 24 hours"
 
   const draw = (): void => {
     wrap.replaceChildren();

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { POOLISH } from '../../src/domain/recipes';
 import { estimateReady } from '../../src/domain/estimate';
 import { buildPlan } from '../../src/domain/schedule';
 
 const MIN = 60_000;
 const NOW = new Date(2026, 10, 15, 10, 0).getTime();
-const plan = buildPlan({ size: 14, pizzas: 4, day: '2026-11-16', time: 'dinner' }, NOW);
+const plan = buildPlan(POOLISH, { size: 14, pizzas: 4, day: '2026-11-16', time: 'dinner' }, NOW);
 const doneOnTime = (n: number): Record<string, number> =>
   Object.fromEntries(plan.steps.slice(0, n).map((s) => [s.id, s.endAt]));
 

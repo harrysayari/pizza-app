@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { POOLISH } from '../../src/domain/recipes';
 import { buildPlan, type Step } from '../../src/domain/schedule';
 import {
   addMinute,
@@ -12,7 +13,7 @@ import {
 
 const MIN = 60_000;
 const NOW = new Date(2026, 10, 15, 10, 0).getTime();
-const plan = buildPlan({ size: 14, pizzas: 4, day: '2026-11-16', time: 'dinner' }, NOW);
+const plan = buildPlan(POOLISH, { size: 14, pizzas: 4, day: '2026-11-16', time: 'dinner' }, NOW);
 const rest = plan.steps.find((s) => s.id === 'poolish-rest-open')!; // 15 min wait
 const T0 = NOW + 1000 * MIN;
 

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { POOLISH } from '../../src/domain/recipes';
 import { progressCrumbs, restLabel, stepTimeText } from '../../src/domain/progress';
 import { buildPlan } from '../../src/domain/schedule';
 
 const MIN = 60_000;
 const NOW = new Date(2026, 10, 15, 10, 0).getTime();
-const plan = buildPlan({ size: 14, pizzas: 4, day: '2026-11-21', time: 'dinner' }, NOW);
+const plan = buildPlan(POOLISH, { size: 14, pizzas: 4, day: '2026-11-21', time: 'dinner' }, NOW);
 const at = (id: string): number => plan.steps.findIndex((s) => s.id === id);
 
 describe('progressCrumbs (the breadcrumb on the step screen)', () => {

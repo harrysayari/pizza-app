@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { POOLISH } from '../../src/domain/recipes';
 import { activeAlert, chimeTimes, chimesDue, SNOOZE_MS } from '../../src/domain/alert';
 import { buildPlan } from '../../src/domain/schedule';
 import { finishEarly, startTimer, tickTimer, type Timer } from '../../src/domain/timer';
 
 const MIN = 60_000;
 const NOW = new Date(2026, 10, 15, 10, 0).getTime();
-const plan = buildPlan({ size: 14, pizzas: 4, day: '2026-11-16', time: 'dinner' }, NOW);
+const plan = buildPlan(POOLISH, { size: 14, pizzas: 4, day: '2026-11-16', time: 'dinner' }, NOW);
 const rest = plan.steps.find((s) => s.id === 'poolish-rest-open')!; // 15 min wait
 const fridge = plan.steps.find((s) => s.id === 'poolish-fridge')!; // the long wait
 const T0 = NOW + 1000 * MIN;
