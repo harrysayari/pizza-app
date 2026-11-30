@@ -67,15 +67,20 @@ otherwise "Your dough will now be ready at <time>, <difference> later than plann
 ## 2. App saved state (apps/mobile)
 
 One JSON document under the key `dough-planner/state`, written after every action. It reuses the
-web app's saved-plan inputs (spec 001 saved-state shape and spec 007's optional recipe id) so the
-plan is rebuilt by the engine, not stored.
+web app's saved-plan inputs (spec 007 `SavedPlanInputs`: recipe, request, bake instant and long-rest
+minutes, with the recipe stored by its id under the key `recipe`, as in the web app's saved data) so
+the plan is rebuilt by the engine with `planFromSaved`, not stored.
 
 ```text
 AppState {
   version: 1
-  recipeId?: string                 # absent = poolish (spec 007)
   wizard: { slide, size?, count?, day?, time? }
-  plan?: SavedPlanInputs            # request + planned-at instant (spec 001)
+  plan?: {                          # spec 007 SavedPlanInputs, with the recipe by id
+    recipe?: string                 # recipe id; absent = poolish; unknown = plan dropped
+    request: { size, pizzas, day, time }
+    bakeAt: Instant
+    longRestMinutes: number         # within the recipe's long-rest range
+  }
   screen: "wizard" | "schedule" | "steps" | "permissions"
   ticked: string[]                  # ingredient ids
   progress?: {

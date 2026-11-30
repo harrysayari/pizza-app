@@ -1,25 +1,3 @@
-<!--
-Sync Impact Report (remove before committing)
-- Version change: 2.0.0 → 3.0.0 (MAJOR: principle VI redefined; it no longer forbids installation)
-- Modified principles:
-  - I. Design Tokens Are the Source of Truth: tokens.json also generates the app theme
-  - II. Kitchen-Ready Usability: applies to the apps; respects the system text size
-  - III. Correct Dough Math: one shared domain package, never reimplemented per platform
-  - IV. Test the Behavior That Matters: alarm scheduling testable without real waiting
-  - VI. Zero-Friction Access → Zero-Friction Access on Every Platform (web stays, apps optional,
-    no accounts, permissions asked in context and optional)
-  - VII. Offline After First Load → Offline First (apps fully offline from install)
-  - IX. No Backend by Default: apps schedule alarms on the device; the reminder service exception
-    is web-only; one narrow exception for over-the-air code updates
-- Added principles: X. Steps Start Their Own Timers; XI. Recipes Are Data
-- Added constraints: app stack (React Native + Expo), platform order and targets, app alarm delivery
-- Removed sections: none
-- Follow-up TODOs:
-  - CLAUDE.md still says "constitution v2.0.0" and describes a web-only product; update it when the
-    app work starts (not changed here)
-  - Spec 001 and spec 003 describe the web flow; check them against X when the app spec is written
-  - Android minimum version: to be decided in the app plan
--->
 # Pizza Dough Planner Constitution
 
 ## Core Principles
