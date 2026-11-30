@@ -1,8 +1,8 @@
 // Plan screen (feature 003): a three-question wizard, one question per slide, built from the v2 tiles
 // (feature 004). The answers so far live in `wizard.draft`; nothing is built until "Make my plan".
 
-import { SLIDE_COUNT, SLIDE_TITLES, readyHint } from '../../domain/wizard';
-import type { PizzaSize, TimeChoiceId } from '../../domain/choices';
+import { SLIDE_COUNT, SLIDE_TITLES, readyHint } from '@pizza/domain/wizard';
+import type { PizzaSize, TimeChoiceId } from '@pizza/domain/choices';
 import { systemClock } from '../../platform/clock';
 import {
   cancelChange,
@@ -16,7 +16,7 @@ import {
 } from '../../state/actions/plan';
 import { back, markCurrent, pushSlide } from '../../state/actions/wizard-history';
 import type { AppState } from '../../state/store';
-import { nextSlide as slideAfter, type Slide } from '../../domain/wizard';
+import { nextSlide as slideAfter, type Slide } from '@pizza/domain/wizard';
 import { decor } from '../components/decor';
 import { icon } from '../components/icons';
 import { dayTiles, renderNumberTiles, renderTileGroup, sizeTiles, timeTiles } from '../components/tile';

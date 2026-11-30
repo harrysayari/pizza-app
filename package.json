@@ -3,6 +3,10 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "dev": "vite",
     "tokens": "node scripts/build-tokens.mjs",
@@ -10,7 +14,7 @@
     "prebuild": "npm run tokens",
     "build": "vite build && node scripts/check-budget.mjs",
     "preview": "vite preview",
-    "lint": "tsc --noEmit && node scripts/check-style.mjs",
+    "lint": "tsc --noEmit && tsc -p packages/domain && node scripts/check-style.mjs",
     "test": "vitest run",
     "test:domain": "vitest run --project domain",
     "test:e2e": "playwright test",
@@ -22,6 +26,7 @@
     "@axe-core/playwright": "^4.14.0",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource/atkinson-hyperlegible": "^5.3.0",
+    "@pizza/domain": "*",
     "@playwright/test": "^1.65.1",
     "jsdom": "^29.1.1",
     "typescript": "^7.0.2",

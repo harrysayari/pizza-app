@@ -1,0 +1,13 @@
+{
+  "name": "@pizza/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The shared recipe engine (specs 007 and 008): pure planning rules and recipes as data, used by the web app and the mobile apps.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./recipes": "./src/recipes/index.ts",
+    "./recipes/*": "./src/recipes/*.ts",
+    "./*": "./src/*.ts"
+  }
+}

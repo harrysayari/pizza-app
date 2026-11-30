@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes';
-import { buildIcs } from '../../src/domain/ics';
-import { buildPlan, type Plan, type Request } from '../../src/domain/schedule';
+import { POOLISH } from '../src/recipes';
+import { buildIcs } from '../src/ics';
+import { buildPlan, type Plan, type Request } from '../src/schedule';
 
 const MIN = 60_000;
 const NOW = new Date(2026, 10, 15, 10, 0).getTime();

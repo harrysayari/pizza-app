@@ -1,8 +1,8 @@
 // Schedule screen: plan summary, ingredient lists with tick-off, and the back-timed timeline.
 
-import { formatGrams, isLargeBatch, scaleIngredients } from '../../domain/amounts';
+import { formatGrams, isLargeBatch, scaleIngredients } from '@pizza/domain/amounts';
 import { decor } from '../components/decor';
-import { formatClock, formatDuration, formatWeekday, planParts, type PartId, type Plan, type Step } from '../../domain/schedule';
+import { formatClock, formatDuration, formatWeekday, planParts, type PartId, type Plan, type Step } from '@pizza/domain/schedule';
 import { systemClock } from '../../platform/clock';
 import { changeChoices, getPlan, preserveFocus, toggleTick } from '../../state/actions/plan';
 import type { AppState } from '../../state/store';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes';
-import { buildPlan } from '../../src/domain/schedule';
-import { diffReminders, desiredReminders, type ReminderInput } from '../../src/domain/reminders';
-import { startTimer, pauseTimer, finishEarly } from '../../src/domain/timer';
+import { POOLISH } from '../src/recipes';
+import { buildPlan } from '../src/schedule';
+import { diffReminders, desiredReminders, type ReminderInput } from '../src/reminders';
+import { startTimer, pauseTimer, finishEarly } from '../src/timer';
 
 const MIN = 60_000;
 const NOW = new Date(2026, 10, 15, 10, 0).getTime();

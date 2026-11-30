@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Recipe } from '../../src/domain/recipe';
-import { checkRecipe } from '../../src/domain/recipe-check';
-import { POOLISH, RECIPES } from '../../src/domain/recipes';
+import type { Recipe } from '../src/recipe';
+import { checkRecipe } from '../src/recipe-check';
+import { POOLISH, RECIPES } from '../src/recipes';
 
 // Spec 007 FR-009: an inconsistent recipe is reported before any plan is made from it.
 const copy = (): Recipe => structuredClone(POOLISH) as Recipe;

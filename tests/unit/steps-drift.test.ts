@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes/poolish';
+import { POOLISH } from '@pizza/domain/recipes/poolish';
 import copy from '../../service/src/steps.json';
 
 // The reminder service keeps its own copy of the step ids and titles (service/src/steps.json).

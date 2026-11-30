@@ -6,14 +6,14 @@ process.env.TZ = 'Australia/Sydney';
 
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes';
-import { buildIcs, buildStartReminderIcs } from '../../src/domain/ics';
-import { progressCrumbs, restLabel } from '../../src/domain/progress';
-import { buildPlan, planParts, type Plan, type Request } from '../../src/domain/schedule';
+import { POOLISH } from '../src/recipes';
+import { buildIcs, buildStartReminderIcs } from '../src/ics';
+import { progressCrumbs, restLabel } from '../src/progress';
+import { buildPlan, planParts, type Plan, type Request } from '../src/schedule';
 
-const FIXTURE = resolve(process.cwd(), 'tests/unit/fixtures/golden-plans.json');
+const FIXTURE = fileURLToPath(new URL('./fixtures/golden-plans.json', import.meta.url));
 const EXPORTED = Date.UTC(2026, 0, 1, 0, 0, 0);
 const SIZES = [12, 14, 16] as const;
 const TIMES = ['lunch', 'early', 'dinner'] as const;

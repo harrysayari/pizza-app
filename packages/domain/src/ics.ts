@@ -42,7 +42,11 @@ function escapeText(text: string): string {
     .replace(/\r\n|\r|\n/g, '\\n');
 }
 
-const encoder = new TextEncoder();
+/** UTF-8 octets of one code point. A lone surrogate counts 3, as TextEncoder writes it as U+FFFD. */
+function octetsOf(ch: string): number {
+  const cp = ch.codePointAt(0)!;
+  return cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+}
 
 /** Fold one logical line at 75 octets, never splitting a character. */
 function fold(line: string): string {
@@ -51,7 +55,7 @@ function fold(line: string): string {
   let octets = 0;
   let limit = MAX_OCTETS;
   for (const ch of line) {
-    const n = encoder.encode(ch).length;
+    const n = octetsOf(ch);
     if (octets + n > limit) {
       parts.push(cur);
       cur = '';

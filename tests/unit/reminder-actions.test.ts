@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { planId } from '../../src/domain/ics';
-import type { Plan } from '../../src/domain/schedule';
+import { planId } from '@pizza/domain/ics';
+import type { Plan } from '@pizza/domain/schedule';
 import { changeChoices, getPlan, makePlan, setRequest } from '../../src/state/actions/plan';
 import { markReminderAdded, reminderAdded } from '../../src/state/actions/reminder';
 import { createStore, initialState } from '../../src/state/store';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes';
-import { buildPlan } from '../../src/domain/schedule';
-import { defaultDraft } from '../../src/domain/wizard';
+import { POOLISH } from '@pizza/domain/recipes';
+import { buildPlan } from '@pizza/domain/schedule';
+import { defaultDraft } from '@pizza/domain/wizard';
 import {
   cancelChange,
   changeChoices,

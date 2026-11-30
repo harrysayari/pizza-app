@@ -2,9 +2,9 @@
 // starting now would over-rest it. A short line on the "when" question, and a note on the schedule that says
 // when to come back. Copy: specs/005-too-early-reminder/contracts/ui-copy.md.
 
-import { isTooEarly, plannedPrepMinutes } from '../../domain/earliest';
-import { buildStartReminderIcs, planId } from '../../domain/ics';
-import { formatClock, type Plan } from '../../domain/schedule';
+import { isTooEarly, plannedPrepMinutes } from '@pizza/domain/earliest';
+import { buildStartReminderIcs, planId } from '@pizza/domain/ics';
+import { formatClock, type Plan } from '@pizza/domain/schedule';
 import { deliver } from '../../platform/calendar-file';
 import { localDateOf, systemClock } from '../../platform/clock';
 import { comeBackAt, getPlan } from '../../state/actions/plan';

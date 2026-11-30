@@ -1,4 +1,4 @@
-import { defaultDraft, type Draft, type Slide } from '../domain/wizard';
+import { defaultDraft, type Draft, type Slide } from '@pizza/domain/wizard';
 
 // Core app state. Story actions live in src/state/actions/*; this file only holds the shape,
 // the defaults and the get/subscribe/update mechanics.
@@ -46,7 +46,7 @@ export interface AppState {
   recipeId: string | null;
   /** Minutes of the recipe's long rest (the fridge, for poolish); named after the saved-data key. */
   fridgeMinutes: number | null;
-  /** The derived Plan. Typed by the domain lane (src/domain/schedule.ts); opaque to the shell. */
+  /** The derived Plan. Typed by the domain lane (packages/domain/src/schedule.ts); opaque to the shell. */
   plan: unknown | null;
   ticked: Record<string, boolean>;
   doneAt: Record<string, number>;

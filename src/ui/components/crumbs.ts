@@ -1,7 +1,7 @@
 // Crumbs: where you are in the plan, for example Poolish > Rest > Final dough > Final rest.
 // Done parts show a tick and a hidden "done"; the current part shows its time. Never colour alone.
 
-import type { Crumb } from '../../domain/progress';
+import type { Crumb } from '@pizza/domain/progress';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);

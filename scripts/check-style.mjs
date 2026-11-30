@@ -1,11 +1,13 @@
 // Constitution I: no literal colours under src/. Colours come from design/tokens.css.
 // Feature 004 FR-011: no emoji under src/ except in src/ui/components/decor.ts (callers use decor('pizza')).
-// Spec 007 FR-008: files under src/domain/ import only other files under src/domain/ (the shared recipe engine).
+// Spec 007 FR-008 (spec 008: the engine is packages/domain/src/): its files import only each other.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname, dirname, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const ROOT = new URL('../src', import.meta.url).pathname;
+const DOMAIN = new URL('../packages/domain/src', import.meta.url).pathname.replace(/\/$/, '');
+const ROOTS = [ROOT, DOMAIN];
 const EXTENSIONS = new Set(['.css', '.ts']);
 const PATTERNS = [
   /#[0-9a-fA-F]{3,8}\b/,
@@ -32,11 +34,10 @@ export function findEmoji(text) {
 }
 
 const DECOR_FILE = join(ROOT, 'ui', 'components', 'decor.ts');
-const DOMAIN = join(ROOT, 'domain');
 // `… from '…'` (also the closing line of a multi-line import), a bare `import '…'`, or `import('…')`.
 const SPECIFIER = /^(?!\s*(?:\/\/|\*)).*?(?:^|[\s}])from\s*['"]([^'"]+)['"]|^\s*import\s*\(?\s*['"]([^'"]+)['"]/;
 
-/** The import specifier on a line of a domain file that leaves src/domain/, or null when it stays inside. */
+/** The import specifier on a line of an engine file that leaves packages/domain/src/, or null when it stays inside. */
 export function domainEscape(file, line) {
   const m = SPECIFIER.exec(line);
   if (!m) return null;
@@ -50,7 +51,7 @@ function main() {
   const hits = [];
   const emoji = [];
   const escapes = [];
-  for (const file of walk(ROOT)) {
+  for (const file of ROOTS.flatMap((r) => [...walk(r)])) {
     const inDomain = file.startsWith(DOMAIN + sep);
     readFileSync(file, 'utf8')
       .split('\n')
@@ -61,7 +62,7 @@ function main() {
       });
   }
   if (escapes.length > 0) {
-    console.error('Imports leaving src/domain/ (the recipe engine must stand alone, spec 007 FR-008):');
+    console.error('Imports leaving packages/domain/src/ (the recipe engine must stand alone, spec 007 FR-008):');
     for (const h of escapes) console.error('  ' + h);
   }
   if (hits.length > 0) {
@@ -73,7 +74,7 @@ function main() {
     for (const h of emoji) console.error('  ' + h);
   }
   if (hits.length > 0 || emoji.length > 0 || escapes.length > 0) process.exit(1);
-  console.log('check-style: no literal colours or stray emoji under src/, and src/domain/ imports only itself');
+  console.log('check-style: no literal colours or stray emoji under src/ and packages/domain/src/, and the engine imports only itself');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

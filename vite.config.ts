@@ -70,12 +70,6 @@ function precacheList(): Plugin {
   };
 }
 
-/** Unit tests of src/domain/ only: they must pass in plain Node (spec 007). */
-export const DOMAIN_TESTS = [
-  'alert', 'amounts', 'earliest', 'estimate', 'golden-plans', 'ics', 'progress', 'recipe',
-  'recipe-check', 'recipe-sample', 'reminders', 'schedule', 'timer', 'wizard',
-].map((name) => `tests/unit/${name}.test.ts`);
-
 export default defineConfig({
   // Relative base: assets resolve next to index.html, so the app works at the site root or under a
   // sub-path such as /pizza/ without a rebuild. The host must serve the app with a trailing slash.
@@ -85,11 +79,11 @@ export default defineConfig({
   build: { outDir: 'dist' },
   test: {
     passWithNoTests: true,
-    // Spec 007 FR-008/SC-004: the recipe engine's tests run with no browser environment
-    // (`npm run test:domain` runs only these); everything else runs in jsdom.
+    // Spec 007 FR-008/SC-004: the recipe engine (packages/domain, spec 008) is tested with no browser
+    // environment (`npm run test:domain` runs only these); the web app's tests run in jsdom.
     projects: [
-      { extends: true, test: { name: 'domain', environment: 'node', include: DOMAIN_TESTS } },
-      { extends: true, test: { name: 'web', environment: 'jsdom', include: ['tests/unit/**/*.test.ts'], exclude: DOMAIN_TESTS } },
+      { extends: true, test: { name: 'domain', environment: 'node', include: ['packages/domain/tests/**/*.test.ts'] } },
+      { extends: true, test: { name: 'web', environment: 'jsdom', include: ['tests/unit/**/*.test.ts'] } },
     ],
   },
 });

@@ -1,6 +1,6 @@
 // Spec 007 US4: a test-only recipe unlike poolish (other groups, ingredients, step ids and parts, and no long
 // rest). It is never offered to cooks: nothing under src/ imports it.
-import type { Recipe } from '../../../src/domain/recipe';
+import type { Recipe } from '../../src/recipe';
 
 export const SAMPLE: Recipe = {
   id: 'sample-same-day',

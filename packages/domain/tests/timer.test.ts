@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes';
-import { buildPlan, type Step } from '../../src/domain/schedule';
+import { POOLISH } from '../src/recipes';
+import { buildPlan, type Step } from '../src/schedule';
 import {
   addMinute,
   finishEarly,
@@ -9,7 +9,7 @@ import {
   resumeTimer,
   startTimer,
   tickTimer,
-} from '../../src/domain/timer';
+} from '../src/timer';
 
 const MIN = 60_000;
 const NOW = new Date(2026, 10, 15, 10, 0).getTime();
@@ -102,7 +102,7 @@ describe('alert support', () => {
     expect(tickTimer(running, T0 + 15 * MIN).timer.ack).toBeUndefined();
   });
   it('extendFinished restarts a finished timer for one minute', async () => {
-    const { extendFinished } = await import('../../src/domain/timer');
+    const { extendFinished } = await import('../src/timer');
     const ended = tickTimer(startTimer(rest, T0), T0 + 16 * MIN).timer;
     expect(extendFinished(ended, T0 + 17 * MIN)).toEqual({
       stepId: rest.id,

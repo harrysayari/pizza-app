@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes';
-import { buildPlan } from '../../src/domain/schedule';
-import { planFromSaved, stepsFromSaved } from '../../src/domain/saved';
+import { POOLISH } from '@pizza/domain/recipes';
+import { buildPlan } from '@pizza/domain/schedule';
+import { planFromSaved, stepsFromSaved } from '@pizza/domain/saved';
 import { clearAll, clearPlan, flush, load, save, STORAGE_KEY } from '../../src/state/persistence';
 import { clearSavedData, startNewPlan } from '../../src/state/hydrate';
 import { createStore, initialState, type AppState } from '../../src/state/store';

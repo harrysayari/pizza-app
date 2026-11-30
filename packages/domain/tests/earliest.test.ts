@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes';
-import { TIME_CHOICES } from '../../src/domain/choices';
-import { earliestReady } from '../../src/domain/earliest';
-import { buildPlan, minimumLeadMinutes, type Request } from '../../src/domain/schedule';
+import { POOLISH } from '../src/recipes';
+import { TIME_CHOICES } from '../src/choices';
+import { earliestReady } from '../src/earliest';
+import { buildPlan, minimumLeadMinutes, type Request } from '../src/schedule';
 
 const MIN = 60_000;
 const at = (d: number, h: number, m = 0) => new Date(2026, 10, d, h, m).getTime();

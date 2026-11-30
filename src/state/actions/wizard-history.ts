@@ -2,7 +2,7 @@
 // instead of leaving the page. Each Next adds a history entry holding { pdpSlide } with no address change,
 // so nothing changes under the /pizza/ sub-path and shared links stay as they are.
 
-import { clampSlide, type Slide } from '../../domain/wizard';
+import { clampSlide, type Slide } from '@pizza/domain/wizard';
 import { goToSlide, prevSlide } from './plan';
 import { store as appStore, type Store } from '../store';
 

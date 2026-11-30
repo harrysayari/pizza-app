@@ -2,8 +2,8 @@
 // A tile group is a radio group: exactly one selected, arrow keys move within it, and the selected tile shows a
 // tick as well as a heavier edge. Markup follows specs/004-minimal-visual-refresh/contracts/design-system-v2.md.
 
-import { PIZZA_SIZES, TIME_CHOICES, type PizzaSize, type TimeChoiceId } from '../../domain/choices';
-import { DEFAULT_RECIPE } from '../../domain/recipes';
+import { PIZZA_SIZES, TIME_CHOICES, type PizzaSize, type TimeChoiceId } from '@pizza/domain/choices';
+import { DEFAULT_RECIPE } from '@pizza/domain/recipes';
 import { offeredDays, timeChoiceSub } from '../../state/actions/plan';
 import { icon, pizzaOfSize, type IconName } from './icons';
 

@@ -2,8 +2,8 @@
 // browser when a timer ends while the page is in the background. The permission prompt is only ever
 // requested from turnOn(), which the control calls from a tap (FR-007).
 
-import { desiredReminders, diffReminders, type Reminder } from '../../domain/reminders';
-import type { Plan } from '../../domain/schedule';
+import { desiredReminders, diffReminders, type Reminder } from '@pizza/domain/reminders';
+import type { Plan } from '@pizza/domain/schedule';
 import { systemClock, type Clock } from '../../platform/clock';
 import * as notifications from '../../platform/notifications';
 import { store as appStore, type Preferences, type Store } from '../store';

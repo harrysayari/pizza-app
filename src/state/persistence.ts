@@ -1,10 +1,10 @@
 // Saved state under the key `pdp:v1` (contracts/saved-state.schema.json). Every storage access is
 // wrapped: with no storage, a blocked one or a full one, the app keeps working and just forgets.
-// The step list is never stored; see src/domain/saved.ts.
+// The step list is never stored; see packages/domain/src/saved.ts.
 
-import { longRestStep } from '../domain/recipe';
-import { DEFAULT_RECIPE, recipeById } from '../domain/recipes';
-import { clampSlide, defaultDraft } from '../domain/wizard';
+import { longRestStep } from '@pizza/domain/recipe';
+import { DEFAULT_RECIPE, recipeById } from '@pizza/domain/recipes';
+import { clampSlide, defaultDraft } from '@pizza/domain/wizard';
 import { systemClock, type Clock } from '../platform/clock';
 import {
   initialState,

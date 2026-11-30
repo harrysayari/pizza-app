@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes';
-import { LARGE_BATCH_GRAMS, ballGrams, formatGrams, isLargeBatch, scaleIngredients } from '../../src/domain/amounts';
+import { POOLISH } from '../src/recipes';
+import { LARGE_BATCH_GRAMS, ballGrams, formatGrams, isLargeBatch, scaleIngredients } from '../src/amounts';
 
 const sum = (xs: { grams: number }[]) => xs.reduce((a, x) => a + x.grams, 0);
 

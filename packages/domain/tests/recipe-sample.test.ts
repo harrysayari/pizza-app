@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { scaleIngredients } from '../../src/domain/amounts';
-import { longestPrepMinutes, plannedPrepMinutes, shortestPrepMinutes } from '../../src/domain/earliest';
-import { progressCrumbs } from '../../src/domain/progress';
-import { checkRecipe } from '../../src/domain/recipe-check';
-import { buildPlan, minimumLeadMinutes, planParts, type Request } from '../../src/domain/schedule';
-import { planFromSaved } from '../../src/domain/saved';
+import { scaleIngredients } from '../src/amounts';
+import { longestPrepMinutes, plannedPrepMinutes, shortestPrepMinutes } from '../src/earliest';
+import { progressCrumbs } from '../src/progress';
+import { checkRecipe } from '../src/recipe-check';
+import { buildPlan, minimumLeadMinutes, planParts, type Request } from '../src/schedule';
+import { planFromSaved } from '../src/saved';
 import { SAMPLE, SAMPLE_WITH_LONG_REST } from './helpers/sample-recipe';
 
 // Spec 007 US4 / FR-010 / SC-005: the engine plans a recipe unlike poolish with no rule change.

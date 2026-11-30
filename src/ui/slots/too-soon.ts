@@ -1,10 +1,10 @@
 // US3 slot: "too soon" banner with the earliest ready time, and "Too soon" labels on the tiles
 // that cannot work. Shown above the Make-my-plan button and above the timeline.
 
-import { earliestReady, isTooSoon } from '../../domain/earliest';
-import { TIME_CHOICES, type TimeChoiceId } from '../../domain/choices';
-import { DEFAULT_RECIPE } from '../../domain/recipes';
-import { buildPlan, formatClock, type Plan } from '../../domain/schedule';
+import { earliestReady, isTooSoon } from '@pizza/domain/earliest';
+import { TIME_CHOICES, type TimeChoiceId } from '@pizza/domain/choices';
+import { DEFAULT_RECIPE } from '@pizza/domain/recipes';
+import { buildPlan, formatClock, type Plan } from '@pizza/domain/schedule';
 import { localDateOf, systemClock } from '../../platform/clock';
 import { currentChoices, getPlan, makePlan, offeredDays, setRequest } from '../../state/actions/plan';
 import { getState } from '../../state/store';

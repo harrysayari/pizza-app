@@ -9,8 +9,8 @@ import {
   startTimer,
   tickTimer,
   type Timer,
-} from '../../domain/timer';
-import type { Plan, Step } from '../../domain/schedule';
+} from '@pizza/domain/timer';
+import type { Plan, Step } from '@pizza/domain/schedule';
 import { createAudio } from '../../platform/audio';
 import { systemClock, type Clock } from '../../platform/clock';
 import { store as appStore, type Store } from '../store';

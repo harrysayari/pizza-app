@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes';
-import { buildPlan, type Plan } from '../../src/domain/schedule';
+import { POOLISH } from '@pizza/domain/recipes';
+import { buildPlan, type Plan } from '@pizza/domain/schedule';
 import { hydrate } from '../../src/state/hydrate';
 import { STORAGE_KEY } from '../../src/state/persistence';
 import { createStore, initialState } from '../../src/state/store';

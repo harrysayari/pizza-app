@@ -1,4 +1,4 @@
-import { buildIcs, planId } from '../../domain/ics';
+import { buildIcs, planId } from '@pizza/domain/ics';
 import { copy, deliver } from '../../platform/calendar-file';
 import { localDateOf, systemClock } from '../../platform/clock';
 import { getPlan } from '../../state/actions/plan';

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes';
-import type { PizzaSize, TimeChoiceId } from '../../src/domain/choices';
+import { POOLISH } from '../src/recipes';
+import type { PizzaSize, TimeChoiceId } from '../src/choices';
 
 const STEPS = POOLISH.steps;
-import { buildPlan, minimumLeadMinutes, planParts, type Request } from '../../src/domain/schedule';
+import { buildPlan, minimumLeadMinutes, planParts, type Request } from '../src/schedule';
 
 // No @types/node in this project; only the TZ variable is used, to test daylight saving.
 declare const process: { env: Record<string, string | undefined> };

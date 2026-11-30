@@ -1,8 +1,8 @@
 // Share link: the four choices in the address (contracts/share-link.md). Choices only, never
 // progress, ticks or timers. Invalid or missing params are ignored, never an error.
 
-import { PIZZA_SIZES, TIME_CHOICES } from '../domain/choices';
-import type { Request } from '../domain/schedule';
+import { PIZZA_SIZES, TIME_CHOICES } from '@pizza/domain/choices';
+import type { Request } from '@pizza/domain/schedule';
 
 export type LinkChoices = Partial<Request>;
 

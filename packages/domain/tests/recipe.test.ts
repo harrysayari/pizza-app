@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { TIME_CHOICES } from '../../src/domain/choices';
-import { isLongWait } from '../../src/domain/recipe';
-import { POOLISH } from '../../src/domain/recipes';
+import { TIME_CHOICES } from '../src/choices';
+import { isLongWait } from '../src/recipe';
+import { POOLISH } from '../src/recipes';
 
 const { ingredients: INGREDIENTS, ballGrams: SIZES, steps: STEPS } = POOLISH;
 

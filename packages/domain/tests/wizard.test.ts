@@ -9,7 +9,7 @@ import {
   prevSlide,
   readyHint,
   sanitizeDraft,
-} from '../../src/domain/wizard';
+} from '../src/wizard';
 
 // Feature 003: the pure rules of the guided plan wizard.
 const OFFERED = ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22'];

@@ -1,7 +1,7 @@
 // The timer alert: a banner pinned to the top of every screen until the user acts on it.
 // Words and an icon carry the state, never colour alone. Announced to screen readers when it appears.
 
-import type { TimerAlert } from '../../domain/alert';
+import type { TimerAlert } from '@pizza/domain/alert';
 
 export interface AlertBannerProps {
   alert: TimerAlert;

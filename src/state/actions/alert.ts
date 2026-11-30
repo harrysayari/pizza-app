@@ -1,10 +1,10 @@
 // The in-page alert: which one shows, the repeating chime and vibration, and the three taps on it.
-// The alert is worked out from state each time (src/domain/alert.ts), so it survives a reload and
+// The alert is worked out from state each time (packages/domain/src/alert.ts), so it survives a reload and
 // there is one rule for "the page was open", "in the background" and "closed" (spec FR-001..005, 016).
 
-import { CHIME_COUNT, CHIME_EVERY_MS, SNOOZE_MS, activeAlert, chimesDue, type TimerAlert } from '../../domain/alert';
-import type { Plan } from '../../domain/schedule';
-import { extendFinished } from '../../domain/timer';
+import { CHIME_COUNT, CHIME_EVERY_MS, SNOOZE_MS, activeAlert, chimesDue, type TimerAlert } from '@pizza/domain/alert';
+import type { Plan } from '@pizza/domain/schedule';
+import { extendFinished } from '@pizza/domain/timer';
 import { systemClock, type Clock } from '../../platform/clock';
 import { vibrate } from '../../platform/vibration';
 import { store as appStore, type Store } from '../store';

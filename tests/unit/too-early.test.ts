@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { POOLISH } from '../../src/domain/recipes';
-import { isTooEarly, longestPrepMinutes, minimumLeadMinutes, plannedPrepMinutes, shortestPrepMinutes } from '../../src/domain/earliest';
-import { buildPlan } from '../../src/domain/schedule';
-import { buildIcs, buildStartReminderIcs, planId } from '../../src/domain/ics';
+import { POOLISH } from '@pizza/domain/recipes';
+import { isTooEarly, longestPrepMinutes, minimumLeadMinutes, plannedPrepMinutes, shortestPrepMinutes } from '@pizza/domain/earliest';
+import { buildPlan } from '@pizza/domain/schedule';
+import { buildIcs, buildStartReminderIcs, planId } from '@pizza/domain/ics';
 
 const MIN = 60_000;
 const at = (d: number, h: number, m = 0) => new Date(2026, 10, d, h, m).getTime();

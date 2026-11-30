@@ -1,9 +1,9 @@
 // Step mode: one step per screen, a timer for short waits, a come-back time for the long one.
 
-import { estimateReady } from '../../domain/estimate';
-import { progressCrumbs, restLabel, stepTimeText } from '../../domain/progress';
-import { formatGrams } from '../../domain/amounts';
-import { formatClock, formatDuration, formatWeekday, type Plan, type Step } from '../../domain/schedule';
+import { estimateReady } from '@pizza/domain/estimate';
+import { progressCrumbs, restLabel, stepTimeText } from '@pizza/domain/progress';
+import { formatGrams } from '@pizza/domain/amounts';
+import { formatClock, formatDuration, formatWeekday, type Plan, type Step } from '@pizza/domain/schedule';
 import { localDateOf, systemClock } from '../../platform/clock';
 import { changeChoices, getPlan, preserveFocus } from '../../state/actions/plan';
 import {

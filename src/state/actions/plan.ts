@@ -3,10 +3,10 @@
 // the state), and nothing is built until "Make my plan". Making the plan again keeps done steps, timers and
 // snoozes, and resets ticks only when the size or count changed (spec 003 FR-022, clarification A).
 
-import { isTooEarly, isTooSoon } from '../../domain/earliest';
-import { buildPlan, type Plan, type Request } from '../../domain/schedule';
-import { TIME_CHOICES, type TimeChoiceId } from '../../domain/choices';
-import { DEFAULT_RECIPE } from '../../domain/recipes';
+import { isTooEarly, isTooSoon } from '@pizza/domain/earliest';
+import { buildPlan, type Plan, type Request } from '@pizza/domain/schedule';
+import { TIME_CHOICES, type TimeChoiceId } from '@pizza/domain/choices';
+import { DEFAULT_RECIPE } from '@pizza/domain/recipes';
 import {
   defaultDraft,
   draftFromRequest,
@@ -15,7 +15,7 @@ import {
   sanitizeDraft,
   type Draft,
   type Slide,
-} from '../../domain/wizard';
+} from '@pizza/domain/wizard';
 import { systemClock, localDateOf, type Clock } from '../../platform/clock';
 import { store as appStore, type RequestState, type Store } from '../store';
 

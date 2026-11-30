@@ -2,12 +2,12 @@
 // keep saving on every change, and the two resets (Start a new plan, Clear saved data).
 // Every browser call is wrapped; with nothing saved the app simply starts empty.
 
-import { recipeById } from '../domain/recipes';
-import { planFromSaved, restoreTimer } from '../domain/saved';
+import { recipeById } from '@pizza/domain/recipes';
+import { planFromSaved, restoreTimer } from '@pizza/domain/saved';
 import { localDateOf, systemClock, type Clock } from '../platform/clock';
 import { openStepFromNotification } from './actions/notify';
 import { goToSlide, offeredDays, setRequest } from './actions/plan';
-import { defaultDraft, draftFromRequest, sanitizeDraft } from '../domain/wizard';
+import { defaultDraft, draftFromRequest, sanitizeDraft } from '@pizza/domain/wizard';
 import { clearAll, clearPlan, flush, load, save, type PersistEnv } from './persistence';
 import { readLink, type LinkChoices } from './share-link';
 import { initialState, store as appStore, type Store } from './store';
