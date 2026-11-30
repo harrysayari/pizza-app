@@ -17,9 +17,10 @@ data (constitution XI); the poolish values are in contracts/alarm-copy.md.
 | `rest.endText` | string | First sentence of the alarm ("Uncovered rest is over."). Required on every waiting step. |
 | `nextText` | string | How this step is named when it comes next ("seal it and rest 1 hour"). Required on every step after the first. |
 
-The recipe check of spec 007 (FR-009) gains: every waiting step has `rest`, every step after the
-first has `nextText`, and the last step of the recipe is a rest (so "Your dough is ready to bake."
-applies) or the check reports it.
+The recipe check of spec 007 (FR-009) gains: every waiting step has `rest`, and every step after
+the first has `nextText`. A recipe may end on an active step (007's test-only sample does): "Your
+dough is ready to bake." is used only for a rest that is the recipe's last step (poolish's final
+proof); any other rest's alarm says "Next: <nextText>.".
 
 The step's existing `range` (fridge 960 to 1440 min, final proof 60 to 120 min) is what makes a
 rest *ranged* for alarm timing. This is separate from spec 007's single variable-length long rest
@@ -60,7 +61,7 @@ otherwise "Your dough will now be ready at <time>, <difference> later than plann
 | `snoozeAllowed(rule, startedAt, alarmAt)` | true when the rest is ranged and `alarmAt + 5 min ≤ startedAt + maxMs` |
 | `ringTimes(alarmAt)` | `{ first: [alarmAt, +2 min], repeat: [+7 min, +9 min], missedAt: +9 min }` |
 | `restScreenSentence(step, alarmAt, now)` | nowSentence + " I'll ring you in 15 minutes, at 7:55 pm." or " I'll ring you on Saturday at 2:55 pm." (over 2 hours), using `formatClock`, `formatWeekday`, `formatDuration` |
-| `alarmText(plan, stepIndex)` | `{ title: endText, body: "Next: " + nextText of the next step + "." }`, or `{ title: endText, body: "Your dough is ready to bake." }` for the last rest |
+| `alarmText(plan, stepIndex)` | `{ title: endText, body: "Next: " + nextText of the next step + "." }`, or `{ title: endText, body: "Your dough is ready to bake." }` when the rest is the recipe's last step |
 | `startReminderTimes(comeBackAt)` | `[comeBackAt − 30 min, comeBackAt]` |
 | `alertLevel(perms)` | `"full"` when notifications and exact alarms are allowed; `"alerts"` when notifications only; `"none"` otherwise (full-screen permission does not lower the level; research R6) |
 

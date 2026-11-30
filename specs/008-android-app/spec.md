@@ -520,7 +520,8 @@ alarm rings at its time. Open the app: the same step and countdown show.
 - **SC-006**: With every permission declined, a cook can still plan and complete all 14 steps, and
   the step screen always says which alert level applies.
 - **SC-007**: From installation onwards, with the network off, planning, the steps, every alarm and
-  the reminder work, and a traffic capture shows no request other than the optional update check.
+  the reminder work, and a traffic capture shows no request other than the optional update check
+  (none in the first release, which has no update check).
 - **SC-008**: An accidental Done is undone with one tap within 60 seconds, and afterwards no alarm
   or notification from it remains.
 - **SC-009**: Every screen passes the automated accessibility checks for tap size, contrast and
@@ -530,7 +531,7 @@ alarm rings at its time. Open the app: the same step and countdown show.
 
 ## Assumptions
 
-- **Decided without the owner (open for `/speckit-clarify`)**: ranged rests absorb lateness and
+- **Accepted by the owner on 2026-11-30** (first decided without the owner): ranged rests absorb lateness and
   fixed rests run in full (Story 3); a rest after a rest starts only on a tap; Undo for 60 seconds,
   then Back one step with a question; no "Add to calendar" in the app; no pause on rests; "5 more
   minutes" only on the two ranged rests; an unstopped alarm rings 2 minutes, once more 5 minutes
