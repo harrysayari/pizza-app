@@ -2,6 +2,7 @@
 
 import { TIME_CHOICES, type TimeChoice } from './choices';
 import type { Recipe } from './recipe';
+import type { Plan } from './schedule';
 import type { Instant } from './time';
 
 const MINUTE_MS = 60_000;
@@ -11,9 +12,17 @@ export function minimumLeadMinutes(recipe: Recipe): number {
   return recipe.steps.reduce((n, s) => n + (s.id === recipe.longRest ? (s.range?.[0] ?? s.minutes) : s.minutes), 0);
 }
 
-/** Spec 006 FR-013: the plan as the app lays it out, fridge 18 hr and proof 90 min. 1433 today ("about 24 hours"). */
+/** The recipe at its planned lengths, fridge 18 hr and proof 90 min: 1433. Since spec 009 the too-early note uses planPrepMinutes. */
 export function plannedPrepMinutes(recipe: Recipe): number {
   return recipe.steps.reduce((n, s) => n + s.minutes, 0);
+}
+
+/**
+ * Spec 009 FR-005: minutes from the plan's first step to its bake time. The too-early note shows this, rounded
+ * to the hour ("about 30 hours" for a too-early poolish plan, whose fridge is 24 hours).
+ */
+export function planPrepMinutes(plan: Plan): number {
+  return (plan.bakeAt - plan.steps[0]!.startAt) / MINUTE_MS;
 }
 
 /** Shortest the recipe allows: every ranged rest at its low end (fridge 16 hr, proof 1 hr). 1283 today. */

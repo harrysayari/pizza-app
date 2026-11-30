@@ -8,6 +8,8 @@
 
 **Input**: User description: "Some small changes: (1) remove 'Or type it' and the text box, and the code for it; (2) when clearing data, do not remove the notification permission; (3) have a New plan button at the bottom of the page instead of Settings, disabled when there is no saved plan; (4) remove the Settings page altogether; (5) remove dark mode; (6) use colours for the icons; (7) the one-liner for too early should have an icon and visible warning colours; (8) refine the Too early to start text: dough takes ~22 hours; (9) instead of 'Step 1 of 14', show x steps or x minutes until the rest, and make the rest dots in the progress bar larger and a different colour; (10) remove the Mute sound button and function, and Keep screen on, as it is not working (all pages); (11) Add to calendar on the schedule should only add events for the times after a rest is complete, so the user gets a notification, and the events should have notifications." Decided with the user on 2026-11-20: Share this plan and the Settings notifications switch are dropped; Clear saved data moves to the bottom of the pages; dark mode is removed after a constitution amendment.
 
+> **Superseded in part by spec 009 (2026-11-30):** FR-013's figure is now the preparation of the plan on screen, rounded to the hour: a too-early plan uses the 24-hour fridge, so the note says "about 30 hours" (was "about 24 hours", the recipe's planned 23 hr 53 min). The note's wording is otherwise unchanged. See `specs/009-longest-fridge-rest/spec.md`.
+
 ## Clarifications
 
 ### Session 2026-11-20

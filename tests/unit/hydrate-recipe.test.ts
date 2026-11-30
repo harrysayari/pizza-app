@@ -61,3 +61,35 @@ describe('hydrating saved data from before spec 007', () => {
     expect(s.timer).toMatchObject({ stepId: rest.id, state: 'running', endAt: timerEnd });
   });
 });
+
+describe('plans saved before spec 009 (FR-006, SC-005)', () => {
+  it('restore with their saved 18-hour fridge, not the longer one a new plan would get', () => {
+    // Monday lunch from Sunday 08:30 is 1680 min away: a new plan would use 1327 min in the fridge.
+    const made = new Date(2026, 10, 15, 8, 30).getTime();
+    const monday = { ...request, day: '2026-11-16', time: 'lunch' as const };
+    const old = buildPlan(POOLISH, monday, made, { longRestMinutes: 1080 });
+    expect(buildPlan(POOLISH, monday, made).longRestMinutes).toBe(1327);
+    const rest = old.steps[1]!;
+    const now = rest.startAt + 5 * 60_000;
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        savedAt: new Date(now).toISOString(),
+        preferences: {},
+        request: monday,
+        bakeAt: new Date(old.bakeAt).toISOString(),
+        fridgeMinutes: 1080,
+        ticked: [],
+        doneAt: { 'poolish-mix': new Date(rest.startAt).toISOString() },
+        timer: { stepId: rest.id, state: 'running', endAt: new Date(rest.endAt).toISOString(), remainingMs: 600_000, alerted: false },
+        progress: { screen: 'steps', currentStepId: rest.id },
+      }),
+    );
+    const store = createStore(initialState());
+    hydrate(store, { storage, clock: { now: () => now }, url: 'https://example.test/pizza/' });
+    const restored = store.getState().plan as Plan;
+    expect(restored.longRestMinutes).toBe(1080);
+    expect(restored.steps).toEqual(old.steps);
+  });
+});

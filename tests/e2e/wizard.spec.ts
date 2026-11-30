@@ -78,7 +78,7 @@ test('scenario 5: too soon shows the banner, keeps Make my plan disabled, and on
 test('scenario 9: a saved plan on a step reloads onto that step, with no wizard', async ({ page }) => {
   await open(page);
   await answerWizard(page);
-  await page.clock.fastForward((9 * 60 + 37) * 60_000);
+  await page.clock.fastForward((3 * 60 + 37) * 60_000);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
   await page.getByRole('article').getByRole('button', { name: 'Done, next step' }).click();
   await expect(page.locator('article[data-step="2"]')).toBeVisible();
@@ -174,7 +174,7 @@ test('scenario 17: each new question starts at the top of the page', async ({ pa
 test('scenario 14: Change choices keeps done steps and the running timer, and only later times move', async ({ page }) => {
   await open(page);
   await answerWizard(page);
-  await page.clock.fastForward((9 * 60 + 37) * 60_000);
+  await page.clock.fastForward((3 * 60 + 37) * 60_000);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
   await page.getByRole('article').getByRole('button', { name: 'Done, next step' }).click();
   await page.getByRole('button', { name: 'Start 15 min' }).click();

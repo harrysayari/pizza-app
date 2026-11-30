@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { POOLISH } from '@pizza/domain/recipes';
-import { isTooEarly, longestPrepMinutes, minimumLeadMinutes, plannedPrepMinutes, shortestPrepMinutes } from '@pizza/domain/earliest';
+import { isTooEarly, longestPrepMinutes, minimumLeadMinutes, planPrepMinutes, plannedPrepMinutes, shortestPrepMinutes } from '@pizza/domain/earliest';
 import { buildPlan } from '@pizza/domain/schedule';
 import { buildIcs, buildStartReminderIcs, planId } from '@pizza/domain/ics';
 
@@ -19,7 +19,7 @@ describe('preparation time (spec 005)', () => {
   it('keeps the too-soon minimum and the planned length inside the range', () => {
     const plan = buildPlan(POOLISH, { size: 14, pizzas: 4, day: '2026-11-21', time: 'dinner' }, at(15, 10));
     const planned = (plan.bakeAt - plan.steps[0]!.startAt) / MIN;
-    expect(planned).toBe(1433);
+    expect(planned).toBe(1793); // spec 009: a too-early plan uses the 24-hour fridge (was 1433)
     expect(shortestPrepMinutes(POOLISH)).toBeLessThanOrEqual(minimumLeadMinutes(POOLISH));
     expect(minimumLeadMinutes(POOLISH)).toBeLessThanOrEqual(planned);
     expect(planned).toBeLessThanOrEqual(longestPrepMinutes(POOLISH));
@@ -27,9 +27,14 @@ describe('preparation time (spec 005)', () => {
 });
 
 describe('plannedPrepMinutes (spec 006 FR-013)', () => {
-  it('is 1433 min, shown as about 24 hours', () => {
+  it('is 1433 min, the planned preparation of the recipe', () => {
     expect(plannedPrepMinutes(POOLISH)).toBe(1433);
-    expect(Math.round(plannedPrepMinutes(POOLISH) / 60)).toBe(24);
+  });
+
+  it('differs from the figure in the note since spec 009: a too-early plan takes 1793 min, about 30 hours', () => {
+    const plan = buildPlan(POOLISH, { size: 14, pizzas: 4, day: '2026-11-21', time: 'dinner' }, at(15, 10));
+    expect(planPrepMinutes(plan)).toBe(1793);
+    expect(Math.round(planPrepMinutes(plan) / 60)).toBe(30);
   });
 });
 
@@ -71,7 +76,7 @@ describe('buildStartReminderIcs (spec 005 FR-005, FR-006)', () => {
     expect(lines).toContain(`DTSTAMP:${utc(exported)}`);
     expect(lines).toContain(`DTSTART:${utc(start)}`);
     expect(lines).toContain(`DTEND:${utc(start + 15 * MIN)}`);
-    expect(start).toBe(at(20, 19, 37));
+    expect(start).toBe(at(20, 13, 37)); // spec 009: Fri 1:37 pm (was 7:37 pm)
   });
 
   it('has two alerts relative to the start: 30 min before, then at the start', () => {

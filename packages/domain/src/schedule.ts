@@ -102,16 +102,17 @@ export function buildPlan(recipe: Recipe, request: Request, now: Instant, opts: 
   const [hh, mm] = choice.time.split(':').map(Number) as [number, number];
   const bakeAt = new Date(day.y, day.m - 1, day.d, hh, mm).getTime();
 
-  // The long rest (poolish: the fridge, 1080) starts at its planned length and shortens toward the low
-  // end of its range only as far as needed to keep the first step from being in the past. An explicit
+  // Spec 009 FR-001: the long rest (poolish: the fridge, 960 to 1440) takes the longest length in its
+  // range that fits the time to the bake, so the first step starts now; only at the top of the range does
+  // the start move later. It never goes below the range's low end (a too-soon request). An explicit
   // longRestMinutes is used as given.
   const rest = longRestStep(recipe);
   const available = Math.floor((bakeAt - now) / MINUTE_MS);
   let longRestMinutes = 0;
   if (rest !== null) {
-    const low = rest.range?.[0] ?? rest.minutes;
+    const [low, high] = rest.range ?? [rest.minutes, rest.minutes];
     const fixedMinutes = minimumLeadMinutes(recipe) - low;
-    longRestMinutes = opts.longRestMinutes ?? Math.max(low, Math.min(rest.minutes, available - fixedMinutes));
+    longRestMinutes = opts.longRestMinutes ?? Math.max(low, Math.min(high, available - fixedMinutes));
   }
   const ball = ballGrams(recipe, request.size);
   const totalGrams = request.pizzas * ball;

@@ -59,7 +59,7 @@ test('scenario 1: 14", 4 pizzas, Saturday dinner', async ({ page }) => {
 
   const items = page.locator('li.tl-item');
   await expect(items).toHaveCount(14);
-  await expect(items.first().locator('.clock')).toHaveText('7:37 pm');
+  await expect(items.first().locator('.clock')).toHaveText('1:37 pm');
   await expect(items.first().locator('.tl-day')).toHaveText('Fri');
   await expect(items.first().locator('.tl-title')).toHaveText('Mix the poolish');
   await expect(items.last().locator('.clock')).toHaveText('6:00 pm');
@@ -95,7 +95,7 @@ test('US1.3: a different time tile shifts every step and the last still ends at 
   await makePlan(page).click();
   await expect(page.getByText('Ready to bake Sat 12:30 pm')).toBeVisible();
   const items = page.locator('li.tl-item');
-  await expect(items.first().locator('.clock')).toHaveText('12:37 pm');
+  await expect(items.first().locator('.clock')).toHaveText('6:37 am'); // spec 009: 24-hour fridge (was 12:37 pm)
   await expect(items.first().locator('.tl-day')).toHaveText('Fri');
   await expect(items.last().locator('.clock')).toHaveText('11:00 am');
   await expect(items.last().locator('.tl-day')).toHaveText('Sat');
@@ -185,7 +185,7 @@ test('FR-041: the steps come in four parts, each with its hours', async ({ page 
   await expect(parts).toHaveCount(4);
   const expected = [
     ['Part 1: Poolish', '3 min', 1],
-    ['Part 2: Rest', '20 hr 15 min', 4],
+    ['Part 2: Rest', '26 hr 15 min', 4], // spec 009: 24-hour fridge (was 20 hr 15 min)
     ['Part 3: Make the final dough', '35 min', 4],
     ['Part 4: Rest', '3 hr', 5],
   ] as const;
@@ -197,7 +197,7 @@ test('FR-041: the steps come in four parts, each with its hours', async ({ page 
   await expect(parts.nth(1).locator('summary')).toContainText('On the counter, in the fridge, then out for 1 hr');
   await expect(parts.nth(1).locator('li.tl-item').nth(2).locator('.tl-title')).toHaveText('Into the fridge');
   await expect(page.locator('li.tl-item')).toHaveCount(14);
-  await expect(page.getByText('Total 23 hr 53 min')).toBeVisible();
+  await expect(page.getByText('Total 29 hr 53 min')).toBeVisible(); // spec 009 (was 23 hr 53 min)
 });
 
 test('FR-041: each part opens and closes with a tap or the keyboard, and stays that way when the screen redraws', async ({ page }) => {

@@ -1,10 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 import { useFakeClock } from './helpers';
 
-// Sunday 15 Nov 2026, 10:00 local. Tomorrow dinner bakes Monday 7:30 pm; the first step starts Sunday 7:37 pm.
+// Sunday 15 Nov 2026, 10:00 local. Tomorrow dinner bakes Monday 7:30 pm; the first step starts Sunday 1:37 pm (spec 009: 24-hour fridge; was 7:37 pm).
 export const NOW = '2026-11-15T10:00:00';
 export const MIN = 60_000;
-export const TO_FIRST_STEP = (9 * 60 + 37) * MIN;
+export const TO_FIRST_STEP = (3 * 60 + 37) * MIN;
 
 export interface Rec {
   vibrate: unknown[];

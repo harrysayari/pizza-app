@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { POOLISH } from '../src/recipes';
 import { TIME_CHOICES } from '../src/choices';
-import { earliestReady } from '../src/earliest';
+import { earliestReady, isTooEarly, isTooSoon, planPrepMinutes } from '../src/earliest';
 import { buildPlan, minimumLeadMinutes, type Request } from '../src/schedule';
 
 const MIN = 60_000;
@@ -85,8 +85,9 @@ describe('buildPlan too soon', () => {
     expect(p.steps.at(-1)!.endAt).toBe(p.bakeAt);
   });
 
-  it('keeps 1080 when the first step is not in the past', () => {
-    expect(buildPlan(POOLISH, req({ time: 'dinner' }), at(19, 10)).longRestMinutes).toBe(1080);
+  it('uses the 24-hour fridge when the bake is far away', () => {
+    // spec 009: Thu 19 Nov 10:00 is 3450 min before Saturday dinner (too early), so 1440 (was 1080).
+    expect(buildPlan(POOLISH, req({ time: 'dinner' }), at(19, 10)).longRestMinutes).toBe(1440);
   });
 
   it('treats a first step already in the past as tooSoon', () => {
@@ -95,5 +96,31 @@ describe('buildPlan too soon', () => {
     expect(p.steps[0]!.startAt).toBeLessThan(now);
     expect(p.status).toBe('tooSoon');
     expect(p.earliest).not.toBeNull();
+  });
+});
+
+describe('spec 009 leaves the too-soon and too-early rules alone (FR-004)', () => {
+  const lunch = TIME_CHOICES.find((t) => t.id === 'lunch')!;
+  const monLunch = new Date(2026, 10, 16, 12, 30).getTime();
+
+  it('is too soon below 1313 minutes and not at 1313', () => {
+    expect(isTooSoon(POOLISH, monLunch - 1313 * MIN, '2026-11-16', lunch)).toBe(false);
+    expect(isTooSoon(POOLISH, monLunch - 1312 * MIN, '2026-11-16', lunch)).toBe(true);
+  });
+
+  it('is too early above 1823 minutes and not at 1823', () => {
+    expect(isTooEarly(POOLISH, monLunch - 1823 * MIN, monLunch)).toBe(false);
+    expect(isTooEarly(POOLISH, monLunch - 1824 * MIN, monLunch)).toBe(true);
+  });
+});
+
+describe('planPrepMinutes (spec 009 FR-005)', () => {
+  const monLunch = new Date(2026, 10, 16, 12, 30).getTime();
+  const request: Request = { size: 14, pizzas: 4, day: '2026-11-16', time: 'lunch' };
+
+  it('is the time from the first step to the bake', () => {
+    expect(planPrepMinutes(buildPlan(POOLISH, req({ time: 'dinner' }), at(19, 10)))).toBe(1793); // too early
+    expect(planPrepMinutes(buildPlan(POOLISH, request, at(15, 10)))).toBe(1590); // Monday lunch from Sunday 10:00
+    expect(planPrepMinutes(buildPlan(POOLISH, request, monLunch - 1433 * MIN))).toBe(1433);
   });
 });

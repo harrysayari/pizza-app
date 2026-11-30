@@ -168,7 +168,7 @@ describe('comeBackAt (spec 005 FR-003a, FR-004)', () => {
   it('is the first step of the plan the choices would give, when that bake is too early', () => {
     const store = fresh();
     setRequest({ day: SAT, time: 'dinner' }, store, clock);
-    expect(comeBackAt(store, clock)).toBe(new Date(2026, 10, 20, 19, 37).getTime()); // Fri 7:37 pm
+    expect(comeBackAt(store, clock)).toBe(new Date(2026, 10, 20, 13, 37).getTime()); // Fri 1:37 pm (spec 009; was 7:37 pm)
   });
 
   it('is null when the bake is within the longest preparation time', () => {

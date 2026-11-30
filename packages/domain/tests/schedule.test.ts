@@ -41,9 +41,9 @@ describe('buildPlan', () => {
     for (const s of p.steps) expect(s.endAt).toBeGreaterThan(s.startAt);
   });
 
-  it('keeps the fridge at 1080 minutes when the bake is far away', () => {
+  it('uses 24 hours in the fridge when the bake is far away', () => {
     const p = buildPlan(POOLISH, req({ day: '2026-11-22' }), NOW);
-    expect(p.longRestMinutes).toBe(1080);
+    expect(p.longRestMinutes).toBe(1440); // spec 009: was 1080, the planned length
     expect(Number.isInteger(p.longRestMinutes)).toBe(true);
     expect(p.status).toBe('ok');
     expect(p.earliest).toBeNull();
@@ -142,9 +142,11 @@ describe('daylight saving', () => {
       const day = `${c.bake[0]}-${String(c.bake[1] + 1).padStart(2, '0')}-${String(c.bake[2]).padStart(2, '0')}`;
       const p = buildPlan(POOLISH, req({ day, time: 'dinner' }), now);
       expect(p.bakeAt).toBe(new Date(c.bake[0], c.bake[1], c.bake[2], 19, 30).getTime());
-      const total = STEPS.reduce((n, s) => n + minutesOf(s.id, 1080), 0);
+      // spec 009: the bake is over 30 hours away, so the fridge is 24 hours (was 1080).
+      expect(p.longRestMinutes).toBe(1440);
+      const total = STEPS.reduce((n, s) => n + minutesOf(s.id, 1440), 0);
       expect(p.bakeAt - p.steps[0]!.startAt).toBe(total * MIN);
-      for (const s of p.steps) expect(s.endAt - s.startAt).toBe(minutesOf(s.id, 1080) * MIN);
+      for (const s of p.steps) expect(s.endAt - s.startAt).toBe(minutesOf(s.id, 1440) * MIN);
     });
   }
 });
@@ -164,9 +166,10 @@ describe('planParts (FR-041: the schedule in four parts)', () => {
     expect(parts.flatMap((x) => x.steps)).toEqual(p.steps);
   });
 
-  it('gives each part its minutes: 3, 1,215 (20 hr 15 min), 35 and 180', () => {
+  it('gives each part its minutes: 3, 1,575 (26 hr 15 min), 35 and 180', () => {
     const parts = planParts(buildPlan(POOLISH, req(), NOW));
-    expect(parts.map((x) => x.minutes)).toEqual([3, 15 + 60 + 1080 + 60, 5 + 5 + 15 + 10, 15 + 5 + 60 + 10 + 90]);
+    // spec 009: Saturday is too early from Sunday, so the fridge is 1440 (was 1080).
+    expect(parts.map((x) => x.minutes)).toEqual([3, 15 + 60 + 1440 + 60, 5 + 5 + 15 + 10, 15 + 5 + 60 + 10 + 90]);
   });
 
   it('runs back to back, ends at the bake time, and adds up to the whole plan', () => {
@@ -183,5 +186,69 @@ describe('planParts (FR-041: the schedule in four parts)', () => {
     for (const part of parts) expect(part.note.length).toBeGreaterThan(0);
     expect(parts[1]!.minutes).toBe(15 + 60 + 960 + 60);
     expect(parts[1]!.note).toMatch(/fridge/i);
+  });
+});
+
+describe('long rest takes the longest length that fits (spec 009)', () => {
+  const MON_LUNCH = new Date(2026, 10, 16, 12, 30).getTime();
+  const monLunch = req({ day: '2026-11-16', time: 'lunch' });
+  /** A plan for Monday lunch made `available` minutes before the bake. */
+  const withAvailable = (available: number) => buildPlan(POOLISH, monLunch, MON_LUNCH - available * MIN);
+
+  it('starts now with a 20 hr 37 min fridge for Monday lunch from Sunday 10:00', () => {
+    const p = buildPlan(POOLISH, monLunch, NOW);
+    expect(p.longRestMinutes).toBe(1237);
+    expect(p.steps[0]!.startAt).toBe(NOW);
+  });
+
+  it('keeps 1080 at exactly 1433 minutes and grows by the minute after', () => {
+    expect(withAvailable(1433).longRestMinutes).toBe(1080);
+    expect(withAvailable(1434).longRestMinutes).toBe(1081);
+  });
+
+  it('reaches 24 hours at 1793 minutes, starting now', () => {
+    const p = withAvailable(1793);
+    expect(p.longRestMinutes).toBe(1440);
+    expect(p.steps[0]!.startAt).toBe(MON_LUNCH - 1793 * MIN);
+  });
+
+  it('caps at 24 hours and starts 7 minutes later for Monday early dinner from Sunday 12:00', () => {
+    const now = new Date(2026, 10, 15, 12, 0).getTime();
+    const p = buildPlan(POOLISH, req({ day: '2026-11-16', time: 'early' }), now);
+    expect(p.longRestMinutes).toBe(1440);
+    expect(p.steps[0]!.startAt).toBe(new Date(2026, 10, 15, 12, 7).getTime());
+  });
+
+  it('stays in range, ends at the bake and starts within the minute for every length from 1313 to 1823', () => {
+    for (let available = 1313; available <= 1823; available++) {
+      const now = MON_LUNCH - available * MIN;
+      const p = buildPlan(POOLISH, monLunch, now);
+      expect(Number.isInteger(p.longRestMinutes)).toBe(true);
+      expect(p.longRestMinutes).toBeGreaterThanOrEqual(960);
+      expect(p.longRestMinutes).toBeLessThanOrEqual(1440);
+      expect(p.steps.at(-1)!.endAt).toBe(p.bakeAt);
+      for (const s of p.steps) expect(s.endAt - s.startAt).toBe(minutesOf(s.id, p.longRestMinutes) * MIN);
+      if (p.longRestMinutes < 1440) expect(p.steps[0]!.startAt - now).toBeLessThan(MIN);
+    }
+  });
+});
+
+describe('plans with 23 hr 53 min or less to the bake are unchanged (spec 009 US2)', () => {
+  const MON_LUNCH = new Date(2026, 10, 16, 12, 30).getTime();
+  const monLunch = req({ day: '2026-11-16', time: 'lunch' });
+
+  it('gives Monday lunch from Sunday 13:00 a 17 hr 37 min fridge, starting at 1:00 pm', () => {
+    const now = new Date(2026, 10, 15, 13, 0).getTime();
+    const p = buildPlan(POOLISH, monLunch, now);
+    expect(p.longRestMinutes).toBe(1057);
+    expect(p.steps[0]!.startAt).toBe(now);
+  });
+
+  it('matches the pre-009 rule (capped at the planned 1080) for every length from 1313 to 1433', () => {
+    for (let available = 1313; available <= 1433; available++) {
+      const now = MON_LUNCH - available * MIN;
+      const before = Math.max(960, Math.min(1080, available - 353));
+      expect(buildPlan(POOLISH, monLunch, now)).toEqual(buildPlan(POOLISH, monLunch, now, { longRestMinutes: before }));
+    }
   });
 });

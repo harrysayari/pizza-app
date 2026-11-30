@@ -118,7 +118,7 @@ test('FR-014: schedule, steps and settings keep tap, text and contrast rules in 
   await page.goto('/');
   await answerWizard(page);
   for (const check of [expectTapTargets, expectTextSizes, expectNoAxeViolations]) await check(page);
-  await page.clock.fastForward((9 * 60 + 37) * 60_000);
+  await page.clock.fastForward((3 * 60 + 37) * 60_000);
   await page.getByRole('button', { name: 'Start step-by-step' }).click();
   for (const check of [expectTapTargets, expectTextSizes, expectNoAxeViolations]) await check(page);
 });

@@ -7,6 +7,8 @@
 **Status**: Draft
 
 > **Superseded in part by spec 006 (2026-11-20, constitution 2.0.0):** FR-005 (typed sentence: removed), FR-019 (mute: removed), FR-020 (keep screen on: removed), FR-023 (calendar: now one event per rest end), FR-026 (mute is no longer remembered), FR-027 (sharing: links still open, but the app no longer makes them), FR-032 (one light theme, AA contrast), FR-045 (there is no settings screen). New plan and Clear saved data now sit at the bottom of every screen, and the step screen shows "N steps until the rest" instead of "Step N of 14". See `specs/006-kitchen-simplification/spec.md`.
+>
+> **Superseded in part by spec 009 (2026-11-30):** the assumption "A planning default of 18 hours in the fridge is used unless the bake time forces a value between 16 and 24 hours" now reads: the plan uses the longest fridge rest the time to the bake allows, up to 24 hours (time to the bake minus 5 hr 53 min, kept within 16 to 24 hours). See `specs/009-longest-fridge-rest/spec.md`.
 
 **Input**: User description: "Build a mobile-friendly Pizza Dough Planner web page. The user says what pizza they want and when, and the app gives a back-timed schedule and step-by-step guidance for making Neapolitan-style dough from one proven recipe. It works on a phone in the kitchen, one-handed, with no account and no install."
 

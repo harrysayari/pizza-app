@@ -37,6 +37,11 @@ after another at the start (uncovered 15 min, sealed 1 hr, fridge 16 to 24 hr, o
 fridge", "Take it out"). Two rests have a range in the recipe: the fridge rest (16 to 24 hr,
 planned 18 hr) and the final proof (1 to 2 hr, planned 1 hr 30 min). The others have a fixed length.
 
+Since spec 009 (2026-11-30) a new plan's fridge rest is the longest the time to the bake allows, up
+to 24 hours, so "planned" below means the fridge length in the cook's plan. The examples in this
+spec assume a plan made 23 hr 53 min before the bake, whose fridge is 18 hours; a plan made earlier
+has a longer fridge, which absorbs more lateness. The alarm rule (FR-015 to FR-017) is unchanged.
+
 ## Clarifications
 
 ### Session 2026-11-30

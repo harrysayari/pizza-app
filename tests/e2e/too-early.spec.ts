@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations, expectTapTargets, useFakeClock } from './helpers';
 import { answerWizard, goToWhen, tile } from './steps-helpers';
 
-// Spec 005. Sunday 15 Nov 2026, 10:00 local. Saturday dinner (19:30) is 6 days away; its plan starts Fri 7:37 pm.
+// Spec 005. Sunday 15 Nov 2026, 10:00 local. Saturday dinner (19:30) is 6 days away; its plan starts Fri 1:37 pm (spec 009: 24-hour fridge; was 7:37 pm).
 const SUNDAY = '2026-11-15T10:00:00';
 
 const startButton = (page: Page) => page.getByRole('button', { name: 'Start step-by-step' });
@@ -25,7 +25,7 @@ test('US1: the "when" question says when to come back, and never blocks Make my 
   await tile(page, 'Sat').click();
   await tile(page, 'Dinner').click();
   // Spec 006 FR-012: a warning, with an icon and the word "Warning" for screen readers.
-  await expect(line(page)).toHaveText('Warning: Too early to start now: come back on Friday at 7:37 pm.');
+  await expect(line(page)).toHaveText('Warning: Too early to start now: come back on Friday at 1:37 pm.');
   await expect(line(page)).toHaveClass(/warning-line/);
   await expect(line(page).locator('svg')).toHaveAttribute('aria-hidden', 'true');
   await expect(line(page).locator('.sr-only')).toHaveText('Warning: ');
@@ -48,7 +48,7 @@ test('US1: the "when" question says when to come back, and never blocks Make my 
 
   // Mon 19:30 is 33 hr 30 min away: too early again, with its own come-back time.
   await tile(page, 'Dinner').click();
-  await expect(line(page)).toHaveText('Warning: Too early to start now: come back on Sunday at 7:37 pm.');
+  await expect(line(page)).toHaveText('Warning: Too early to start now: come back on Sunday at 1:37 pm.');
 });
 
 test('US1: the schedule note sits under the bake time and keeps the rest of the schedule', async ({ page }) => {
@@ -59,7 +59,7 @@ test('US1: the schedule note sits under the bake time and keeps the rest of the 
   await expect(page.locator('p:has-text("Ready to bake Sat 7:30 pm") + [data-slot="too-early"]')).toHaveCount(1);
   await expect(note(page).locator('.banner-title')).toHaveText('Too early to start');
   await expect(note(page)).toContainText(
-    'This dough takes about 24 hours, so starting now would leave it resting too long. Come back on Friday at 7:37 pm to start. Do you want a calendar reminder?',
+    'This dough takes about 30 hours, so starting now would leave it resting too long. Come back on Friday at 1:37 pm to start. Do you want a calendar reminder?',
   );
   await expect(page.locator('li.tl-item')).toHaveCount(14);
   await expect(page.getByRole('button', { name: 'Add to calendar' })).toBeVisible();
@@ -83,7 +83,7 @@ test('US1: Start step-by-step asks first while it is too early', async ({ page }
   // Escape: closes, focus back on the button, still on the schedule.
   await startButton(page).click();
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('Come back on Friday at 7:37 pm for the best dough.');
+  await expect(dialog).toContainText('Come back on Friday at 1:37 pm for the best dough.');
   await expect(dialog.getByRole('button', { name: 'Not yet' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
@@ -133,7 +133,7 @@ test('US2: Yes hands over one calendar event at the come-back time and confirms'
   expect(text).toContain('SUMMARY:Pizza dough: time to start');
 
   await expect(note(page).locator('.banner-ok .banner-title')).toHaveText('Reminder added to your calendar');
-  await expect(note(page)).toContainText('Come back on Friday at 7:37 pm to start your dough.');
+  await expect(note(page)).toContainText('Come back on Friday at 1:37 pm to start your dough.');
   await expect(note(page).getByRole('button')).toHaveCount(0);
 });
 
@@ -147,7 +147,7 @@ test('US2: when the device does not take the file, it says so and offers Try aga
   await planSaturdayDinner(page);
   await note(page).getByRole('button', { name: 'Yes, add a reminder' }).click();
   await expect(note(page)).toContainText(
-    'Your device did not open the calendar file. Come back on Friday at 7:37 pm to start your dough.',
+    'Your device did not open the calendar file. Come back on Friday at 1:37 pm to start your dough.',
   );
   await expect(note(page).getByRole('button', { name: 'Try again' })).toBeVisible();
   await expect(page.locator('li.tl-item')).toHaveCount(14);

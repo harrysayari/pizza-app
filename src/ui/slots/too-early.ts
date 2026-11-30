@@ -2,7 +2,7 @@
 // starting now would over-rest it. A short line on the "when" question, and a note on the schedule that says
 // when to come back. Copy: specs/005-too-early-reminder/contracts/ui-copy.md.
 
-import { isTooEarly, plannedPrepMinutes } from '@pizza/domain/earliest';
+import { isTooEarly, planPrepMinutes } from '@pizza/domain/earliest';
 import { buildStartReminderIcs, planId } from '@pizza/domain/ics';
 import { formatClock, type Plan } from '@pizza/domain/schedule';
 import { deliver } from '../../platform/calendar-file';
@@ -60,7 +60,7 @@ export function renderTooEarly(): string | Node {
   wrap.className = 'stack';
   wrap.dataset.slot = 'too-early';
   const when = comeBackText(start);
-  const hours = Math.round(plannedPrepMinutes(plan.recipe) / 60); // spec 006 FR-013: "about 24 hours"
+  const hours = Math.round(planPrepMinutes(plan) / 60); // spec 009 FR-005: this plan's preparation, "about 30 hours"
 
   const draw = (): void => {
     wrap.replaceChildren();

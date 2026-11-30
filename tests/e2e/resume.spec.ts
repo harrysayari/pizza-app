@@ -2,11 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { useFakeClock } from './helpers';
 import { answerWizard, backButton, goToWhen, nextButton, tile } from './steps-helpers';
 
-// Sunday 15 Nov 2026, 10:00 local. Tomorrow dinner bakes Monday 7:30 pm; the first step starts Sunday 7:37 pm.
+// Sunday 15 Nov 2026, 10:00 local. Tomorrow dinner bakes Monday 7:30 pm; the first step starts Sunday 1:37 pm (spec 009: 24-hour fridge; was 7:37 pm).
 const NOW_ISO = '2026-11-15T10:00:00';
 const NOW = new Date(NOW_ISO).getTime();
 const MIN = 60_000;
-const TO_FIRST_STEP = (9 * 60 + 37) * MIN;
+const TO_FIRST_STEP = (3 * 60 + 37) * MIN;
 
 const done = (page: Page) => page.getByRole('button', { name: 'Done, next step' });
 

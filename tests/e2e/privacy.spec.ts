@@ -8,7 +8,7 @@ import { answerWizard, backButton, goToWhen, nextButton, tile } from './steps-he
 
 const NOW = '2026-11-15T10:00:00';
 const MIN = 60_000;
-const TO_FIRST_STEP = (9 * 60 + 37) * MIN;
+const TO_FIRST_STEP = (3 * 60 + 37) * MIN;
 
 interface Seen {
   url: string;

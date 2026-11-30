@@ -83,8 +83,9 @@ describe('the same recipe with its rise as the long rest (90 to 180 min)', () =>
     expect(longestPrepMinutes(SAMPLE_WITH_LONG_REST)).toBe(270);
   });
 
-  it('plans the rise at its default, or at a given length within its range', () => {
-    expect(buildPlan(SAMPLE_WITH_LONG_REST, REQ, NOW).longRestMinutes).toBe(120);
+  it('plans the rise at the longest length that fits, or at a given length within its range', () => {
+    // Spec 009: far from the bake, the long rest takes its range's top (180), not its planned 120.
+    expect(buildPlan(SAMPLE_WITH_LONG_REST, REQ, NOW).longRestMinutes).toBe(180);
     const long = buildPlan(SAMPLE_WITH_LONG_REST, REQ, NOW, { longRestMinutes: 150 });
     expect(long.steps[1]!.endAt - long.steps[1]!.startAt).toBe(150 * 60_000);
     expect(long.steps[0]!.startAt).toBe(at(15, 30));

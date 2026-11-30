@@ -3,10 +3,10 @@ import { expectEmojiIsDecoration, expectNoAxeViolations, expectTapTargets, expec
 import { answerWizard, backButton, goToWhen, nextButton, tile } from './steps-helpers';
 
 // Quickstart scenario 13 (FR-030 to FR-036, SC-008) and the reduced-motion rule (FR-035).
-// Sunday 15 Nov 2026, 10:00 local. Tomorrow dinner bakes Monday 7:30 pm; the first step starts Sunday 7:37 pm.
+// Sunday 15 Nov 2026, 10:00 local. Tomorrow dinner bakes Monday 7:30 pm; the first step starts Sunday 1:37 pm (spec 009: 24-hour fridge; was 7:37 pm).
 const NOW = '2026-11-15T10:00:00';
 const MIN = 60_000;
-const TO_FIRST_STEP = (9 * 60 + 37) * MIN;
+const TO_FIRST_STEP = (3 * 60 + 37) * MIN;
 
 // The step card's own button (the timer alert has one too, spec 002).
 const done = (page: Page) => page.getByRole('article').getByRole('button', { name: 'Done, next step' });

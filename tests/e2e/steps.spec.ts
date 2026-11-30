@@ -59,7 +59,7 @@ test('scenario 7: finishing a step 25 minutes late shows "25 min behind" and a n
   await page.getByRole('button', { name: 'Back to schedule' }).click();
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
   const first = page.locator('li.tl-item').first();
-  await expect(first.locator('.clock')).toHaveText('7:37 pm');
+  await expect(first.locator('.clock')).toHaveText('1:37 pm');
   await expect(page.locator('li.tl-item').last().locator('.clock')).toHaveText('6:00 pm');
   await expect(page.getByText('Ready to bake Mon 7:30 pm')).toBeVisible();
 });

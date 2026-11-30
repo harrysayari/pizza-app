@@ -2829,5 +2829,2179 @@
     "Resting"
    ]
   }
- }
+ },
+ "amendments": [
+  {
+   "spec": "009-longest-fridge-rest",
+   "date": "2026-11-30",
+   "reason": "long rest uses the longest length that fits (spec 009 FR-001)",
+   "hashes": {
+    "ordinary/12/2026-11-19/lunch": "609febb73f7fb6177112f807d1ce5928ce4715be6d828b9f20e69ceef6a6790a",
+    "ordinary/12/2026-11-19/early": "3a5c78a655be7e5a0a32d09225132623da3c6869f0bfde5ffba830d3e48fa80a",
+    "ordinary/12/2026-11-19/dinner": "544f8fcc970217f7fd95aa6b11f02faac6715f777164aea0aaa80f97a64592c7",
+    "ordinary/12/2026-11-20/lunch": "d1452c17f383d073495d9a510a4d78aad270307421886e600f00df0c294e879a",
+    "ordinary/12/2026-11-20/early": "88d09b7128f69a5f39fe91f0be3049e204a62200ebbe466761f04e2506954b4f",
+    "ordinary/12/2026-11-20/dinner": "b4a25505633a5e8da6d1f01de2be6436dc80f082ab0c9196eaef5fe48c1a8f94",
+    "ordinary/12/2026-11-21/lunch": "d9f7d87a19653a0a15caab82acc77c58460b539138eac17bd36f0d9ba756fd26",
+    "ordinary/12/2026-11-21/early": "b3fdbca30da330e0554d73f267208c002263432de6ec2b21476bc59b644039e2",
+    "ordinary/12/2026-11-21/dinner": "c0b559615be430ce12a06ef04e02cd5e9aa163f6b21b6cb793d154e9043d655b",
+    "ordinary/12/2026-11-22/lunch": "f72c3dc0a07f62351a7b08476643334b34914f4fa93442eecaf00d81eda4f0c3",
+    "ordinary/12/2026-11-22/early": "10b16e8e87c97f3b0c33d22e3fe451c637d777f66f336d3db7611eeccbfc1d53",
+    "ordinary/12/2026-11-22/dinner": "71063a34ecb5e1d897eb18813442d10b0e631db4cf9a5ca1e74a1fd5643224dd",
+    "ordinary/12/2026-11-23/lunch": "6904129d3c5ebbeee4094c1e44d8449f0440cdcbf4b64794370a803e8f336880",
+    "ordinary/12/2026-11-23/early": "2512f187eca7126e40505305ce5bde9bf6379b047f6e865017a9b9b81ca785f3",
+    "ordinary/12/2026-11-23/dinner": "d22fa146b6c547933799c25f45f55cc9efb8747c0c85aebc290a74195cb07128",
+    "ordinary/12/2026-11-24/lunch": "72a259246d12beffb113345b98927a1b639afaad5bb085bc3b88912a60512950",
+    "ordinary/12/2026-11-24/early": "18b0f5f8460268fdca02d22372b499d6895eb4430a86643d3ff3f8ddd276757e",
+    "ordinary/12/2026-11-24/dinner": "974615b214dd0b7c89690010e60f1fc6082465b1933085729b27143181836b6f",
+    "ordinary/12/2026-11-25/lunch": "723707c0cf84ba55cf3fa54ff707fad649473002a8fa44f8f3d245bf0fceb4ba",
+    "ordinary/12/2026-11-25/early": "8e25d50ee0939cb7bb91b3115e992ce5f50d99ea9e11af8b4229db91f557826c",
+    "ordinary/12/2026-11-25/dinner": "1bef508fba6599165ef142f9add83b735f5deaab4575744a683975a7fbfc00f4",
+    "ordinary/14/2026-11-19/lunch": "fbb70f6df7e58460893de935f447185957ed1623fe576885a753cf1bbc410d9d",
+    "ordinary/14/2026-11-19/early": "e11de9025dc1baf5f041101909ebd41e60b9ce3a56e0e50e5ec434bfa7715dc7",
+    "ordinary/14/2026-11-19/dinner": "9bf00eb1cf9be4eef189c320b80f59e6c1746a60af793364fa773f35cd3f7432",
+    "ordinary/14/2026-11-20/lunch": "520a44a02f4bc6e1479763a8d414d591ab1e444485bf957c59970e0e39b08ab0",
+    "ordinary/14/2026-11-20/early": "e84110f65d2c2dbc05d95af757e7ff6242bd322720e39b477c695d9729278cdb",
+    "ordinary/14/2026-11-20/dinner": "72f7591a15b440125dea65fd4d393d3c8dab178aee8e53ee9307108e623e3ea2",
+    "ordinary/14/2026-11-21/lunch": "62f9be19d7635901881f9e93639f0c89a9b22d7c424be550f92df470247ef2e8",
+    "ordinary/14/2026-11-21/early": "7267c38799ab241bc7184140596b2cb7df34dff9d967668698d528ce18fb7b09",
+    "ordinary/14/2026-11-21/dinner": "e4ce1455913b8d5ca261029e9059b2f43ffe9fd857e071c182bed1301c433590",
+    "ordinary/14/2026-11-22/lunch": "f238d7ce07311674b8e6a26f9b22caf64a96f41e8aef0eaed49802fb4deb65e8",
+    "ordinary/14/2026-11-22/early": "1ec6f3caf18097bda0e95a52d5ed103569c08f3d6459829f589642c6cb538adb",
+    "ordinary/14/2026-11-22/dinner": "84a956f7cd48c012f878e1fedd8ebe74d59bd6dd2dca99b85ce311ab19b9c7b1",
+    "ordinary/14/2026-11-23/lunch": "3c24c53193822e7002030392bf2d5d16501f5af7413dcf1ccef275d7e42bafbd",
+    "ordinary/14/2026-11-23/early": "c0e24ff581892373c2b322150e7e653c36f620030a51e82dcbf475f4bcd1f080",
+    "ordinary/14/2026-11-23/dinner": "315f648648b37274f112ae0329514fd82ed229be84b0f49e4b50220f2ee6347d",
+    "ordinary/14/2026-11-24/lunch": "af0044b328b3b4e82c7c6c78e8ec12efeec1196ac2f8cf3cc7f7f21fab0e4553",
+    "ordinary/14/2026-11-24/early": "bb759f0f5f43723653e4096c3d581fe256f32b75217c624f2ef5856487ab4fd6",
+    "ordinary/14/2026-11-24/dinner": "38aea53fc511abcedca46777f83b796ed20d2cba1a51ee955ce79202a9b9f970",
+    "ordinary/14/2026-11-25/lunch": "f7550ab94f498ac93f58f13bf20ab1699df9451db322f774c2767b21527f2d55",
+    "ordinary/14/2026-11-25/early": "f3817605749e2e4edc254f037e7e07853479f549d41e4f1b6de3deb0a5695e6a",
+    "ordinary/14/2026-11-25/dinner": "a1d83470332bf565be9a3053243ccba6c2ebd0463400aa751c8d44e4dbe2ae32",
+    "ordinary/16/2026-11-19/lunch": "b7340c62cd44c738413dff711778e6e9d868f47deb1a5c4bf5348a332b6b4f9e",
+    "ordinary/16/2026-11-19/early": "7fdcabd989d7e4c7081fe2dbb94eb093dea4270780f2c6a38921a6657b9dd8f0",
+    "ordinary/16/2026-11-19/dinner": "6d86fc05791961d4222eceaaad31919522f415f6440ba69cc39766c9958d5974",
+    "ordinary/16/2026-11-20/lunch": "ee1a106e9de68a6844bd25402af5e60c0108eda4f91f4fb110555d1297124ef3",
+    "ordinary/16/2026-11-20/early": "0175d701bc47e0024fb4064cdcf8798072098317615bdfda121931d0d1a82bfd",
+    "ordinary/16/2026-11-20/dinner": "e7e7cfe8cdfc2ba4b55922041bfda3f3da9587499edbc59fc046c930abbed82d",
+    "ordinary/16/2026-11-21/lunch": "6cb954335e4b2de4cd48b6c8f3ffe18fca0e3b13822812b08c232efc92617a03",
+    "ordinary/16/2026-11-21/early": "173a380a03d686b403ce3fbd17bd3693abf36cbd3808478d4b7250c52b042524",
+    "ordinary/16/2026-11-21/dinner": "8b13e0938a3c934a305dfa0412f2abcb082087a5f3ee7edd809b38ba2d14166e",
+    "ordinary/16/2026-11-22/lunch": "69cfb6496a45127aec1ef18af17c50e8415c1a86e4f7aeea7d01250dd6116590",
+    "ordinary/16/2026-11-22/early": "0cbf79da6d298ab2da546f69ea4865c1d8f2d2388826c4ddbcdabb591d5da0eb",
+    "ordinary/16/2026-11-22/dinner": "774bc6ff09679a3b6f761741d8d149ccfd88f8e14cb820fe21a8976d64a46f77",
+    "ordinary/16/2026-11-23/lunch": "712b465c0a7164636494ae6f1f9478d5a5c80bab4deadb5390205afbf074983c",
+    "ordinary/16/2026-11-23/early": "173e8281c69d8bec3b69890ecc059f9e5c36ae6891bd43cf75e03a82803d5750",
+    "ordinary/16/2026-11-23/dinner": "38245a58eb8d4e48aa03fe1291dc0cf26f91c3830b0991742b5f175349c1c898",
+    "ordinary/16/2026-11-24/lunch": "bddbaf724f77b57acad0d6c3e15f3a67732026fd56cbf9a4071eaddae4358801",
+    "ordinary/16/2026-11-24/early": "e3422d0d6b473531268dc7c71ac495671c3b056cc1dfde5a7746b5208ead98c7",
+    "ordinary/16/2026-11-24/dinner": "0e04eeec9fca15d191603382570d424de4e876af6b9e8f691376ab88d2b39e99",
+    "ordinary/16/2026-11-25/lunch": "81f5bc58a0176a5c17b838042a337bb47be08c73a2e1a5fcb4469cb68484d985",
+    "ordinary/16/2026-11-25/early": "a2038f3db1e1987e34c2046f3b7a1d359770582e9aa74dcca795dd649d691a3a",
+    "ordinary/16/2026-11-25/dinner": "0e0b5b27ce85ef2b5c32da772173990093ec789390687982a002b140dfe193c5",
+    "evening/12/2026-11-20/lunch": "d1452c17f383d073495d9a510a4d78aad270307421886e600f00df0c294e879a",
+    "evening/12/2026-11-20/early": "88d09b7128f69a5f39fe91f0be3049e204a62200ebbe466761f04e2506954b4f",
+    "evening/12/2026-11-20/dinner": "b4a25505633a5e8da6d1f01de2be6436dc80f082ab0c9196eaef5fe48c1a8f94",
+    "evening/12/2026-11-21/lunch": "d9f7d87a19653a0a15caab82acc77c58460b539138eac17bd36f0d9ba756fd26",
+    "evening/12/2026-11-21/early": "b3fdbca30da330e0554d73f267208c002263432de6ec2b21476bc59b644039e2",
+    "evening/12/2026-11-21/dinner": "c0b559615be430ce12a06ef04e02cd5e9aa163f6b21b6cb793d154e9043d655b",
+    "evening/12/2026-11-22/lunch": "f72c3dc0a07f62351a7b08476643334b34914f4fa93442eecaf00d81eda4f0c3",
+    "evening/12/2026-11-22/early": "10b16e8e87c97f3b0c33d22e3fe451c637d777f66f336d3db7611eeccbfc1d53",
+    "evening/12/2026-11-22/dinner": "71063a34ecb5e1d897eb18813442d10b0e631db4cf9a5ca1e74a1fd5643224dd",
+    "evening/12/2026-11-23/lunch": "6904129d3c5ebbeee4094c1e44d8449f0440cdcbf4b64794370a803e8f336880",
+    "evening/12/2026-11-23/early": "2512f187eca7126e40505305ce5bde9bf6379b047f6e865017a9b9b81ca785f3",
+    "evening/12/2026-11-23/dinner": "d22fa146b6c547933799c25f45f55cc9efb8747c0c85aebc290a74195cb07128",
+    "evening/12/2026-11-24/lunch": "72a259246d12beffb113345b98927a1b639afaad5bb085bc3b88912a60512950",
+    "evening/12/2026-11-24/early": "18b0f5f8460268fdca02d22372b499d6895eb4430a86643d3ff3f8ddd276757e",
+    "evening/12/2026-11-24/dinner": "974615b214dd0b7c89690010e60f1fc6082465b1933085729b27143181836b6f",
+    "evening/12/2026-11-25/lunch": "723707c0cf84ba55cf3fa54ff707fad649473002a8fa44f8f3d245bf0fceb4ba",
+    "evening/12/2026-11-25/early": "8e25d50ee0939cb7bb91b3115e992ce5f50d99ea9e11af8b4229db91f557826c",
+    "evening/12/2026-11-25/dinner": "1bef508fba6599165ef142f9add83b735f5deaab4575744a683975a7fbfc00f4",
+    "evening/14/2026-11-20/lunch": "520a44a02f4bc6e1479763a8d414d591ab1e444485bf957c59970e0e39b08ab0",
+    "evening/14/2026-11-20/early": "e84110f65d2c2dbc05d95af757e7ff6242bd322720e39b477c695d9729278cdb",
+    "evening/14/2026-11-20/dinner": "72f7591a15b440125dea65fd4d393d3c8dab178aee8e53ee9307108e623e3ea2",
+    "evening/14/2026-11-21/lunch": "62f9be19d7635901881f9e93639f0c89a9b22d7c424be550f92df470247ef2e8",
+    "evening/14/2026-11-21/early": "7267c38799ab241bc7184140596b2cb7df34dff9d967668698d528ce18fb7b09",
+    "evening/14/2026-11-21/dinner": "e4ce1455913b8d5ca261029e9059b2f43ffe9fd857e071c182bed1301c433590",
+    "evening/14/2026-11-22/lunch": "f238d7ce07311674b8e6a26f9b22caf64a96f41e8aef0eaed49802fb4deb65e8",
+    "evening/14/2026-11-22/early": "1ec6f3caf18097bda0e95a52d5ed103569c08f3d6459829f589642c6cb538adb",
+    "evening/14/2026-11-22/dinner": "84a956f7cd48c012f878e1fedd8ebe74d59bd6dd2dca99b85ce311ab19b9c7b1",
+    "evening/14/2026-11-23/lunch": "3c24c53193822e7002030392bf2d5d16501f5af7413dcf1ccef275d7e42bafbd",
+    "evening/14/2026-11-23/early": "c0e24ff581892373c2b322150e7e653c36f620030a51e82dcbf475f4bcd1f080",
+    "evening/14/2026-11-23/dinner": "315f648648b37274f112ae0329514fd82ed229be84b0f49e4b50220f2ee6347d",
+    "evening/14/2026-11-24/lunch": "af0044b328b3b4e82c7c6c78e8ec12efeec1196ac2f8cf3cc7f7f21fab0e4553",
+    "evening/14/2026-11-24/early": "bb759f0f5f43723653e4096c3d581fe256f32b75217c624f2ef5856487ab4fd6",
+    "evening/14/2026-11-24/dinner": "38aea53fc511abcedca46777f83b796ed20d2cba1a51ee955ce79202a9b9f970",
+    "evening/14/2026-11-25/lunch": "f7550ab94f498ac93f58f13bf20ab1699df9451db322f774c2767b21527f2d55",
+    "evening/14/2026-11-25/early": "f3817605749e2e4edc254f037e7e07853479f549d41e4f1b6de3deb0a5695e6a",
+    "evening/14/2026-11-25/dinner": "a1d83470332bf565be9a3053243ccba6c2ebd0463400aa751c8d44e4dbe2ae32",
+    "evening/16/2026-11-20/lunch": "ee1a106e9de68a6844bd25402af5e60c0108eda4f91f4fb110555d1297124ef3",
+    "evening/16/2026-11-20/early": "0175d701bc47e0024fb4064cdcf8798072098317615bdfda121931d0d1a82bfd",
+    "evening/16/2026-11-20/dinner": "e7e7cfe8cdfc2ba4b55922041bfda3f3da9587499edbc59fc046c930abbed82d",
+    "evening/16/2026-11-21/lunch": "6cb954335e4b2de4cd48b6c8f3ffe18fca0e3b13822812b08c232efc92617a03",
+    "evening/16/2026-11-21/early": "173a380a03d686b403ce3fbd17bd3693abf36cbd3808478d4b7250c52b042524",
+    "evening/16/2026-11-21/dinner": "8b13e0938a3c934a305dfa0412f2abcb082087a5f3ee7edd809b38ba2d14166e",
+    "evening/16/2026-11-22/lunch": "69cfb6496a45127aec1ef18af17c50e8415c1a86e4f7aeea7d01250dd6116590",
+    "evening/16/2026-11-22/early": "0cbf79da6d298ab2da546f69ea4865c1d8f2d2388826c4ddbcdabb591d5da0eb",
+    "evening/16/2026-11-22/dinner": "774bc6ff09679a3b6f761741d8d149ccfd88f8e14cb820fe21a8976d64a46f77",
+    "evening/16/2026-11-23/lunch": "712b465c0a7164636494ae6f1f9478d5a5c80bab4deadb5390205afbf074983c",
+    "evening/16/2026-11-23/early": "173e8281c69d8bec3b69890ecc059f9e5c36ae6891bd43cf75e03a82803d5750",
+    "evening/16/2026-11-23/dinner": "38245a58eb8d4e48aa03fe1291dc0cf26f91c3830b0991742b5f175349c1c898",
+    "evening/16/2026-11-24/lunch": "bddbaf724f77b57acad0d6c3e15f3a67732026fd56cbf9a4071eaddae4358801",
+    "evening/16/2026-11-24/early": "e3422d0d6b473531268dc7c71ac495671c3b056cc1dfde5a7746b5208ead98c7",
+    "evening/16/2026-11-24/dinner": "0e04eeec9fca15d191603382570d424de4e876af6b9e8f691376ab88d2b39e99",
+    "evening/16/2026-11-25/lunch": "81f5bc58a0176a5c17b838042a337bb47be08c73a2e1a5fcb4469cb68484d985",
+    "evening/16/2026-11-25/early": "a2038f3db1e1987e34c2046f3b7a1d359770582e9aa74dcca795dd649d691a3a",
+    "evening/16/2026-11-25/dinner": "0e0b5b27ce85ef2b5c32da772173990093ec789390687982a002b140dfe193c5",
+    "dstStart/12/2026-10-02/lunch": "b6930c2bbcb3527eec8494237a7689a5a7470d3111059b14c61fcec9f253f38e",
+    "dstStart/12/2026-10-02/early": "e62fd380819c126dfd73595068aa4ef22a9662a40c4c8ed5a56768ff2b547f96",
+    "dstStart/12/2026-10-02/dinner": "dfd9d1b63ac77dbba0887f19266a3a2ce1f2a3c2892bfb9e0073bb608077a6a9",
+    "dstStart/12/2026-10-03/lunch": "9fd6d817b7687a41bd5cbefcc857e7aa9fd94c54cb8858d7961d52746b86c2d8",
+    "dstStart/12/2026-10-03/early": "740355b00ad1fc47643f2a4be524bffe093db9660e3d6cabdf023acd68ff92fc",
+    "dstStart/12/2026-10-03/dinner": "95bc7246a0002d2b1e138e83396f07e37a3e866705de4b0b960d1a079f9d314d",
+    "dstStart/12/2026-10-04/lunch": "e3caa33ecf583781e69916d4517297346a31c750da5cf61b3a63c16ee1b47816",
+    "dstStart/12/2026-10-04/early": "f91e6a987e2830610e22d87d1fe01c870dbf9b8d7cf89917b7b623a741b13b29",
+    "dstStart/12/2026-10-04/dinner": "bd67144f396d231d1287cfc0f1e21f729dec59ccd475079b656ed73823ff013d",
+    "dstStart/12/2026-10-05/lunch": "0d3cfa5f5a32faea1bd550c4a0b037c919d62eedeb79ec2d94f31526a9b40f2a",
+    "dstStart/12/2026-10-05/early": "74f66d5d89a468fb85dd27cb23144bcc445723af323d57be5fc9e62861d7d7a5",
+    "dstStart/12/2026-10-05/dinner": "1202ad009ccb0eea1f675511c9e48f0a0f5ee794ef04c416c7dddd84f843ee50",
+    "dstStart/12/2026-10-06/lunch": "48a28682cfd405f706dcbac56121a4cb2b3e0ef936b090dfb00a22bb2c8d07d5",
+    "dstStart/12/2026-10-06/early": "80e0f0934f1ee0058425e26c7fd9f1f2f460638ad0ac4ce5a8894393bb5e9b42",
+    "dstStart/12/2026-10-06/dinner": "cb4fc7336b09c34edcd7a2f4caf73add9daa1a5fdc22568bb4c6c04e0b8c4be1",
+    "dstStart/12/2026-10-07/lunch": "67a20731cf47ac2383c4a0c9f8727eb90264f69ef002af3a63657794a59a2711",
+    "dstStart/12/2026-10-07/early": "62c45c997c2b9f0eb98379e4cdd99a85f95e93ebc97c77ce79907a9d6e6ab17a",
+    "dstStart/12/2026-10-07/dinner": "d0124a3ab1d03e451d55b235e97be50b95625e49f4170d391196330015373190",
+    "dstStart/12/2026-10-08/lunch": "2ab37ffb589b73d425d493b13c6ffd4694fb0757fe3341c4cc952b3f41261fee",
+    "dstStart/12/2026-10-08/early": "86d0c4bb30f12653dbe7821e2c4ddad54520481a50460c42c53697e88970dfa0",
+    "dstStart/12/2026-10-08/dinner": "f43a52675891a27aba646c5a045929907e22a87ec65b7a5f0ecf13b591466d42",
+    "dstStart/14/2026-10-02/lunch": "99da30d763f6595d2cca9cd4e9767567526ffab78f72dceedbed9037f6dbe8c0",
+    "dstStart/14/2026-10-02/early": "9bd12b2e73d3e02a5236ba9e0f48c81ff627f9c295845b97e3f36ce777be7462",
+    "dstStart/14/2026-10-02/dinner": "9aa084d09b57b5357e4d6990e4ce6da0151ef2f2570bc76a01c2758b066e5ded",
+    "dstStart/14/2026-10-03/lunch": "da251417d0f024238c54828dde5321892866bcf6be6e8d36d0f35e327b6df59e",
+    "dstStart/14/2026-10-03/early": "3b4b85977796709ff8f19a4bc27bf373428c1caa88864b4d842a94936eff324f",
+    "dstStart/14/2026-10-03/dinner": "a2b3f891c41c5cfc6701915002a475e94c17f1f9a7383d9dfeefb7a5c15854b1",
+    "dstStart/14/2026-10-04/lunch": "973d6f00d5d835ca540d4c5a061de3c56a7cf00f77894783180b72956a81b415",
+    "dstStart/14/2026-10-04/early": "bc1b5f1a1c58ba2fb9e3b0dbab26a799a767005f0b1ad546c1c96b2e7603142f",
+    "dstStart/14/2026-10-04/dinner": "b815dc0714de050aff52bf99d5e81502674850dc18b01b010e88c1bcbdf5f883",
+    "dstStart/14/2026-10-05/lunch": "384622d9040bb28d09409923f25e7df0f65bc2440f17cac9d5ac24abf6c61a98",
+    "dstStart/14/2026-10-05/early": "1ffb04d7ea98a4dce90e1515bd441685733d90d994ceaf7318cc0320238d87e9",
+    "dstStart/14/2026-10-05/dinner": "ff5a08187f1ba31657bb0b5a225bfd842b3372d920a186a37c2a5b4b23b37fce",
+    "dstStart/14/2026-10-06/lunch": "7b470b25ed250f5f86d6814352dbc7c1ba28ca2c54a33726948cbf0f7189a365",
+    "dstStart/14/2026-10-06/early": "b6b0cfb45ddd58086ce9f6b23c4cc015ab53158a5764ff27dda867c9417a6121",
+    "dstStart/14/2026-10-06/dinner": "9375065b9cd6877388130de1593a5bbbf524427a563c4e508a38339596c9e9cf",
+    "dstStart/14/2026-10-07/lunch": "d4a7d62dbcd72a502ced976e8dcc0d67440ad4c2769eb3428ae448dee802335c",
+    "dstStart/14/2026-10-07/early": "7ccd688780b72ffbdb9273d4ad49a5db629ace3c16d083fe1a6a3d93f7b4ad91",
+    "dstStart/14/2026-10-07/dinner": "4a53051e12be823814c764091fa087b783e8bff967781f6608b6d35e361dc57c",
+    "dstStart/14/2026-10-08/lunch": "35adf7104a2aa66bb295b0d5b4f6df51a80236758b66a7dd24061373f139db22",
+    "dstStart/14/2026-10-08/early": "42a070c13c99893b5b0f538234682ad187baffeff4a58d22103e03b92d08b2cd",
+    "dstStart/14/2026-10-08/dinner": "74f8bfd11aae52dfce0636d2c6830104c0a26c09a77192e29722b3b1ca8060db",
+    "dstStart/16/2026-10-02/lunch": "62dae249463be72bb90497030632fe26bad722bcde1234b54da34e249d72c7b1",
+    "dstStart/16/2026-10-02/early": "449d7148aec2a90910f12af6fd28c50ff63cf65cba3b29010f21beaeea5b6b84",
+    "dstStart/16/2026-10-02/dinner": "4d6f49cf092d1671ffd917c59d86f97d0349975435b209de4d02cd3f74909e94",
+    "dstStart/16/2026-10-03/lunch": "c57bcac800d8095f4829825ac8dc7e5bac29511fdb954c35248aab2048a1fb88",
+    "dstStart/16/2026-10-03/early": "74d809e272ac679c73de697a44f132bb1a92ed7cf10e1cd177df0be37e6d6745",
+    "dstStart/16/2026-10-03/dinner": "18094bfc70611f270e2c9ee149d9b858ce97149841f776a78b418d1798d336ca",
+    "dstStart/16/2026-10-04/lunch": "6d4cd2e72f2d6363c3761fa4389dc01e1fd8569d4995554efbf2d9caeee8cb2f",
+    "dstStart/16/2026-10-04/early": "742eb599e91069561f11386306ad8903847734027b325ba3934405517079ac0a",
+    "dstStart/16/2026-10-04/dinner": "2a8ec6592e1928a95532118600022a3befbc5d85e301a0fd4f522de78cc423af",
+    "dstStart/16/2026-10-05/lunch": "a44be9d56d36326088c69ddb437ed1d09e582f639c07274ef69596c206f9cec6",
+    "dstStart/16/2026-10-05/early": "f587b506c7d09d55c1058083a668911c3de5c7e4f97ec46dac6d065bf05b841c",
+    "dstStart/16/2026-10-05/dinner": "7359f64a1fb6f4e5d3c85689108ce4a5919b06889a063ee64e96f7e9257b6733",
+    "dstStart/16/2026-10-06/lunch": "7075a9da04957f81b061c8a3fbae602f547618e6afd488b5a31ac7ee2707cf38",
+    "dstStart/16/2026-10-06/early": "32dc32fb4a6e8662b564e12558b86ee0c14d1a2b6f4c50347386475bc4787c16",
+    "dstStart/16/2026-10-06/dinner": "692772c743929eeaea3dad191e1ef2dfbe743aee7915022df6eb5608c05d4c0c",
+    "dstStart/16/2026-10-07/lunch": "605117f7e1bf4761c5f8f531c5b1de105fe8623a0bdc4985067e812cffd1c668",
+    "dstStart/16/2026-10-07/early": "227a8b7687a1620c1bf8211b118a61ef0e80ff15921fa6e768cc4df6a8f9e91e",
+    "dstStart/16/2026-10-07/dinner": "81d100a9ce3d26dd952f079f202a5dea3f5f1ebefb42bcdb003d279e23139952",
+    "dstStart/16/2026-10-08/lunch": "91984ba68d069b94a103c8fc4cfce379846592adaa45ef8a861c4cf06f6059b8",
+    "dstStart/16/2026-10-08/early": "12639e797df317ee8a2fc03c0246a90f416b1b96541fc7908bde11e467ba29af",
+    "dstStart/16/2026-10-08/dinner": "50e0b29d854a61dc1eab2482f6b9042ce6178ab8f73d154cba7eb1e150da30a7",
+    "dstEnd/12/2027-04-03/lunch": "ab9bfcd6fd9a8401ba667e5f8865b363d370ccbd13a9245f73ea3362c805d458",
+    "dstEnd/12/2027-04-03/early": "cbb78215d6f29b838c2ca647f3cca3c35becc80cee17458504cc204f11c64039",
+    "dstEnd/12/2027-04-03/dinner": "7fe9848577ed11c3c45ec98f487a6a6622bef423e5de5c6c156d8d8f49be5c94",
+    "dstEnd/12/2027-04-04/lunch": "8913000868edbcf8c9a6cef5b0517d3292c301e49949965c315904ec54ee6e73",
+    "dstEnd/12/2027-04-04/early": "7d4224401197e05076c9b10cd2d1665cde9abf302eacaa52ef7802e2ae2111a5",
+    "dstEnd/12/2027-04-04/dinner": "644ab03eb8ee2cca3e0468b52f61b44e93780dac389afa2f064c3347bcf0a6c1",
+    "dstEnd/12/2027-04-05/lunch": "8fa5a4bf8664e32b2df2d96f547ccbe840057c8d7b5a83ca8e78b3c01baa47d7",
+    "dstEnd/12/2027-04-05/early": "816a9c8411a5e4f8077bf0565cb40b135ca78c7d7f694699f6ffdc9a5a495e9e",
+    "dstEnd/12/2027-04-05/dinner": "01e0afb37dfa7d40b70cacc260173da28718c07d3244104cf0ccb1d2aea1608c",
+    "dstEnd/12/2027-04-06/lunch": "f80f27d4f12f95eded2a475dd20901ee83e9f57752cb2a86518fc1460195b58e",
+    "dstEnd/12/2027-04-06/early": "e70f832b2aacfb9ceaa12bf367bb778684ebdb2a9f798ea96192aa3253a9ad82",
+    "dstEnd/12/2027-04-06/dinner": "5d330cbe9cc2bf2290c607fc4af1a6f1c8f3846df0294909d0640bf8cdd0e646",
+    "dstEnd/12/2027-04-07/lunch": "a9b6c2c9c0cbd2600058439792102af34cbb5066687f9a6cb9c29815063e566d",
+    "dstEnd/12/2027-04-07/early": "6fd086897d12e924b73d6da9de456748af8431697d2579ccd3f6a8995b95b8a0",
+    "dstEnd/12/2027-04-07/dinner": "9d60b3ff8ef435671eb4e90394a22033d29b3f657c82af745da0d0b2f06ff403",
+    "dstEnd/12/2027-04-08/lunch": "99052a7b704641001bdf9e3f5a14ebf34c597de5be6d0edbf08b4fd3d20714b1",
+    "dstEnd/12/2027-04-08/early": "0ff124b8f427c50eea9083aae31bbc2b2600e85703214af53bb8f38ed1aeeb18",
+    "dstEnd/12/2027-04-08/dinner": "442002f6aabd6aa2d8f7152fddc49dff5a2392999a7862e22fd126a71b20edbc",
+    "dstEnd/14/2027-04-03/lunch": "7d38cc540cb7a7fd412c1cd1ae318b8beef7e0e792079fefe3513966a8517a59",
+    "dstEnd/14/2027-04-03/early": "6c260b0fa0661a4116e261f218fe32056186f8d7a37f743c89782c73386194bf",
+    "dstEnd/14/2027-04-03/dinner": "3c5f632b30aa83509307227180b4a450d7121571f189d5a2d8782d47e1a5b416",
+    "dstEnd/14/2027-04-04/lunch": "b08c7d63b949e55543b54c7de1873030bb7b850eec056dbd5b7460c6b432e40b",
+    "dstEnd/14/2027-04-04/early": "ed27fec0c3ed3296338e28135833642e344b98b0f6b922672e202daba19ccd75",
+    "dstEnd/14/2027-04-04/dinner": "03113c93f2c3e4505d5e0a918bf2fed3f1c3941aaf02a7e567c10f40530e96aa",
+    "dstEnd/14/2027-04-05/lunch": "4ec29e1977202b65223df50cf1186ac585109d149a7b46b4f51c2f3920f71365",
+    "dstEnd/14/2027-04-05/early": "12001066b723e7f08c1262f6deea15fe25cafdc468a0226979dec12462f438ea",
+    "dstEnd/14/2027-04-05/dinner": "518568eb2ea1f3461bf36682c0be3ae83cc3476eafa1a466f6ae9b8d34375934",
+    "dstEnd/14/2027-04-06/lunch": "1a14b3cbabecbd8d09342a18f67ed7df17be3eb03d2c0c9061ac2d68a05bc7cc",
+    "dstEnd/14/2027-04-06/early": "7d0e694e3d4fbc66f0a6f2f88b26e3325973106badf061b39dda770a740e8528",
+    "dstEnd/14/2027-04-06/dinner": "c41027ef48b2f0cdd6d706b0e012e08b5c37c97e5e515f0ccdfaa9c33c893aef",
+    "dstEnd/14/2027-04-07/lunch": "f6476148e2d66d9ddba5bf08eb2b5df2c6e8d3eaf444c2c9c74e5dee6ddb07a0",
+    "dstEnd/14/2027-04-07/early": "f53f0cdf53acc5968130f1c78e1e17c10d6792986c6165a8020c0bfc2a0693a2",
+    "dstEnd/14/2027-04-07/dinner": "7685f277e877dd79b80d71e6884dccfa88ad34e526e9fb692fdadd53b8a9d0b7",
+    "dstEnd/14/2027-04-08/lunch": "3d9e706d22d8db47d9321820476958c49a9f9eb2ab0201d114f960505d7cd40f",
+    "dstEnd/14/2027-04-08/early": "ccd0094187d8f603e2f64d2cf3256657eaa86fc3ac23cf10e42e70d6e704c447",
+    "dstEnd/14/2027-04-08/dinner": "e2686f692edd072bdbf9f9e876545ac1053b8b14623939aee9491032a79e5e58",
+    "dstEnd/16/2027-04-03/lunch": "bf76d1a6eabb0f78e0ca2e322ab7d7cb8a614ca34d0fb6fe5a40539b5efbe8f9",
+    "dstEnd/16/2027-04-03/early": "4507804845a9685fae0726d2497671d83007a692919a5dbec81e911c8b922292",
+    "dstEnd/16/2027-04-03/dinner": "96dac80e7cc1de9b14e5204837e9eced4a3b04393d10edcec370eab1eb48c4a1",
+    "dstEnd/16/2027-04-04/lunch": "e0a0be4b1a701fbfdd2d39cd51ddb4577687ff114d6b4247bacf7a87266cd6c1",
+    "dstEnd/16/2027-04-04/early": "5c586d2d0717666c1629d86def9f732debb1265e0797be9c43bb60ad1058fbc6",
+    "dstEnd/16/2027-04-04/dinner": "6db5922a50f599656783f6f26163c5e47c05f48367862bb689a070af280c6f93",
+    "dstEnd/16/2027-04-05/lunch": "fca3d140e2fdb249e46e35b95eed75b48b4d5f0b87cf82ea8579408d1401baba",
+    "dstEnd/16/2027-04-05/early": "3ecbc22939bd585a5908ae228fcd784dab7051f56c35149b820bca58b4928ffb",
+    "dstEnd/16/2027-04-05/dinner": "012fe50b6fbc1c03c8d0a7b58eac5b2656a829aea493f84f9187c977845c2930",
+    "dstEnd/16/2027-04-06/lunch": "2209c2e3fac30eac9308b4320c29a6b6014203454e10ea58c1ad4259f963ef95",
+    "dstEnd/16/2027-04-06/early": "b311f4c353eb17aecc28aab59d2f1a28759952762b234c949b784c75a4ddf0ca",
+    "dstEnd/16/2027-04-06/dinner": "cb9e148418b73e967e222f50fe9dcc935c5d7f76f50d9bd3785fe488d3e718da",
+    "dstEnd/16/2027-04-07/lunch": "16c5fde99ba26f74415f720a6d9b622b21866bc91eb7d76f39088af51650de4f",
+    "dstEnd/16/2027-04-07/early": "ce3d97f31cd85feaa5a075a44a50550b57ef8495d6094c9d8a13decd84d4442f",
+    "dstEnd/16/2027-04-07/dinner": "227fe156c355563e183915d3ba1cb045a423cba81fab9fcd7d30eca425280684",
+    "dstEnd/16/2027-04-08/lunch": "bcd42e44f3447eee2f9517bc841af89a050add28e71bac6c94fbe19a9eb8ef5c",
+    "dstEnd/16/2027-04-08/early": "609b3ee21e43a6412b5291eeaa66ea431442f0fb13fd5a94dc7b015053fb3e7f",
+    "dstEnd/16/2027-04-08/dinner": "cfc9ff35935c2d86eafe94312d353ac439d97062722e390ee23359c3ab5a12b7"
+   },
+   "samples": {
+    "dstStart/14x2/day3/early": {
+     "crumbs": [
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "now"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "next"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "done"
+       }
+      ]
+     ],
+     "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Pizza Dough Planner//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:16f02c4617eae18c-poolish-rest-open@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261003T012500Z\r\nDTEND:20261003T013000Z\r\nSUMMARY:Pizza dough: Seal it and rest\r\nDESCRIPTION:Rest over. Next: Seal the container and rest it at room tempera\r\n ture for 1 hour.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Seal it and rest\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:16f02c4617eae18c-poolish-rest-sealed@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261003T022500Z\r\nDTEND:20261003T023000Z\r\nSUMMARY:Pizza dough: Into the fridge\r\nDESCRIPTION:Rest over. Next: Put the sealed poolish in the fridge for 16 to\r\n  24 hours. Do not go past 24 hours.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Into the fridge\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:16f02c4617eae18c-poolish-fridge@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261004T022500Z\r\nDTEND:20261004T023000Z\r\nSUMMARY:Pizza dough: Poolish out of the fridge\r\nDESCRIPTION:Rest over. Next: Take the poolish out 1 hour before you mix. It\r\n  warms up while you wait.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Poolish out of the fridge\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:16f02c4617eae18c-poolish-warm@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261004T032500Z\r\nDTEND:20261004T033000Z\r\nSUMMARY:Pizza dough: Add the flours\r\nDESCRIPTION:Rest over. Next: Add the Manitoba flour and the 00 flour to the\r\n  poolish.\\n151 g manitoba (bread) flour\\, 101 g 00 flour (or all-purpose)\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Add the flours\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:16f02c4617eae18c-final-oil-rest@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261004T041500Z\r\nDTEND:20261004T042000Z\r\nSUMMARY:Pizza dough: Form a smooth ball\r\nDESCRIPTION:Rest over. Next: Slap the top and free the dough with a spatula\r\n . Form a smooth ball in a bowl and oil the top.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Form a smooth ball\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:16f02c4617eae18c-final-bulk@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261004T052000Z\r\nDTEND:20261004T052500Z\r\nSUMMARY:Pizza dough: Cut into balls\r\nDESCRIPTION:Rest over. Next: Cut the dough into balls of the weight shown f\r\n or your pizza size.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Cut into balls\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:16f02c4617eae18c-final-proof@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261004T070000Z\r\nDTEND:20261004T070500Z\r\nSUMMARY:Pizza dough: time to bake\r\nDESCRIPTION:Rest over. Time to bake.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Time to bake\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+     "parts": [
+      {
+       "endAt": 1790989800000,
+       "id": "poolish",
+       "minutes": 3,
+       "note": "Mix the poolish by hand.",
+       "startAt": 1790989620000,
+       "steps": [
+        "poolish-mix"
+       ],
+       "title": "Part 1: Poolish"
+      },
+      {
+       "endAt": 1791084300000,
+       "id": "rest-poolish",
+       "minutes": 1575,
+       "note": "On the counter, in the fridge, then out for 1 hr.",
+       "startAt": 1790989800000,
+       "steps": [
+        "poolish-rest-open",
+        "poolish-rest-sealed",
+        "poolish-fridge",
+        "poolish-warm"
+       ],
+       "title": "Part 2: Rest"
+      },
+      {
+       "endAt": 1791086400000,
+       "id": "make-dough",
+       "minutes": 35,
+       "note": "Flours, salt water, mix and work into a ball.",
+       "startAt": 1791084300000,
+       "steps": [
+        "final-flours",
+        "final-water",
+        "final-mix",
+        "final-work"
+       ],
+       "title": "Part 3: Make the final dough"
+      },
+      {
+       "endAt": 1791097200000,
+       "id": "rest-dough",
+       "minutes": 180,
+       "note": "Rest, shape, cut and prove until bake time.",
+       "startAt": 1791086400000,
+       "steps": [
+        "final-oil-rest",
+        "final-form",
+        "final-bulk",
+        "final-portion",
+        "final-proof"
+       ],
+       "title": "Part 4: Rest"
+      }
+     ],
+     "plan": {
+      "bakeAt": 1791097200000,
+      "ballGrams": 310,
+      "earliest": null,
+      "fridgeMinutes": 1440,
+      "request": {
+       "day": "2026-10-04",
+       "pizzas": 2,
+       "size": 14,
+       "time": "early"
+      },
+      "status": "ok",
+      "steps": [
+       {
+        "amounts": [
+         {
+          "grams": 100.8130081300813,
+          "group": "Poolish",
+          "id": "p-water",
+          "name": "Water"
+         },
+         {
+          "grams": 2.5203252032520322,
+          "group": "Poolish",
+          "id": "p-honey",
+          "name": "Honey"
+         },
+         {
+          "grams": 2.5203252032520322,
+          "group": "Poolish",
+          "id": "p-yeast",
+          "name": "Yeast"
+         },
+         {
+          "grams": 100.8130081300813,
+          "group": "Poolish",
+          "id": "p-flour",
+          "name": "00 flour"
+         }
+        ],
+        "doneAt": null,
+        "endAt": 1790989800000,
+        "id": "poolish-mix",
+        "instruction": "Mix the poolish ingredients by hand for 2 to 3 minutes. Stop when no dry flour is left.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1790989620000,
+        "title": "Mix the poolish",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1790990700000,
+        "id": "poolish-rest-open",
+        "instruction": "Leave the poolish uncovered for 15 minutes.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1790989800000,
+        "title": "Rest uncovered",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1790994300000,
+        "id": "poolish-rest-sealed",
+        "instruction": "Seal the container and rest it at room temperature for 1 hour.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1790990700000,
+        "title": "Seal it and rest",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1791080700000,
+        "id": "poolish-fridge",
+        "instruction": "Put the sealed poolish in the fridge for 16 to 24 hours. Do not go past 24 hours.",
+        "kind": "wait",
+        "long": true,
+        "startAt": 1790994300000,
+        "title": "Into the fridge",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1791084300000,
+        "id": "poolish-warm",
+        "instruction": "Take the poolish out 1 hour before you mix. It warms up while you wait.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1791080700000,
+        "title": "Poolish out of the fridge",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [
+         {
+          "grams": 151.21951219512195,
+          "group": "Final dough",
+          "id": "f-manitoba",
+          "name": "Manitoba (bread) flour"
+         },
+         {
+          "grams": 100.8130081300813,
+          "group": "Final dough",
+          "id": "f-flour",
+          "name": "00 flour (or all-purpose)"
+         }
+        ],
+        "doneAt": null,
+        "endAt": 1791084600000,
+        "id": "final-flours",
+        "instruction": "Add the Manitoba flour and the 00 flour to the poolish.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1791084300000,
+        "title": "Add the flours",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [
+         {
+          "grams": 151.21951219512195,
+          "group": "Final dough",
+          "id": "f-water",
+          "name": "Water"
+         },
+         {
+          "grams": 10.081300813008129,
+          "group": "Final dough",
+          "id": "f-salt",
+          "name": "Salt"
+         }
+        ],
+        "doneAt": null,
+        "endAt": 1791084900000,
+        "id": "final-water",
+        "instruction": "Stir the salt into the water, then pour it in a little at a time. Mix slowly after each part.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1791084600000,
+        "title": "Add the salt water slowly",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1791085800000,
+        "id": "final-mix",
+        "instruction": "Mix for 10 to 15 minutes, until the dough comes together.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1791084900000,
+        "title": "Mix the dough",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1791086400000,
+        "id": "final-work",
+        "instruction": "Work the dough on the counter until no lumps are left. Shape it into a ball.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1791085800000,
+        "title": "Work the dough into a ball",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1791087300000,
+        "id": "final-oil-rest",
+        "instruction": "Oil the work surface and set the dough on it. Rest it uncovered for 15 minutes.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1791086400000,
+        "title": "Oil the surface and rest",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1791087600000,
+        "id": "final-form",
+        "instruction": "Slap the top and free the dough with a spatula. Form a smooth ball in a bowl and oil the top.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1791087300000,
+        "title": "Form a smooth ball",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1791091200000,
+        "id": "final-bulk",
+        "instruction": "Cover the bowl with a towel. Rest it for 1 hour.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1791087600000,
+        "title": "Cover with a towel and rest",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1791091800000,
+        "id": "final-portion",
+        "instruction": "Cut the dough into balls of the weight shown for your pizza size.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1791091200000,
+        "title": "Cut into balls",
+        "usesBallWeight": true
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1791097200000,
+        "id": "final-proof",
+        "instruction": "Cover the balls and rest them for 1 to 2 hours before baking. The plan ends at bake time.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1791091800000,
+        "title": "Cover and rest",
+        "usesBallWeight": false
+       }
+      ],
+      "totalGrams": 620
+     },
+     "reminder": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Pizza Dough Planner//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:16f02c4617eae18c-start@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261003T010700Z\r\nDTEND:20261003T012200Z\r\nSUMMARY:Pizza dough: time to start\r\nDESCRIPTION:Open Pizza Dough Planner and start with: Mix the poolish.\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Pizza dough: start in 30 minutes.\r\nTRIGGER;RELATED=START:-PT30M\r\nEND:VALARM\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Time to start your pizza dough.\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+     "rest": [
+      "1 step until the rest",
+      "Resting",
+      "Resting",
+      "Resting until Sun 1:25 pm",
+      "Resting",
+      "4 steps until the rest",
+      "3 steps until the rest",
+      "2 steps until the rest",
+      "1 step until the rest",
+      "Resting",
+      "1 step until the rest",
+      "Resting",
+      "1 step until the rest",
+      "Resting"
+     ]
+    },
+    "ordinary/12x1/day7/lunch": {
+     "crumbs": [
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "now"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "next"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "done"
+       }
+      ]
+     ],
+     "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Pizza Dough Planner//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:3dbf041847e5b326-poolish-rest-open@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261123T195500Z\r\nDTEND:20261123T200000Z\r\nSUMMARY:Pizza dough: Seal it and rest\r\nDESCRIPTION:Rest over. Next: Seal the container and rest it at room tempera\r\n ture for 1 hour.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Seal it and rest\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:3dbf041847e5b326-poolish-rest-sealed@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261123T205500Z\r\nDTEND:20261123T210000Z\r\nSUMMARY:Pizza dough: Into the fridge\r\nDESCRIPTION:Rest over. Next: Put the sealed poolish in the fridge for 16 to\r\n  24 hours. Do not go past 24 hours.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Into the fridge\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:3dbf041847e5b326-poolish-fridge@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261124T205500Z\r\nDTEND:20261124T210000Z\r\nSUMMARY:Pizza dough: Poolish out of the fridge\r\nDESCRIPTION:Rest over. Next: Take the poolish out 1 hour before you mix. It\r\n  warms up while you wait.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Poolish out of the fridge\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:3dbf041847e5b326-poolish-warm@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261124T215500Z\r\nDTEND:20261124T220000Z\r\nSUMMARY:Pizza dough: Add the flours\r\nDESCRIPTION:Rest over. Next: Add the Manitoba flour and the 00 flour to the\r\n  poolish.\\n68 g manitoba (bread) flour\\, 46 g 00 flour (or all-purpose)\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Add the flours\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:3dbf041847e5b326-final-oil-rest@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261124T224500Z\r\nDTEND:20261124T225000Z\r\nSUMMARY:Pizza dough: Form a smooth ball\r\nDESCRIPTION:Rest over. Next: Slap the top and free the dough with a spatula\r\n . Form a smooth ball in a bowl and oil the top.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Form a smooth ball\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:3dbf041847e5b326-final-bulk@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261124T235000Z\r\nDTEND:20261124T235500Z\r\nSUMMARY:Pizza dough: Cut into balls\r\nDESCRIPTION:Rest over. Next: Cut the dough into balls of the weight shown f\r\n or your pizza size.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Cut into balls\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:3dbf041847e5b326-final-proof@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261125T013000Z\r\nDTEND:20261125T013500Z\r\nSUMMARY:Pizza dough: time to bake\r\nDESCRIPTION:Rest over. Time to bake.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Time to bake\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+     "parts": [
+      {
+       "endAt": 1795462800000,
+       "id": "poolish",
+       "minutes": 3,
+       "note": "Mix the poolish by hand.",
+       "startAt": 1795462620000,
+       "steps": [
+        "poolish-mix"
+       ],
+       "title": "Part 1: Poolish"
+      },
+      {
+       "endAt": 1795557300000,
+       "id": "rest-poolish",
+       "minutes": 1575,
+       "note": "On the counter, in the fridge, then out for 1 hr.",
+       "startAt": 1795462800000,
+       "steps": [
+        "poolish-rest-open",
+        "poolish-rest-sealed",
+        "poolish-fridge",
+        "poolish-warm"
+       ],
+       "title": "Part 2: Rest"
+      },
+      {
+       "endAt": 1795559400000,
+       "id": "make-dough",
+       "minutes": 35,
+       "note": "Flours, salt water, mix and work into a ball.",
+       "startAt": 1795557300000,
+       "steps": [
+        "final-flours",
+        "final-water",
+        "final-mix",
+        "final-work"
+       ],
+       "title": "Part 3: Make the final dough"
+      },
+      {
+       "endAt": 1795570200000,
+       "id": "rest-dough",
+       "minutes": 180,
+       "note": "Rest, shape, cut and prove until bake time.",
+       "startAt": 1795559400000,
+       "steps": [
+        "final-oil-rest",
+        "final-form",
+        "final-bulk",
+        "final-portion",
+        "final-proof"
+       ],
+       "title": "Part 4: Rest"
+      }
+     ],
+     "plan": {
+      "bakeAt": 1795570200000,
+      "ballGrams": 280,
+      "earliest": null,
+      "fridgeMinutes": 1440,
+      "request": {
+       "day": "2026-11-25",
+       "pizzas": 1,
+       "size": 12,
+       "time": "lunch"
+      },
+      "status": "ok",
+      "steps": [
+       {
+        "amounts": [
+         {
+          "grams": 45.52845528455284,
+          "group": "Poolish",
+          "id": "p-water",
+          "name": "Water"
+         },
+         {
+          "grams": 1.1382113821138211,
+          "group": "Poolish",
+          "id": "p-honey",
+          "name": "Honey"
+         },
+         {
+          "grams": 1.1382113821138211,
+          "group": "Poolish",
+          "id": "p-yeast",
+          "name": "Yeast"
+         },
+         {
+          "grams": 45.52845528455284,
+          "group": "Poolish",
+          "id": "p-flour",
+          "name": "00 flour"
+         }
+        ],
+        "doneAt": null,
+        "endAt": 1795462800000,
+        "id": "poolish-mix",
+        "instruction": "Mix the poolish ingredients by hand for 2 to 3 minutes. Stop when no dry flour is left.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795462620000,
+        "title": "Mix the poolish",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795463700000,
+        "id": "poolish-rest-open",
+        "instruction": "Leave the poolish uncovered for 15 minutes.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795462800000,
+        "title": "Rest uncovered",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795467300000,
+        "id": "poolish-rest-sealed",
+        "instruction": "Seal the container and rest it at room temperature for 1 hour.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795463700000,
+        "title": "Seal it and rest",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795553700000,
+        "id": "poolish-fridge",
+        "instruction": "Put the sealed poolish in the fridge for 16 to 24 hours. Do not go past 24 hours.",
+        "kind": "wait",
+        "long": true,
+        "startAt": 1795467300000,
+        "title": "Into the fridge",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795557300000,
+        "id": "poolish-warm",
+        "instruction": "Take the poolish out 1 hour before you mix. It warms up while you wait.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795553700000,
+        "title": "Poolish out of the fridge",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [
+         {
+          "grams": 68.29268292682927,
+          "group": "Final dough",
+          "id": "f-manitoba",
+          "name": "Manitoba (bread) flour"
+         },
+         {
+          "grams": 45.52845528455284,
+          "group": "Final dough",
+          "id": "f-flour",
+          "name": "00 flour (or all-purpose)"
+         }
+        ],
+        "doneAt": null,
+        "endAt": 1795557600000,
+        "id": "final-flours",
+        "instruction": "Add the Manitoba flour and the 00 flour to the poolish.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795557300000,
+        "title": "Add the flours",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [
+         {
+          "grams": 68.29268292682927,
+          "group": "Final dough",
+          "id": "f-water",
+          "name": "Water"
+         },
+         {
+          "grams": 4.5528455284552845,
+          "group": "Final dough",
+          "id": "f-salt",
+          "name": "Salt"
+         }
+        ],
+        "doneAt": null,
+        "endAt": 1795557900000,
+        "id": "final-water",
+        "instruction": "Stir the salt into the water, then pour it in a little at a time. Mix slowly after each part.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795557600000,
+        "title": "Add the salt water slowly",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795558800000,
+        "id": "final-mix",
+        "instruction": "Mix for 10 to 15 minutes, until the dough comes together.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795557900000,
+        "title": "Mix the dough",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795559400000,
+        "id": "final-work",
+        "instruction": "Work the dough on the counter until no lumps are left. Shape it into a ball.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795558800000,
+        "title": "Work the dough into a ball",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795560300000,
+        "id": "final-oil-rest",
+        "instruction": "Oil the work surface and set the dough on it. Rest it uncovered for 15 minutes.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795559400000,
+        "title": "Oil the surface and rest",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795560600000,
+        "id": "final-form",
+        "instruction": "Slap the top and free the dough with a spatula. Form a smooth ball in a bowl and oil the top.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795560300000,
+        "title": "Form a smooth ball",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795564200000,
+        "id": "final-bulk",
+        "instruction": "Cover the bowl with a towel. Rest it for 1 hour.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795560600000,
+        "title": "Cover with a towel and rest",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795564800000,
+        "id": "final-portion",
+        "instruction": "Cut the dough into balls of the weight shown for your pizza size.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795564200000,
+        "title": "Cut into balls",
+        "usesBallWeight": true
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795570200000,
+        "id": "final-proof",
+        "instruction": "Cover the balls and rest them for 1 to 2 hours before baking. The plan ends at bake time.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795564800000,
+        "title": "Cover and rest",
+        "usesBallWeight": false
+       }
+      ],
+      "totalGrams": 280
+     },
+     "reminder": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Pizza Dough Planner//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:3dbf041847e5b326-start@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261123T193700Z\r\nDTEND:20261123T195200Z\r\nSUMMARY:Pizza dough: time to start\r\nDESCRIPTION:Open Pizza Dough Planner and start with: Mix the poolish.\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Pizza dough: start in 30 minutes.\r\nTRIGGER;RELATED=START:-PT30M\r\nEND:VALARM\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Time to start your pizza dough.\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+     "rest": [
+      "1 step until the rest",
+      "Resting",
+      "Resting",
+      "Resting until Wed 7:55 am",
+      "Resting",
+      "4 steps until the rest",
+      "3 steps until the rest",
+      "2 steps until the rest",
+      "1 step until the rest",
+      "Resting",
+      "1 step until the rest",
+      "Resting",
+      "1 step until the rest",
+      "Resting"
+     ]
+    },
+    "ordinary/14x4/day3/dinner": {
+     "crumbs": [
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "now"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "next"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "now"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "next"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "now"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "next"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "now"
+       }
+      ],
+      [
+       {
+        "id": "poolish",
+        "label": "Poolish",
+        "state": "done"
+       },
+       {
+        "id": "rest-poolish",
+        "label": "Rest",
+        "state": "done"
+       },
+       {
+        "id": "make-dough",
+        "label": "Final dough",
+        "state": "done"
+       },
+       {
+        "id": "rest-dough",
+        "label": "Final rest",
+        "state": "done"
+       }
+      ]
+     ],
+     "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Pizza Dough Planner//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:19334a6260b045a0-poolish-rest-open@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261120T025500Z\r\nDTEND:20261120T030000Z\r\nSUMMARY:Pizza dough: Seal it and rest\r\nDESCRIPTION:Rest over. Next: Seal the container and rest it at room tempera\r\n ture for 1 hour.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Seal it and rest\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:19334a6260b045a0-poolish-rest-sealed@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261120T035500Z\r\nDTEND:20261120T040000Z\r\nSUMMARY:Pizza dough: Into the fridge\r\nDESCRIPTION:Rest over. Next: Put the sealed poolish in the fridge for 16 to\r\n  24 hours. Do not go past 24 hours.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Into the fridge\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:19334a6260b045a0-poolish-fridge@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261121T035500Z\r\nDTEND:20261121T040000Z\r\nSUMMARY:Pizza dough: Poolish out of the fridge\r\nDESCRIPTION:Rest over. Next: Take the poolish out 1 hour before you mix. It\r\n  warms up while you wait.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Poolish out of the fridge\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:19334a6260b045a0-poolish-warm@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261121T045500Z\r\nDTEND:20261121T050000Z\r\nSUMMARY:Pizza dough: Add the flours\r\nDESCRIPTION:Rest over. Next: Add the Manitoba flour and the 00 flour to the\r\n  poolish.\\n302 g manitoba (bread) flour\\, 202 g 00 flour (or all-purpose)\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Add the flours\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:19334a6260b045a0-final-oil-rest@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261121T054500Z\r\nDTEND:20261121T055000Z\r\nSUMMARY:Pizza dough: Form a smooth ball\r\nDESCRIPTION:Rest over. Next: Slap the top and free the dough with a spatula\r\n . Form a smooth ball in a bowl and oil the top.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Form a smooth ball\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:19334a6260b045a0-final-bulk@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261121T065000Z\r\nDTEND:20261121T065500Z\r\nSUMMARY:Pizza dough: Cut into balls\r\nDESCRIPTION:Rest over. Next: Cut the dough into balls of the weight shown f\r\n or your pizza size.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Cut into balls\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:19334a6260b045a0-final-proof@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261121T083000Z\r\nDTEND:20261121T083500Z\r\nSUMMARY:Pizza dough: time to bake\r\nDESCRIPTION:Rest over. Time to bake.\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Time to bake\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+     "parts": [
+      {
+       "endAt": 1795142400000,
+       "id": "poolish",
+       "minutes": 3,
+       "note": "Mix the poolish by hand.",
+       "startAt": 1795142220000,
+       "steps": [
+        "poolish-mix"
+       ],
+       "title": "Part 1: Poolish"
+      },
+      {
+       "endAt": 1795236900000,
+       "id": "rest-poolish",
+       "minutes": 1575,
+       "note": "On the counter, in the fridge, then out for 1 hr.",
+       "startAt": 1795142400000,
+       "steps": [
+        "poolish-rest-open",
+        "poolish-rest-sealed",
+        "poolish-fridge",
+        "poolish-warm"
+       ],
+       "title": "Part 2: Rest"
+      },
+      {
+       "endAt": 1795239000000,
+       "id": "make-dough",
+       "minutes": 35,
+       "note": "Flours, salt water, mix and work into a ball.",
+       "startAt": 1795236900000,
+       "steps": [
+        "final-flours",
+        "final-water",
+        "final-mix",
+        "final-work"
+       ],
+       "title": "Part 3: Make the final dough"
+      },
+      {
+       "endAt": 1795249800000,
+       "id": "rest-dough",
+       "minutes": 180,
+       "note": "Rest, shape, cut and prove until bake time.",
+       "startAt": 1795239000000,
+       "steps": [
+        "final-oil-rest",
+        "final-form",
+        "final-bulk",
+        "final-portion",
+        "final-proof"
+       ],
+       "title": "Part 4: Rest"
+      }
+     ],
+     "plan": {
+      "bakeAt": 1795249800000,
+      "ballGrams": 310,
+      "earliest": null,
+      "fridgeMinutes": 1440,
+      "request": {
+       "day": "2026-11-21",
+       "pizzas": 4,
+       "size": 14,
+       "time": "dinner"
+      },
+      "status": "ok",
+      "steps": [
+       {
+        "amounts": [
+         {
+          "grams": 201.6260162601626,
+          "group": "Poolish",
+          "id": "p-water",
+          "name": "Water"
+         },
+         {
+          "grams": 5.0406504065040645,
+          "group": "Poolish",
+          "id": "p-honey",
+          "name": "Honey"
+         },
+         {
+          "grams": 5.0406504065040645,
+          "group": "Poolish",
+          "id": "p-yeast",
+          "name": "Yeast"
+         },
+         {
+          "grams": 201.6260162601626,
+          "group": "Poolish",
+          "id": "p-flour",
+          "name": "00 flour"
+         }
+        ],
+        "doneAt": null,
+        "endAt": 1795142400000,
+        "id": "poolish-mix",
+        "instruction": "Mix the poolish ingredients by hand for 2 to 3 minutes. Stop when no dry flour is left.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795142220000,
+        "title": "Mix the poolish",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795143300000,
+        "id": "poolish-rest-open",
+        "instruction": "Leave the poolish uncovered for 15 minutes.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795142400000,
+        "title": "Rest uncovered",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795146900000,
+        "id": "poolish-rest-sealed",
+        "instruction": "Seal the container and rest it at room temperature for 1 hour.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795143300000,
+        "title": "Seal it and rest",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795233300000,
+        "id": "poolish-fridge",
+        "instruction": "Put the sealed poolish in the fridge for 16 to 24 hours. Do not go past 24 hours.",
+        "kind": "wait",
+        "long": true,
+        "startAt": 1795146900000,
+        "title": "Into the fridge",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795236900000,
+        "id": "poolish-warm",
+        "instruction": "Take the poolish out 1 hour before you mix. It warms up while you wait.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795233300000,
+        "title": "Poolish out of the fridge",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [
+         {
+          "grams": 302.4390243902439,
+          "group": "Final dough",
+          "id": "f-manitoba",
+          "name": "Manitoba (bread) flour"
+         },
+         {
+          "grams": 201.6260162601626,
+          "group": "Final dough",
+          "id": "f-flour",
+          "name": "00 flour (or all-purpose)"
+         }
+        ],
+        "doneAt": null,
+        "endAt": 1795237200000,
+        "id": "final-flours",
+        "instruction": "Add the Manitoba flour and the 00 flour to the poolish.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795236900000,
+        "title": "Add the flours",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [
+         {
+          "grams": 302.4390243902439,
+          "group": "Final dough",
+          "id": "f-water",
+          "name": "Water"
+         },
+         {
+          "grams": 20.162601626016258,
+          "group": "Final dough",
+          "id": "f-salt",
+          "name": "Salt"
+         }
+        ],
+        "doneAt": null,
+        "endAt": 1795237500000,
+        "id": "final-water",
+        "instruction": "Stir the salt into the water, then pour it in a little at a time. Mix slowly after each part.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795237200000,
+        "title": "Add the salt water slowly",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795238400000,
+        "id": "final-mix",
+        "instruction": "Mix for 10 to 15 minutes, until the dough comes together.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795237500000,
+        "title": "Mix the dough",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795239000000,
+        "id": "final-work",
+        "instruction": "Work the dough on the counter until no lumps are left. Shape it into a ball.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795238400000,
+        "title": "Work the dough into a ball",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795239900000,
+        "id": "final-oil-rest",
+        "instruction": "Oil the work surface and set the dough on it. Rest it uncovered for 15 minutes.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795239000000,
+        "title": "Oil the surface and rest",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795240200000,
+        "id": "final-form",
+        "instruction": "Slap the top and free the dough with a spatula. Form a smooth ball in a bowl and oil the top.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795239900000,
+        "title": "Form a smooth ball",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795243800000,
+        "id": "final-bulk",
+        "instruction": "Cover the bowl with a towel. Rest it for 1 hour.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795240200000,
+        "title": "Cover with a towel and rest",
+        "usesBallWeight": false
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795244400000,
+        "id": "final-portion",
+        "instruction": "Cut the dough into balls of the weight shown for your pizza size.",
+        "kind": "active",
+        "long": false,
+        "startAt": 1795243800000,
+        "title": "Cut into balls",
+        "usesBallWeight": true
+       },
+       {
+        "amounts": [],
+        "doneAt": null,
+        "endAt": 1795249800000,
+        "id": "final-proof",
+        "instruction": "Cover the balls and rest them for 1 to 2 hours before baking. The plan ends at bake time.",
+        "kind": "wait",
+        "long": false,
+        "startAt": 1795244400000,
+        "title": "Cover and rest",
+        "usesBallWeight": false
+       }
+      ],
+      "totalGrams": 1240
+     },
+     "reminder": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Pizza Dough Planner//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:19334a6260b045a0-start@pizza-dough-planner\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261120T023700Z\r\nDTEND:20261120T025200Z\r\nSUMMARY:Pizza dough: time to start\r\nDESCRIPTION:Open Pizza Dough Planner and start with: Mix the poolish.\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Pizza dough: start in 30 minutes.\r\nTRIGGER;RELATED=START:-PT30M\r\nEND:VALARM\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Time to start your pizza dough.\r\nTRIGGER;RELATED=START:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+     "rest": [
+      "1 step until the rest",
+      "Resting",
+      "Resting",
+      "Resting until Sat 2:55 pm",
+      "Resting",
+      "4 steps until the rest",
+      "3 steps until the rest",
+      "2 steps until the rest",
+      "1 step until the rest",
+      "Resting",
+      "1 step until the rest",
+      "Resting",
+      "1 step until the rest",
+      "Resting"
+     ]
+    }
+   }
+  }
+ ]
 }

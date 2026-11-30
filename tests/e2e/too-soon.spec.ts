@@ -33,7 +33,9 @@ test('scenario 3: Saturday lunch shows the earliest time and a button, never an 
   await expect(page.locator('[data-screen="schedule"]')).toBeVisible();
   await expect(page.locator('.banner')).toHaveCount(0);
   await expect(page.getByText('Ready to bake Sat 6:00 pm')).toBeVisible();
-  await expect(page.locator('li.tl-item').first().locator('.clock')).toHaveText('6:07 pm');
+  // Spec 009: about 24 hours to the bake fits a 1086 or 1087-minute fridge, so the first step starts within the
+  // minute (FR-002): 6:00 pm, or 6:01 pm once the running fake clock is past 18:00:00 (was 6:07 pm).
+  await expect(page.locator('li.tl-item').first().locator('.clock')).toHaveText(/^6:0[01] pm$/);
 });
 
 test('the plan screen warns before making the plan, and labels the unworkable time tile', async ({ page }) => {

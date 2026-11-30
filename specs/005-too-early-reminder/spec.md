@@ -7,6 +7,8 @@
 **Status**: Draft
 
 > **Superseded in part by spec 006 (2026-11-20, constitution 2.0.0):** FR-003 (the note now reads "This dough takes about 24 hours, so starting now would leave it resting too long. Come back on <weekday> at <time> to start. Do you want a calendar reminder?"), FR-003a (the line is now a warning with an icon), FR-012 (AA contrast in the one light theme). See `specs/006-kitchen-simplification/spec.md`.
+>
+> **Superseded in part by spec 009 (2026-11-30):** a too-early plan now uses the 24-hour fridge, so it starts 29 hr 53 min before the bake: the independent test's "Come back on Friday at 7:37 pm" is now 1:37 pm. The too-early threshold (30 hr 23 min) is unchanged. See `specs/009-longest-fridge-rest/spec.md`.
 
 **Input**: User description: "When a user sets a day and time that is further away than the preparation takes, including the rests, the app should tell them it's too early, you need to come back at ..., do you want me to add a calendar notification? If the user says yes, the app adds a calendar notification. First calculate the min and max preparation time for the dough including the rests and the fridge rest."
 
