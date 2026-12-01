@@ -121,6 +121,12 @@ Decisions were made without asking the owner; the notable ones are marked **(own
   recomputed from the elapsed deadline, so a manual clock change keeps the real elapsed time (spec
   edge case). Time-zone changes need nothing (instants are UTC). After a force-stop the OS drops
   the alarms; the app re-registers them and shows any missed rest on next open.
+- **Amended in T077 (2026-12-02)**: on `TIME_SET` the alarm is set again at its stored wall-clock
+  time, not moved to keep the elapsed time: the app shows and counts down to that wall-clock time,
+  so moving the alarm would make the app and the alarm disagree, and quickstart.md tests alarms by
+  moving the emulator clock to their end. A past alarm after `TIME_SET` rings at once (the phone
+  delivers it); after a restart or update it is missed. `TIMEZONE_CHANGED` only posts the countdown
+  again. The elapsed deadline and boot count are still stored and kept current.
 - **Rationale**: covers Story 7 and the edge cases with the standard broadcasts.
 - **Alternatives**: direct-boot aware storage to ring before first unlock (adds complexity for a
   rare case; can be added if testers hit it).

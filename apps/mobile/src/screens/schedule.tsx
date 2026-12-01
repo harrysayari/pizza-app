@@ -14,6 +14,7 @@ import { Icon } from '../components/icons';
 import { TooSoon } from '../components/too-soon';
 import { useNow } from '../hooks/use-now';
 import { changeChoices, chooseEarliest, openSteps, toggleTick } from '../store/actions/plan';
+import { remakePlan } from '../store/actions/restore';
 import type { StepDeps } from '../store/actions/steps';
 import { planOf } from '../store/state';
 import { useAppState } from '../store/store';
@@ -60,7 +61,7 @@ export function ScheduleScreen({ deps }: { deps: StepDeps }) {
       </Text>
       <Ingredients plan={plan} ticked={state.ticked} onToggle={(id) => toggleTick(deps, id)} />
 
-      <TooSoon plan={plan} now={now} onUse={() => chooseEarliest(deps)} />
+      <TooSoon plan={plan} now={now} onUse={() => void remakePlan(deps, chooseEarliest)} />
       <View style={styles.headingRow}>
         <Text accessibilityRole="header" style={styles.h2}>
           Your steps

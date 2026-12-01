@@ -6,13 +6,14 @@ import { AppState, Linking } from 'react-native';
 import type { DoughAlarm } from '../../modules/dough-alarm';
 import type { Clock } from '../platform/clock';
 import { drainJournal, openLink } from '../store/actions/journal';
+import { restoreOnOpen } from '../store/actions/restore';
 import type { Store } from '../store/store';
 
 export function useAlarmJournal(store: Store, alarm: DoughAlarm, clock: Clock): void {
   useEffect(() => {
     const deps = { store, alarm, clock };
     let live = true;
-    void drainJournal(deps);
+    void restoreOnOpen(deps); // Story 7: the journal, then the running rest's alarm again
     void Linking.getInitialURL().then((url) => {
       if (live && url) void openLink(deps, url);
     });

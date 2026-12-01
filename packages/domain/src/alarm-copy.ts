@@ -74,6 +74,12 @@ export function alarmText(plan: Plan, index: number): AlarmText {
   return { title: step.rest.endText, body: next === undefined ? READY_TO_BAKE : `Next: ${next.nextText ?? ''}.` };
 }
 
+/** The missed notice's first part (FR-034): "Uncovered rest is over (12 minutes ago)." */
+export function missedTitle(title: string, alarmAt: Instant, now: Instant): string {
+  const minutes = Math.max(1, Math.floor((now - alarmAt) / MINUTE_MS));
+  return `${title.replace(/\.$/, '')} (${formatSpokenDuration(minutes)} ago).`;
+}
+
 /**
  * FR-018: nothing while the ready time is within 5 minutes of the plan; otherwise the new clock
  * time and the difference, counted in the whole minutes the clock shows.

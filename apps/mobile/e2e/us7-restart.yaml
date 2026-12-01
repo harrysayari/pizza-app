@@ -1,0 +1,68 @@
+# Spec 008 T079 (quickstart Story 7 rows that Maestro can script): the app reopens on the same step
+# with its countdown after being swiped away and after a force stop (FR-032; on open it sets the
+# rest's alarm again, FR-033); New plan cancels everything (FR-035).
+# By hand (Maestro cannot restart the phone): start the fridge rest, `adb reboot`, do not open the
+# app, move the clock to its end: the alarm rings. Start a 15-minute rest, power the emulator off,
+# move past the end, boot: the missed notification shows at once. After this flow's force stop and
+# after New plan, check `adb shell dumpsys alarm | grep -A3 au.com.designandinspire.doughplanner`:
+# one alarm-clock alarm after the reopen, none after New plan.
+appId: au.com.designandinspire.doughplanner
+---
+- launchApp:
+    clearState: true
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Tomorrow.*"
+- tapOn: "Dinner.*"
+- scrollUntilVisible:
+    element:
+      text: "Make my plan"
+    direction: DOWN
+- tapOn:
+    text: "Use .*"
+    optional: true
+- tapOn:
+    text: "Make my plan"
+    optional: true
+- assertVisible: "Your schedule"
+- scrollUntilVisible:
+    element:
+      text: "Start step-by-step"
+    direction: DOWN
+- tapOn: "Start step-by-step"
+# Story 5 explains the permissions once; Story 6 asks first while it is too early to start.
+- tapOn:
+    text: "Allow"
+    optional: true
+- tapOn:
+    text: "Start anyway"
+    optional: true
+- assertVisible: "Mix the poolish"
+- tapOn: "Done"
+- assertVisible: "Rest uncovered"
+
+# Row: the app swiped away and opened again: the same step, still counting down.
+- pressKey: Home
+- killApp
+- launchApp
+- assertVisible: "Rest uncovered"
+- assertVisible: "1[45]:\\d\\d"
+- assertVisible: "Rest is over early"
+- assertVisible: "Next: seal it and rest 1 hour\\."
+
+# Row: force-stopped (the phone drops the app's alarms); opening it shows the same running rest and
+# sets its alarm again (check with dumpsys alarm, see above).
+- stopApp
+- launchApp
+- assertVisible: "Rest uncovered"
+- assertVisible: "1[45]:\\d\\d"
+
+# Row: New plan, confirmed: back to the first question; no alarm and no notification of the app remain.
+- scrollUntilVisible:
+    element:
+      text: "New plan"
+    direction: DOWN
+- tapOn: "New plan"
+- tapOn: "Start a new plan"
+- assertVisible: "What size are you making?"
+- assertNotVisible: "Rest uncovered"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alarmText, formatDayWords, formatSpokenDuration, restScreenSentence } from '../src/alarm-copy';
+import { alarmText, formatDayWords, formatSpokenDuration, missedTitle, restScreenSentence } from '../src/alarm-copy';
 import { POOLISH } from '../src/recipes';
 import { buildPlan } from '../src/schedule';
 import { SAMPLE } from './helpers/sample-recipe';
@@ -117,5 +117,15 @@ describe('alarmText', () => {
 
   it('refuses an active step', () => {
     expect(() => alarmText(plan, idx('final-flours'))).toThrow(/final-flours/);
+  });
+});
+
+describe('missedTitle', () => {
+  // Story 7 (FR-034): the missed notice's first part, the same words the module writes (AlarmWords).
+  it('drops the full stop and says how long ago, in whole minutes, at least 1', () => {
+    const end = at(19, 18, 15);
+    expect(missedTitle('Uncovered rest is over.', end, end + 12 * MIN + 59_000)).toBe('Uncovered rest is over (12 minutes ago).');
+    expect(missedTitle('The dough has risen.', end, end + 80 * MIN)).toBe('The dough has risen (1 hour 20 minutes ago).');
+    expect(missedTitle('Uncovered rest is over.', end, end + 10_000)).toBe('Uncovered rest is over (1 minute ago).');
   });
 });
