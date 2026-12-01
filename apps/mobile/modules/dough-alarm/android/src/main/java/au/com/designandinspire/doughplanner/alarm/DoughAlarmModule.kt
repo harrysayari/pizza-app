@@ -39,6 +39,12 @@ class ChainRecord : Record {
   @Field val ranged: Boolean = false
 }
 
+class ReminderRecord : Record {
+  @Field val id: String = ""
+  @Field val at: Double = 0.0
+  @Field val text: String = ""
+}
+
 class DoughAlarmModule : Module() {
   private val context: Context get() = requireNotNull(appContext.reactContext) { "no React context" }
 
@@ -79,8 +85,16 @@ class DoughAlarmModule : Module() {
 
     AsyncFunction("cancelRest") { AlarmScheduler(context).cancel() }
 
+    // Story 6 (T072, FR-030): the too-early reminders.
+    AsyncFunction("scheduleReminders") { items: List<ReminderRecord> ->
+      Reminders(context).schedule(items.map { Reminder(it.id, it.at.toLong(), it.text) })
+    }
+
+    AsyncFunction("cancelReminders") { Reminders(context).cancel() }
+
     AsyncFunction("cancelAll") {
       AlarmScheduler(context).cancel()
+      Reminders(context).cancel()
       InAppRinger.stop()
       Store(context).cancelAll()
     }

@@ -1,0 +1,68 @@
+# Spec 008 T074 (quickstart Story 6, FR-029 to FR-031): plan Saturday dinner on Sunday morning; the
+# app says it is too early and when to come back, Remind me sets the two reminders, the reminder
+# opens the schedule, and Start step-by-step asks first. Written, not yet run.
+#
+# Set the phone to Sunday 15 November 2026, 10:00 am, Australia/Sydney, before running this flow
+# (automatic time off, then `adb shell cmd alarm set-time 1794697200000`). Since spec 009 the
+# come-back time is Friday 1:37 pm (29 hr 53 min before the bake), not the 7:37 pm in the spec's
+# example. Maestro cannot move the clock itself, so the runner stops at each CLOCK line.
+appId: au.com.designandinspire.doughplanner
+---
+- launchApp:
+    clearState: true
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Sat"
+- tapOn: "Dinner.*"
+# The "when" question: one warning line, Make my plan still enabled.
+- assertVisible: "Too early to start now: come back on Friday at 1:37 pm\\."
+- scrollUntilVisible:
+    element:
+      text: "Make my plan"
+    direction: DOWN
+- tapOn: "Make my plan"
+# The schedule note, under the bake time.
+- assertVisible: "Ready to bake Sat 7:30 pm"
+- assertVisible: "Too early to start"
+- assertVisible: "This dough takes about 30 hours, so starting now would leave it resting too long\\. Come back on Friday at 1:37 pm to start\\. Do you want a reminder\\?"
+- tapOn: "Remind me"
+# First Remind me: the phone asks to allow notifications (Story 5 shows its explanation first).
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- runFlow:
+    when:
+      visible: "Allow.*notifications.*"
+    commands:
+      - tapOn: "Allow"
+- assertVisible: "Reminder set"
+- assertVisible: "Come back on Friday at 1:37 pm to start your dough\\."
+# Start step-by-step asks first; Not yet changes nothing.
+- scrollUntilVisible:
+    element:
+      text: "Start step-by-step"
+    direction: DOWN
+- tapOn: "Start step-by-step"
+- assertVisible: "It is too early to start\\. Start anyway\\?"
+- assertVisible: "Come back on Friday at 1:37 pm for the best dough\\."
+- tapOn: "Not yet"
+- assertVisible: "Start step-by-step"
+# Leave the schedule (Back opens the "when" question), so the reminder visibly brings it back.
+- pressKey: Back
+- pressKey: Home
+# CLOCK: Friday 20 November 2026, 1:07 pm (`adb shell cmd alarm set-time 1795140420000`).
+- swipe:
+    start: 50%, 0%
+    end: 50%, 60%
+- assertVisible: "Pizza dough: start in 30 minutes\\."
+- pressKey: Back
+# CLOCK: Friday 20 November 2026, 1:37 pm (`adb shell cmd alarm set-time 1795142220000`).
+- swipe:
+    start: 50%, 0%
+    end: 50%, 60%
+- assertVisible: "Time to start your pizza dough\\."
+- tapOn: "Time to start your pizza dough\\."
+- assertVisible: "Your schedule"
+- assertNotVisible: "Too early to start"

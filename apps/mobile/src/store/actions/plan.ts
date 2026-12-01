@@ -8,14 +8,18 @@ import { DEFAULT_RECIPE } from '@pizza/domain/recipes';
 import { buildPlan, formatClock, type Plan, type Request } from '@pizza/domain/schedule';
 import { localDateOf, type Instant } from '@pizza/domain/time';
 import { nextSlide as slideAfter, prevSlide as slideBefore, sanitizeDraft, type Draft } from '@pizza/domain/wizard';
+import type { DoughAlarm } from '../../../modules/dough-alarm';
 import type { Clock } from '../../platform/clock';
 import type { AppState, WizardState } from '../state';
 import type { Store } from '../store';
+import { dropStaleReminder } from './reminder';
 import { startSteps, type StepDeps } from './steps';
 
 export interface PlanDeps {
   store: Store;
   clock: Clock;
+  /** With the module, making a different plan cancels the old plan's reminders (FR-030). */
+  alarm?: DoughAlarm;
 }
 
 export interface OfferedDay {
@@ -99,7 +103,7 @@ export function earliest(now: Instant): EarliestReady {
 }
 
 /**
- * Spec 005 (Story 6 seam): when the answers give a bake further away than the longest preparation, the
+ * Spec 005: when the answers give a bake further away than the longest preparation, the
  * instant to come back (the first step of the plan they would give). Null when incomplete or not too early.
  * Story 6 shows it as the too-early line on the "when" question and the note on the schedule.
  */
@@ -127,7 +131,7 @@ export function prevSlide({ store }: PlanDeps): void {
  * happens while incomplete or too soon. Making it again (after Change choices) keeps the steps done and
  * a running rest, and clears the ticks only when the size or the count changed (spec 003 FR-022).
  */
-export function makePlan({ store, clock }: PlanDeps): void {
+export function makePlan({ store, clock, alarm }: PlanDeps): void {
   const now = clock.now();
   const state = store.getState();
   const d = currentDraft(state, now);
@@ -144,6 +148,7 @@ export function makePlan({ store, clock }: PlanDeps): void {
       wizard: { slide: 1 },
     };
   });
+  if (alarm !== undefined) void dropStaleReminder({ store, clock, alarm });
 }
 
 /** The too-soon banner's one tap: the earliest day and time, then Make my plan (spec 001 FR-013). */
@@ -181,7 +186,7 @@ export function toggleTick({ store }: PlanDeps, id: string): void {
 
 /**
  * Start step-by-step: the first step on a fresh plan; with steps under way, the step the cook was on
- * (the web opens the first step not done). Story 6 adds the too-early question before a first start.
+ * (the web opens the first step not done). The schedule asks the too-early question first (Story 6).
  */
 export function openSteps(deps: StepDeps): void {
   if (deps.store.getState().progress === undefined) startSteps(deps);

@@ -106,6 +106,8 @@ it('opens a part to show its steps with times, amounts and badges', async () => 
 it('Start step-by-step opens the first step', async () => {
   const { store } = await renderApp(MORNING, saved(SAT_DINNER, MORNING));
   await fireEvent.press(button('Start step-by-step'));
+  // Wednesday morning is too early for Saturday dinner, so it asks first (Story 6, FR-031).
+  await fireEvent.press(button('Start anyway'));
   expect(store.getState().screen).toBe('steps');
   expect(store.getState().progress).toEqual({ current: 0, doneAt: {} });
   expect(header('Mix the poolish')).toBeTruthy();

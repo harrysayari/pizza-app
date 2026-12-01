@@ -23,6 +23,9 @@ object Channels {
   /** Quiet: between the two rings, and the notice left when nobody stopped the alarm. */
   const val MISSED = "rest-missed"
 
+  /** Story 6: the two too-early reminders to come back and start the dough. */
+  const val REMINDER = "start-reminder"
+
   private val VIBRATION = longArrayOf(0, 600, 400, 600)
 
   fun ensure(context: Context) {
@@ -56,6 +59,10 @@ object Channels {
       enableVibration(false)
       lockscreenVisibility = Notification.VISIBILITY_PUBLIC
     }
-    nm.createNotificationChannels(listOf(alarm, alert, countdown, missed))
+    val reminder = NotificationChannel(REMINDER, "Reminders to start your dough", NotificationManager.IMPORTANCE_HIGH).apply {
+      description = "When a bake is too far away to start now: when to come back and start."
+      lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+    }
+    nm.createNotificationChannels(listOf(alarm, alert, countdown, missed, reminder))
   }
 }
