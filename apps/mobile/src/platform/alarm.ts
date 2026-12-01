@@ -1,7 +1,7 @@
 // Spec 008 T031: the only way the app reaches the dough-alarm module. Every method the native side
 // does not have yet (or a build without the module) resolves quietly: no permissions, nothing set,
 // an empty journal. Tests replace this file with tests/__mocks__/alarm.ts.
-import native, { type DoughAlarm, type Permissions } from '../../modules/dough-alarm';
+import native, { type DoughAlarm, type JournalEntry, type Permissions } from '../../modules/dough-alarm';
 
 const NONE: Permissions = { notifications: 'not-asked', exactAlarms: false, fullScreen: false };
 
@@ -31,9 +31,10 @@ export const alarm: DoughAlarm = {
   cancelAll: call('cancelAll', undefined),
   readJournal: call('readJournal', []),
   clearJournal: call('clearJournal', undefined),
+  // The module sends each new journal entry as its "onJournal" event (T052).
   addJournalListener(cb) {
-    const fn = native?.addJournalListener;
-    if (typeof fn !== 'function') return { remove() {} };
-    return (fn as DoughAlarm['addJournalListener'])(cb);
+    const emitter = native as { addListener?: (event: string, l: (e: JournalEntry) => void) => { remove(): void } } | null;
+    if (typeof emitter?.addListener !== 'function') return { remove() {} };
+    return emitter.addListener('onJournal', cb);
   },
 };

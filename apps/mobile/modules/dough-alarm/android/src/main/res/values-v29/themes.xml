@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spec 008 T049: Android 10 and later must not darken the light alarm screen by itself. -->
+<resources>
+  <style name="Theme.DoughAlarm.Alarm" parent="Base.Theme.DoughAlarm.Alarm">
+    <item name="android:forceDarkAllowed">false</item>
+    <item name="android:windowLightNavigationBar">true</item>
+  </style>
+</resources>

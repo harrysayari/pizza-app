@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spec 008 contracts/alarm-copy.md: the alarm screen's buttons. -->
+<resources>
+  <string name="alarm_done">Done</string>
+  <string name="alarm_snooze">5 more minutes</string>
+  <string name="alarm_open">Open</string>
+</resources>

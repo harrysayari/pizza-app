@@ -9,10 +9,12 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
+import java.lang.ref.WeakReference
 
 // Spec 008: the dough-alarm module (contracts/alarm-module.md). Story 1 (T040): permissions read,
 // scheduleRest, cancelRest, cancelAll, and ringing while the app is on screen. Story 2 adds the
-// ring cycle, the alarm screen, Done and 5 more minutes on the alarm, the countdown and the journal.
+// ring cycle, the alarm screen, Done and 5 more minutes on the alarm, the countdown and the journal
+// (T050 snooze, T052 readJournal, clearJournal and the "onJournal" event behind addJournalListener).
 
 class RestRecord : Record {
   @Field val stepId: String = ""
@@ -43,6 +45,12 @@ class DoughAlarmModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("DoughAlarm")
 
+    Events(JOURNAL_EVENT)
+
+    OnCreate { current = WeakReference(this@DoughAlarmModule) }
+
+    OnDestroy { if (current?.get() === this@DoughAlarmModule) current = null }
+
     AsyncFunction("getPermissions") { permissions(context) }
 
     AsyncFunction("scheduleRest") { rest: RestRecord, chain: List<ChainRecord> ->
@@ -61,6 +69,14 @@ class DoughAlarmModule : Module() {
       }
     }
 
+    AsyncFunction("snooze") { stepId: String ->
+      try {
+        AlarmActions(context).snooze(stepId).toDouble()
+      } catch (e: AlarmError) {
+        throw CodedException(e.code, e.message, null)
+      }
+    }
+
     AsyncFunction("cancelRest") { AlarmScheduler(context).cancel() }
 
     AsyncFunction("cancelAll") {
@@ -71,10 +87,29 @@ class DoughAlarmModule : Module() {
 
     AsyncFunction("ringInApp") { InAppRinger.start(context) }
 
-    AsyncFunction("stopRing") { InAppRinger.stop() }
+    AsyncFunction("stopRing") {
+      InAppRinger.stop()
+      RingCycle(context).silence()
+    }
+
+    AsyncFunction("readJournal") { afterSeq: Double -> Store(context).readJournal(afterSeq.toLong()).map(::entryMap) }
+
+    AsyncFunction("clearJournal") { uptoSeq: Double -> Store(context).clearJournal(uptoSeq.toLong()) }
   }
 
   companion object {
+    const val JOURNAL_EVENT = "onJournal"
+
+    /** The module while the app's JavaScript runs; receivers tell it about new journal entries. */
+    @Volatile
+    private var current: WeakReference<DoughAlarmModule>? = null
+
+    fun entryMap(e: JournalEntry): Map<String, Any?> {
+      val m = mutableMapOf<String, Any?>("seq" to e.seq.toDouble(), "type" to e.type, "stepId" to e.stepId, "at" to e.at.toDouble())
+      if (e.alarmAt != null) m["alarmAt"] = e.alarmAt.toDouble()
+      return m
+    }
+
     fun permissions(context: Context): Map<String, Any> {
       val notificationsOn = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
       val asked = Build.VERSION.SDK_INT < 33 ||
@@ -87,7 +122,13 @@ class DoughAlarmModule : Module() {
       )
     }
 
-    /** Story 2 (T052) tells the running app; until then the app reads the journal when opened. */
-    fun journalChanged(@Suppress("UNUSED_PARAMETER") context: Context) = Unit
+    /** Tells the running app (addJournalListener); a closed app reads the journal when opened. */
+    fun journalChanged(entry: JournalEntry) {
+      try {
+        current?.get()?.sendEvent(JOURNAL_EVENT, entryMap(entry))
+      } catch (_: Exception) {
+        // The JavaScript side went away; it reads the journal when it starts again.
+      }
+    }
   }
 }

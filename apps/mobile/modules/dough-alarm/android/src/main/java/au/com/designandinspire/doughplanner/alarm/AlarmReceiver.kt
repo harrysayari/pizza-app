@@ -4,16 +4,18 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-// Spec 008 T040: receives the rest alarm. For now it records that the rest's time came (journal
-// "rang") so the app shows it when opened; Story 2 (T048) makes it ring over the lock screen.
+// Spec 008 T040, T048: the module's alarms. The rest's alarm starts the ring cycle (RingCycle.kt),
+// whose steps come back here, as does the countdown's midnight refresh.
 class AlarmReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
-    if (intent.action != ACTION_ALARM) return
-    val store = Store(context)
-    val rest = store.scheduledRest ?: return
-    store.scheduledRest = rest.copy(phase = Phase.RINGING)
-    store.appendJournal("rang", rest.stepId, System.currentTimeMillis())
-    DoughAlarmModule.journalChanged(context)
+    when (intent.action) {
+      ACTION_ALARM -> RingCycle(context).ring()
+      RingCycle.ACTION_STEP -> {
+        val stepId = intent.getStringExtra(RingCycle.EXTRA_STEP_ID) ?: return
+        RingCycle(context).step(stepId, intent.getLongExtra(RingCycle.EXTRA_BASE, 0L))
+      }
+      Countdown.ACTION_REFRESH -> Countdown(context).refresh()
+    }
   }
 
   companion object {

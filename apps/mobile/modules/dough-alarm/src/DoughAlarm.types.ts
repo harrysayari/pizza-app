@@ -9,7 +9,7 @@ export interface RestAlarm {
   title: string;
   /** "Next: seal it and rest 1 hour." or "Your dough is ready to bake." */
   body: string;
-  /** Ongoing notification line. */
+  /** The countdown notification's title: the step's title, e.g. "Rest uncovered". */
   countdownText: string;
   /** True: the alarm offers Done, which starts chain[0]. */
   nextIsRest: boolean;

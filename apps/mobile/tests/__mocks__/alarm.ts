@@ -50,8 +50,15 @@ export const alarm = {
   scheduleReminders: record('scheduleReminders', () => undefined),
   cancelReminders: record('cancelReminders', () => undefined),
   cancelAll: record('cancelAll', () => undefined),
-  readJournal: record('readJournal', () => journal),
-  clearJournal: record('clearJournal', () => undefined),
+  readJournal: (...args: unknown[]) => {
+    calls.push({ method: 'readJournal', args });
+    return Promise.resolve(journal.filter((e) => e.seq > (args[0] as number)));
+  },
+  clearJournal: (...args: unknown[]) => {
+    calls.push({ method: 'clearJournal', args });
+    journal = journal.filter((e) => e.seq > (args[0] as number));
+    return Promise.resolve();
+  },
   addJournalListener(cb: (e: JournalEntry) => void) {
     calls.push({ method: 'addJournalListener', args: [] });
     listeners.add(cb);

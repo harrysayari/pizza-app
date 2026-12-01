@@ -12,6 +12,7 @@ import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react
 import { clearSavedData, goBack, startNewPlan, type Deps } from './actions';
 import { Button } from './components/button';
 import { Footer } from './components/footer';
+import { useAlarmJournal } from './hooks/use-alarm-journal';
 import { onBack } from './platform/back';
 import { systemClock, type Clock } from './platform/clock';
 import { devicePersistence } from './store/persistence';
@@ -58,6 +59,7 @@ export function AppShell({ deps, clock }: AppProps) {
   const state = useAppState(store, (s) => s);
   const insets = useSafeAreaInsets();
   useEffect(() => onBack(() => goBack(store)), [store]);
+  useAlarmJournal(store, deps.alarm, clock); // Story 2: the alarm's journal and links
   return (
     <View style={styles.root}>
       <ScrollView

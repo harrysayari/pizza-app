@@ -27,6 +27,7 @@ data class RestRequest(
 // Spec 008 T040 (research R4): one rest alarm at a time. With exact alarms allowed it is an
 // alarm-clock alarm (exempt from Doze and battery savers, shown like the clock app's), whose
 // show-intent opens the app on the step; without, an inexact alarm that still fires while idle.
+// Story 2: scheduling also stops any ringing and posts the lock-screen countdown (Countdown.kt).
 class AlarmScheduler(
   private val context: Context,
   private val store: Store = Store(context),
@@ -34,14 +35,15 @@ class AlarmScheduler(
 ) {
   private val alarmManager = context.getSystemService(AlarmManager::class.java)
 
-  fun canScheduleExact(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+  fun canScheduleExact(): Boolean = canScheduleExact(context)
 
-  /** Replaces any previous rest alarm and chain. */
+  /** Replaces any previous rest alarm, its ringing and chain; posts the countdown (research R11). */
   fun schedule(rest: RestRequest, chain: List<ChainLink>) {
     if (rest.alarmAt < rest.startedAt) throw AlarmError("E_INVALID", "alarmAt is before startedAt")
     if (chain.any { it.minMs > it.maxMs || it.minMs < 0 }) throw AlarmError("E_INVALID", "a chained rest has minMs > maxMs")
     alarmManager.cancel(operation())
-    store.scheduledRest = ScheduledRest(
+    RingCycle(context, store, now).silence()
+    val scheduled = ScheduledRest(
       stepId = rest.stepId,
       startedAt = rest.startedAt,
       alarmAt = rest.alarmAt,
@@ -54,8 +56,10 @@ class AlarmScheduler(
       snoozeMaxAt = rest.snoozeMaxAt,
       phase = Phase.WAITING,
     )
+    store.scheduledRest = scheduled
     store.chain = chain
     setAlarm(rest.stepId, rest.alarmAt)
+    Countdown(context, store, now).post(scheduled)
   }
 
   /** Sets the stored rest's alarm again (after boot or a clock change, or a snooze). */
@@ -67,9 +71,11 @@ class AlarmScheduler(
     }
   }
 
-  /** The alarm, the stored rest and its chain. The journal stays. */
+  /** The alarm, its ringing, the countdown, the stored rest and its chain. The journal stays. */
   fun cancel() {
     alarmManager.cancel(operation())
+    RingCycle(context, store, now).silence()
+    Countdown(context, store, now).cancel()
     store.scheduledRest = null
     store.chain = emptyList()
   }
@@ -93,6 +99,9 @@ class AlarmScheduler(
   companion object {
     private const val REQUEST_ALARM = 1
     private const val REQUEST_SHOW = 2
+
+    fun canScheduleExact(context: Context): Boolean =
+      Build.VERSION.SDK_INT < Build.VERSION_CODES.S || context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
     /** contracts/deep-links.md: opens the app on the step. */
     fun stepIntent(context: Context, stepId: String): Intent =

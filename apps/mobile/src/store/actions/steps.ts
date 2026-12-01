@@ -18,7 +18,8 @@ export interface StepDeps {
 
 export const UNDO_MS = 60_000;
 
-/** What the alarm and the countdown notification say for the rest at `index`. */
+/** What the alarm and the countdown notification say for the rest at `index`. The countdown's
+ * line is the step's title (contracts/alarm-copy.md: title the step, text what is next). */
 export function restAlarmFor(plan: Plan, index: number, running: Running): { rest: RestAlarm; chain: ChainedRest[] } {
   const rule = restAlarmRule(plan, index);
   const text = alarmText(plan, index);
@@ -28,7 +29,7 @@ export function restAlarmFor(plan: Plan, index: number, running: Running): { res
     startedAt: running.startedAt,
     alarmAt: running.alarmAt,
     ...text,
-    countdownText: text.body,
+    countdownText: plan.steps[index]!.title,
     nextIsRest,
   };
   if (rule.ranged) rest.snoozeMaxAt = running.startedAt + rule.maxMs;
@@ -36,7 +37,7 @@ export function restAlarmFor(plan: Plan, index: number, running: Running): { res
     ...r,
     title,
     body,
-    countdownText: body,
+    countdownText: plan.steps.find((s) => s.id === r.stepId)!.title,
     nextIsRest: n,
   }));
   return { rest, chain };
