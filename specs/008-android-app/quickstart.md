@@ -50,7 +50,7 @@ Move the emulator clock with `adb root && adb shell date <MMDDhhmmYYYY.ss>` (or
 | 2 | Tap Done on that alarm | Ringing stops; a new alarm is set for 1 hour later; the countdown notification shows the sealed rest; open the app: it is on "Seal it and rest", running |
 | 2 | Let an alarm ring untouched | It stops after 2 min, rings again 5 min later for 2 min, then leaves "… (<n> minutes ago). …" |
 | 3 | Tap Done on "Mix the poolish" 25 min late (move the clock first) | Later alarms follow FR-015 to FR-017; no ready-time message |
-| 3 | Put the poolish in the fridge 3 hours late | "Your dough will now be ready at <time>, 30 min later than planned." |
+| 3 | Put the poolish in the fridge 3 hours late (a plan with an 18-hour fridge rest) | "Your dough will now be ready at <time>, 30 minutes later than planned." |
 | 4 | Make 14", 4 pizzas, Saturday, Dinner at a fixed clock in the web app and the app | Same amounts, step times, titles and part headings |
 | 5 | Fresh install (`adb shell pm clear <id>`), Start step-by-step, Not now | Steps open; the step screen shows the "none" message and Turn on alerts |
 | 5 | `adb shell cmd appops set <id> SCHEDULE_EXACT_ALARM deny`, start a rest | The "alerts" message and Turn on alarms, which opens the alarm setting |

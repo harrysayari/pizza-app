@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alarmText, formatDayWords, formatSpokenDuration, readyMessage, restScreenSentence } from '../src/alarm-copy';
+import { alarmText, formatDayWords, formatSpokenDuration, restScreenSentence } from '../src/alarm-copy';
 import { POOLISH } from '../src/recipes';
 import { buildPlan } from '../src/schedule';
 import { SAMPLE } from './helpers/sample-recipe';
@@ -117,11 +117,5 @@ describe('alarmText', () => {
 
   it('refuses an active step', () => {
     expect(() => alarmText(plan, idx('final-flours'))).toThrow(/final-flours/);
-  });
-});
-
-describe('readyMessage', () => {
-  it('is a stub until Story 3', () => {
-    expect(readyMessage()).toBeNull();
   });
 });

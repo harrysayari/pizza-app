@@ -6,6 +6,7 @@ import { LONG_WAIT_OVER_MINUTES, type RecipeStep } from './recipe';
 import { formatClock, type Plan } from './schedule';
 import { localDateOf, type Instant } from './time';
 import type { AlertLevel } from './alarm-timing';
+import type { ReadyEstimate } from './estimate';
 
 const MINUTE_MS = 60_000;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
@@ -73,7 +74,13 @@ export function alarmText(plan: Plan, index: number): AlarmText {
   return { title: step.rest.endText, body: next === undefined ? READY_TO_BAKE : `Next: ${next.nextText ?? ''}.` };
 }
 
-/** Story 3 fills this in (FR-018); until then there is never a message. */
-export function readyMessage(): string | null {
-  return null;
+/**
+ * FR-018: nothing while the ready time is within 5 minutes of the plan; otherwise the new clock
+ * time and the difference, counted in the whole minutes the clock shows.
+ */
+export function readyMessage(estimate: Pick<ReadyEstimate, 'readyAt'>, plan: Pick<Plan, 'bakeAt'>): string | null {
+  if (Math.abs(estimate.readyAt - plan.bakeAt) < 5 * MINUTE_MS) return null;
+  const diff = Math.floor(estimate.readyAt / MINUTE_MS) - Math.floor(plan.bakeAt / MINUTE_MS);
+  const way = diff > 0 ? 'later' : 'earlier';
+  return `Your dough will now be ready at ${formatClock(estimate.readyAt)}, ${formatSpokenDuration(Math.abs(diff))} ${way} than planned.`;
 }
