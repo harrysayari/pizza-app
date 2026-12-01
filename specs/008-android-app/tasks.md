@@ -165,14 +165,14 @@ the sealed rest without opening the app; opening the app shows "Seal it and rest
 re-estimated from actual Done times; a message appears only when it moves by 5 minutes or more.
 
 **Independent test**: quickstart Story 3 rows: Done 25 min late on "Mix the poolish" shows no
-message; the fridge started 3 hours late shows "Your dough will now be ready at <time>, 30 min
+message; the fridge started 3 hours late shows "Your dough will now be ready at <time>, 30 minutes
 later than planned."
 
-- [ ] T054 [P] [US3] Write `packages/domain/tests/ready-estimate.test.ts`: `estimateReadyWithAlarms(plan, progress, now)` from actual Done times, the running rest's `alarmAt` plus snoozes, the rule applied to each later rest assuming planned active lengths; `readyMessage` null when `|readyAt − bakeAt| < 5 min`, otherwise "Your dough will now be ready at <clock>, <difference> later than planned." or "… earlier than planned." (FR-018, SC-004); the web's `estimateReady` is unchanged
-- [ ] T055 [P] [US3] Write `apps/mobile/tests/ready-message.test.tsx`: after each Done and snooze the steps screen shows the message only when `readyMessage` returns text, and hides it again when the estimate returns within 5 minutes
-- [ ] T056 [US3] Implement `estimateReadyWithAlarms` and `readyMessage` in `packages/domain/src/alarm-copy.ts` and `packages/domain/src/alarm-timing.ts` (T054 passes)
-- [ ] T057 [US3] Show the ready-time message on `apps/mobile/src/screens/steps.tsx`, recomputed after Done, snooze and journal replay (T055 passes)
-- [ ] T058 [US3] Write and run the Maestro flow `apps/mobile/e2e/us3-running-late.yaml` (quickstart Story 3 rows, clock moved with `adb`)
+- [X] T054 [P] [US3] Write `packages/domain/tests/ready-estimate.test.ts`: `estimateReadyWithAlarms(plan, progress, now)` from actual Done times, the running rest's `alarmAt` plus snoozes, the rule applied to each later rest assuming planned active lengths; `readyMessage` null when `|readyAt − bakeAt| < 5 min`, otherwise "Your dough will now be ready at <clock>, <difference> later than planned." or "… earlier than planned." (FR-018, SC-004); the web's `estimateReady` is unchanged. *The difference is spelled out with `formatSpokenDuration` ("30 minutes", not the spec story's "30 min"), per contracts/alarm-copy.md; it counts the whole minutes the clock shows. The engine's progress input is its own `ProgressSoFar` type; the running rest's `alarmAt` already includes every snooze, and the step on screen never ends before `now`. SC-004 is covered on an 18-hour and a longest (spec 009) fridge.*
+- [X] T055 [P] [US3] Write `apps/mobile/tests/ready-message.test.tsx`: after each Done and snooze the steps screen shows the message only when `readyMessage` returns text, and hides it again when the estimate returns within 5 minutes
+- [X] T056 [US3] Implement `estimateReadyWithAlarms` and `readyMessage` in `packages/domain/src/alarm-copy.ts` and `packages/domain/src/alarm-timing.ts` (T054 passes)
+- [X] T057 [US3] Show the ready-time message on `apps/mobile/src/screens/steps.tsx`, recomputed after Done, snooze and journal replay (T055 passes)
+- [ ] T058 [US3] Write and run the Maestro flow `apps/mobile/e2e/us3-running-late.yaml` (quickstart Story 3 rows, clock moved with `adb`) *Written, not run: Maestro cannot move the clock, so the flow marks each CLOCK step; the second row needs an 18-hour fridge plan, since the sample plan's longest fridge absorbs 3 hours.*
 
 ---
 

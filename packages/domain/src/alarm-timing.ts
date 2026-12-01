@@ -3,6 +3,7 @@
 // (constitution XI). The Android module evaluates only `alarmAt` for chained rests (research R7).
 
 import { alarmText, type AlarmText } from './alarm-copy';
+import type { ReadyEstimate } from './estimate';
 import type { Plan } from './schedule';
 import type { Instant } from './time';
 
@@ -48,6 +49,38 @@ export function restAlarmRule(plan: Plan, index: number): RestAlarmRule {
 export function alarmAt(rule: RestAlarmRule, startedAt: Instant): Instant {
   const aim = rule.target ?? startedAt + rule.minMs;
   return Math.min(startedAt + rule.maxMs, Math.max(startedAt + rule.minMs, aim));
+}
+
+/** What the ready estimate needs of the cook's progress (the app's saved progress fits it). */
+export interface ProgressSoFar {
+  /** Index of the step on screen; the steps before it are done. */
+  current: number;
+  doneAt: Readonly<Record<string, Instant>>;
+  /** The rest on screen while it runs; `alarmAt` already includes every "5 more minutes". */
+  running?: { startedAt: Instant; alarmAt: Instant };
+}
+
+/**
+ * The ready time from what really happened (data-model.md §1.4, FR-018): the step on screen ends
+ * at its running alarm or after its planned length from the last Done (never before `now`); each
+ * later rest ends where its alarm rule puts it, each later active step after its planned length.
+ */
+export function estimateReadyWithAlarms(plan: Plan, progress: ProgressSoFar, now: Instant): ReadyEstimate {
+  const steps = plan.steps;
+  const i = progress.current;
+  const planned = (j: number): number => steps[j]!.endAt - steps[j]!.startAt;
+  let end: Instant;
+  if (i >= steps.length) {
+    end = progress.doneAt[steps[steps.length - 1]!.id] ?? plan.bakeAt;
+  } else {
+    const start = (i > 0 ? progress.doneAt[steps[i - 1]!.id] : undefined) ?? steps[i]!.startAt;
+    const own = steps[i]!.kind === 'wait' ? (progress.running?.alarmAt ?? alarmAt(restAlarmRule(plan, i), start)) : start + planned(i);
+    end = Math.max(own, now);
+    for (let j = i + 1; j < steps.length; j++) {
+      end = steps[j]!.kind === 'wait' ? alarmAt(restAlarmRule(plan, j), end) : end + planned(j);
+    }
+  }
+  return { readyAt: end, minutesBehind: Math.round((end - plan.bakeAt) / MINUTE_MS) };
 }
 
 /** One rest the native module may start by itself when Done is tapped on the previous alarm. */

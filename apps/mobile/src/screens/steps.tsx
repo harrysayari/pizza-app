@@ -1,9 +1,11 @@
 // Spec 008 T041: one step per screen (FR-007). Done opens the next step; a rest there is already
 // running, says what to do and when it rings (FR-009), counts down or names its end (FR-010), and
 // rings in the app if it ends on screen (FR-025). Undo for 60 s (FR-012), Back one step asking
-// first after that (FR-013), 5 more minutes on ranged rests that rang (FR-011). No pause.
-import { alarmText, restScreenSentence } from '@pizza/domain/alarm-copy';
-import { alertLevel, type AlertLevel } from '@pizza/domain/alarm-timing';
+// first after that (FR-013), 5 more minutes on ranged rests that rang (FR-011). No pause. The
+// ready-time message (FR-018) is worked out from the state on every render, so it follows Done,
+// 5 more minutes and anything the alarm journal replays.
+import { alarmText, readyMessage, restScreenSentence } from '@pizza/domain/alarm-copy';
+import { alertLevel, estimateReadyWithAlarms, type AlertLevel } from '@pizza/domain/alarm-timing';
 import { formatGrams } from '@pizza/domain/amounts';
 import { progressCrumbs, restLabel } from '@pizza/domain/progress';
 import { formatClock } from '@pizza/domain/schedule';
@@ -29,7 +31,7 @@ import {
 } from '../store/actions/steps';
 import { planOf } from '../store/state';
 import { useAppState } from '../store/store';
-import { colors, spacing, type } from '../theme/tokens';
+import { colors, radius, spacing, type } from '../theme/tokens';
 
 export function StepsScreen({ deps }: { deps: StepDeps }) {
   const { store, clock, alarm } = deps;
@@ -80,6 +82,7 @@ export function StepsScreen({ deps }: { deps: StepDeps }) {
   const recipeStep = plan.recipe.steps[index]!;
   const isRest = step.kind === 'wait';
   const timer = running ? { state: over ? ('finished' as const) : ('running' as const), remainingMs: running.alarmAt - now } : null;
+  const lateness = readyMessage(estimateReadyWithAlarms(plan, progress, now), plan);
   const instruction = step.usesBallWeight ? `${step.instruction} Each ball weighs ${plan.ballGrams} g.` : step.instruction;
 
   const onBack = async () => {
@@ -89,6 +92,11 @@ export function StepsScreen({ deps }: { deps: StepDeps }) {
   return (
     <View style={styles.stack}>
       <ProgressDots crumbs={progressCrumbs(plan, index)} />
+      {lateness !== null && (
+        <Text accessibilityLiveRegion="polite" style={styles.ready}>
+          {lateness}
+        </Text>
+      )}
       <Text style={styles.label}>{restLabel(plan, index, timer)}</Text>
       <Text accessibilityRole="header" style={styles.title}>
         {step.title}
@@ -153,6 +161,13 @@ function BackSheet({ visible, question, onClose, deps }: { visible: boolean; que
 
 const styles = StyleSheet.create({
   stack: { gap: spacing.space4 },
+  ready: {
+    ...type.body,
+    color: colors.semolinaText,
+    backgroundColor: colors.semolinaSoft,
+    borderRadius: radius.radiusMd,
+    padding: spacing.space3,
+  },
   label: { ...type.eyebrow, color: colors.inkMuted, textAlign: 'center' },
   title: { ...type.h1, color: colors.ink },
   text: { ...type.bodyLg, color: colors.ink },
