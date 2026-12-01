@@ -1,0 +1,164 @@
+// Spec 008 T041: one step per screen (FR-007). Done opens the next step; a rest there is already
+// running, says what to do and when it rings (FR-009), counts down or names its end (FR-010), and
+// rings in the app if it ends on screen (FR-025). Undo for 60 s (FR-012), Back one step asking
+// first after that (FR-013), 5 more minutes on ranged rests that rang (FR-011). No pause.
+import { alarmText, restScreenSentence } from '@pizza/domain/alarm-copy';
+import { alertLevel, type AlertLevel } from '@pizza/domain/alarm-timing';
+import { formatGrams } from '@pizza/domain/amounts';
+import { progressCrumbs, restLabel } from '@pizza/domain/progress';
+import { formatClock } from '@pizza/domain/schedule';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { Button } from '../components/button';
+import { ConfirmSheet } from '../components/confirm-sheet';
+import { Countdown } from '../components/countdown';
+import { ProgressDots } from '../components/progress-dots';
+import { useNow } from '../hooks/use-now';
+import {
+  backOneStep,
+  backQuestion,
+  canUndo,
+  confirmBack,
+  done,
+  markRang,
+  moreMinutes,
+  restOverEarly,
+  snoozeOffered,
+  undo,
+  type StepDeps,
+} from '../store/actions/steps';
+import { planOf } from '../store/state';
+import { useAppState } from '../store/store';
+import { colors, spacing, type } from '../theme/tokens';
+
+export function StepsScreen({ deps }: { deps: StepDeps }) {
+  const { store, clock, alarm } = deps;
+  const state = useAppState(store, (s) => s);
+  const now = useNow(clock);
+  const [level, setLevel] = useState<AlertLevel>('full');
+  const [asking, setAsking] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void alarm.getPermissions().then((p) => live && setLevel(alertLevel(p)));
+    return () => {
+      live = false;
+    };
+  }, [alarm]);
+
+  const plan = planOf(state, now);
+  const progress = state.progress;
+  const running = progress?.running;
+  const over = running !== undefined && now >= running.alarmAt;
+
+  useEffect(() => {
+    if (over && running?.rangAt === undefined) {
+      void markRang(deps);
+      AccessibilityInfo.announceForAccessibility('The rest is over.');
+    }
+  }, [over, running?.rangAt, deps]);
+
+  if (plan === null || progress === undefined) return null;
+  const index = progress.current;
+  const total = plan.steps.length;
+
+  if (index >= total) {
+    return (
+      <View style={styles.stack}>
+        <ProgressDots crumbs={progressCrumbs(plan, total)} />
+        <Text accessibilityRole="header" style={styles.title}>
+          Your dough is ready
+        </Text>
+        <Text style={styles.text}>{`All ${total} steps are done. Bake at ${formatClock(plan.bakeAt)}.`}</Text>
+        <Button label="Back one step" onPress={() => setAsking(true)} />
+        <BackSheet visible={asking} question={backQuestion(plan, state)} onClose={() => setAsking(false)} deps={deps} />
+      </View>
+    );
+  }
+
+  const step = plan.steps[index]!;
+  const recipeStep = plan.recipe.steps[index]!;
+  const isRest = step.kind === 'wait';
+  const timer = running ? { state: over ? ('finished' as const) : ('running' as const), remainingMs: running.alarmAt - now } : null;
+  const instruction = step.usesBallWeight ? `${step.instruction} Each ball weighs ${plan.ballGrams} g.` : step.instruction;
+
+  const onBack = async () => {
+    if ((await backOneStep(deps)) === 'ask') setAsking(true);
+  };
+
+  return (
+    <View style={styles.stack}>
+      <ProgressDots crumbs={progressCrumbs(plan, index)} />
+      <Text style={styles.label}>{restLabel(plan, index, timer)}</Text>
+      <Text accessibilityRole="header" style={styles.title}>
+        {step.title}
+      </Text>
+
+      {isRest && running !== undefined ? (
+        <>
+          {over ? (
+            <Text style={styles.over}>{alarmText(plan, index).title}</Text>
+          ) : (
+            <>
+              <Text style={styles.text}>{restScreenSentence(recipeStep, running.alarmAt, now, level)}</Text>
+              <Countdown startedAt={running.startedAt} alarmAt={running.alarmAt} now={now} />
+            </>
+          )}
+          <Text style={styles.next}>{alarmText(plan, index).body}</Text>
+        </>
+      ) : (
+        <>
+          <Text style={styles.text}>{instruction}</Text>
+          {step.amounts.length > 0 && (
+            <View style={styles.amounts}>
+              {step.amounts.map((a) => (
+                <Text key={a.id} style={styles.amount}>{`${formatGrams(a.grams)} ${a.name.toLowerCase()}`}</Text>
+              ))}
+            </View>
+          )}
+        </>
+      )}
+
+      <View style={styles.actions}>
+        {isRest && !over ? (
+          <Button label="Rest is over early" onPress={() => void restOverEarly(deps)} />
+        ) : (
+          <Button kind="primary" label="Done" onPress={() => void done(deps)} />
+        )}
+        {snoozeOffered(plan, state) && <Button label="5 more minutes" onPress={() => void moreMinutes(deps)} />}
+        {canUndo(state, now) && <Button label="Undo" onPress={() => void undo(deps)} />}
+        {index > 0 && !canUndo(state, now) && <Button label="Back one step" onPress={() => void onBack()} />}
+      </View>
+      <BackSheet visible={asking} question={backQuestion(plan, state)} onClose={() => setAsking(false)} deps={deps} />
+    </View>
+  );
+}
+
+function BackSheet({ visible, question, onClose, deps }: { visible: boolean; question: string; onClose: () => void; deps: StepDeps }) {
+  return (
+    <ConfirmSheet
+      visible={visible}
+      title="Back one step"
+      text={question}
+      confirmLabel="Go back"
+      cancelLabel="Stay"
+      onConfirm={() => {
+        onClose();
+        void confirmBack(deps);
+      }}
+      onCancel={onClose}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  stack: { gap: spacing.space4 },
+  label: { ...type.eyebrow, color: colors.inkMuted, textAlign: 'center' },
+  title: { ...type.h1, color: colors.ink },
+  text: { ...type.bodyLg, color: colors.ink },
+  over: { ...type.h2, color: colors.tomato },
+  next: { ...type.bodyLg, fontFamily: type.label.fontFamily, color: colors.ink },
+  amounts: { gap: spacing.space1 },
+  amount: { ...type.amount, color: colors.ink },
+  actions: { gap: spacing.tapGap, marginTop: spacing.space2 },
+});

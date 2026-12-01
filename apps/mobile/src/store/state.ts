@@ -39,8 +39,8 @@ export interface Progress {
   /** Step index on screen. */
   current: number;
   doneAt: Record<string, Instant>;
-  /** Done time + 60 s. */
-  undo?: { stepId: string; until: Instant };
+  /** Done time + 60 s. `restore`: the rest's timer when the step undone was a running rest. */
+  undo?: { stepId: string; until: Instant; restore?: Running };
   running?: Running;
 }
 
@@ -106,6 +106,15 @@ function readPlan(v: unknown): SavedPlan | undefined {
   return v.recipe === undefined ? plan : { recipe: v.recipe, ...plan };
 }
 
+function readRunning(r: unknown, stepId: string): Running | undefined {
+  if (!isObject(r) || r.stepId !== stepId || !isInstant(r.startedAt) || !isInstant(r.alarmAt) || !isInt(r.snoozes)) {
+    return undefined;
+  }
+  const running: Running = { stepId, startedAt: r.startedAt, alarmAt: r.alarmAt, snoozes: r.snoozes };
+  if (isInstant(r.rangAt)) running.rangAt = r.rangAt;
+  return running;
+}
+
 function readProgress(v: unknown, plan: Plan, now: Instant): Progress | undefined {
   if (!isObject(v) || !isInt(v.current) || v.current < 0 || v.current >= plan.steps.length || !isObject(v.doneAt)) {
     return undefined;
@@ -118,21 +127,14 @@ function readProgress(v: unknown, plan: Plan, now: Instant): Progress | undefine
   const u = v.undo;
   if (isObject(u) && isString(u.stepId) && ids.has(u.stepId) && isInstant(u.until) && u.until >= now) {
     progress.undo = { stepId: u.stepId, until: u.until };
+    const restore = readRunning(u.restore, u.stepId);
+    if (restore !== undefined) progress.undo.restore = restore;
   }
 
-  const r = v.running;
   const onScreen = plan.steps[v.current]!;
-  if (
-    isObject(r) &&
-    r.stepId === onScreen.id &&
-    onScreen.kind === 'wait' &&
-    isInstant(r.startedAt) &&
-    isInstant(r.alarmAt) &&
-    isInt(r.snoozes)
-  ) {
-    const running: Running = { stepId: onScreen.id, startedAt: r.startedAt, alarmAt: r.alarmAt, snoozes: r.snoozes };
-    if (isInstant(r.rangAt)) running.rangAt = r.rangAt;
-    progress.running = running;
+  if (onScreen.kind === 'wait') {
+    const running = readRunning(v.running, onScreen.id);
+    if (running !== undefined) progress.running = running;
   }
   return progress;
 }

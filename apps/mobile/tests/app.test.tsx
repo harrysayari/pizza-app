@@ -69,6 +69,11 @@ it('opens the screen the cook left', async () => {
   expect(screen.getByRole('header', { name: 'Add the flours' })).toBeTruthy();
 });
 
+it('offers the sample plan only in builds that ask for it', async () => {
+  await start();
+  expect(screen.queryByRole('button', { name: 'Try a sample plan' })).toBeNull();
+});
+
 it('opens the wizard on the slide the cook left', async () => {
   await start({ ...freshState(), wizard: { slide: 2, size: 16 } });
   expect(screen.getByRole('header', { name: 'How many pizzas?' })).toBeTruthy();

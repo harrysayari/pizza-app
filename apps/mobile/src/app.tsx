@@ -1,8 +1,8 @@
 // Spec 008 T034: the app shell. It reads the saved state once, renders the current screen from
 // state.screen (no navigation library), handles Android's back action and ends every screen with
 // the footer. The fonts are built in by the expo-font plugin (app.json), so nothing loads first.
-// The screens are placeholders until their stories (US1 steps, US4 wizard and schedule, US5
-// permissions) replace them.
+// The steps screen is Story 1's; the others are placeholders until their stories (US4 wizard and
+// schedule, US5 permissions) replace them.
 import { SLIDE_TITLES } from '@pizza/domain/wizard';
 import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
@@ -10,11 +10,14 @@ import { useEffect, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { clearSavedData, goBack, startNewPlan, type Deps } from './actions';
+import { Button } from './components/button';
 import { Footer } from './components/footer';
 import { onBack } from './platform/back';
 import { systemClock, type Clock } from './platform/clock';
 import { devicePersistence } from './store/persistence';
-import { planOf, type AppState } from './store/state';
+import { loadSamplePlan, SAMPLE_PLAN_ENABLED } from './sample-plan';
+import { StepsScreen } from './screens/steps';
+import type { AppState } from './store/state';
 import { createStore, useAppState } from './store/store';
 import { colors, spacing, type } from './theme/tokens';
 
@@ -31,17 +34,20 @@ function Heading({ children }: { children: string }) {
   );
 }
 
-function CurrentScreen({ state, clock }: { state: AppState; clock: Clock }) {
+function CurrentScreen({ state, deps, clock }: { state: AppState; deps: Deps; clock: Clock }) {
+  const stepDeps = { store: deps.store, alarm: deps.alarm, clock };
   switch (state.screen) {
     case 'wizard':
-      return <Heading>{SLIDE_TITLES[state.wizard.slide - 1]!}</Heading>;
+      return (
+        <View style={styles.placeholder}>
+          <Heading>{SLIDE_TITLES[state.wizard.slide - 1]!}</Heading>
+          {SAMPLE_PLAN_ENABLED && <Button kind="primary" label="Try a sample plan" onPress={() => loadSamplePlan(stepDeps)} />}
+        </View>
+      );
     case 'schedule':
       return <Heading>Your plan</Heading>;
-    case 'steps': {
-      const plan = planOf(state, clock.now());
-      const step = plan?.steps[state.progress?.current ?? 0];
-      return <Heading>{step?.title ?? 'Your plan'}</Heading>;
-    }
+    case 'steps':
+      return <StepsScreen deps={stepDeps} />;
     case 'permissions':
       return <Heading>Alarms and alerts</Heading>;
   }
@@ -61,7 +67,7 @@ export function AppShell({ deps, clock }: AppProps) {
         ]}
       >
         <View style={styles.screen}>
-          <CurrentScreen state={state} clock={clock} />
+          <CurrentScreen state={state} deps={deps} clock={clock} />
         </View>
         <Footer
           hasPlan={state.plan !== undefined}
@@ -97,5 +103,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surfaceGround },
   content: { flexGrow: 1, paddingHorizontal: spacing.space4 },
   screen: { flexGrow: 1, justifyContent: 'center', minHeight: 320 },
+  placeholder: { gap: spacing.space6 },
   question: { ...type.question, color: colors.ink, textAlign: 'center' },
 });

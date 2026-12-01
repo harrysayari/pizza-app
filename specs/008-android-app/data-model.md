@@ -87,7 +87,8 @@ AppState {
   progress?: {
     current: number                 # step index on screen
     doneAt: Record<stepId, Instant>
-    undo?: { stepId, until: Instant }              # until = Done time + 60 s
+    undo?: { stepId, until: Instant, restore?: Running }  # until = Done time + 60 s; restore = the
+                                   # rest's timer when the step undone was a running rest (T039)
     running?: {
       stepId, startedAt: Instant, alarmAt: Instant,
       snoozes: number, rangAt?: Instant

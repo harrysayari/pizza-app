@@ -1,0 +1,18 @@
+# Spec 008 T037 (quickstart Story 1): Done starts the rest with its sentence and countdown; Undo
+# goes back. Needs a build made with EXPO_PUBLIC_SAMPLE_PLAN=1 (until Story 4's wizard).
+# The alarm itself is checked with `adb shell dumpsys alarm` (one alarm-clock alarm, none after Undo).
+appId: au.com.designandinspire.doughplanner
+---
+- launchApp:
+    clearState: true
+- tapOn: "Try a sample plan"
+- assertVisible: "Mix the poolish"
+- tapOn: "Done"
+- assertVisible: "Rest uncovered"
+- assertVisible: "Leave it uncovered at room temperature\\..*"
+- assertVisible: "1[45]:\\d\\d"
+- assertVisible: "Next: seal it and rest 1 hour\\."
+- assertVisible: "Rest is over early"
+- tapOn: "Undo"
+- assertVisible: "Mix the poolish"
+- assertNotVisible: "Rest uncovered"
