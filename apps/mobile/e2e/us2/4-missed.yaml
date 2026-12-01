@@ -1,0 +1,10 @@
+# Story 2, part 4 (after the clock moves past the repeat): nobody stopped it, so a quiet notice
+# says how long ago the rest ended.
+appId: au.com.designandinspire.doughplanner
+---
+- swipe:
+    start: 50%, 0%
+    end: 50%, 70%
+- extendedWaitUntil:
+    visible: "Sealed rest is over \\(\\d+ minutes ago\\)\\. Next: put it in the fridge\\."
+    timeout: 180000

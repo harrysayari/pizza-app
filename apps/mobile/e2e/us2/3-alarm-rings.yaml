@@ -1,0 +1,7 @@
+# Story 2, part 3 (after the clock moves to just before the sealed rest's end): the alarm rings.
+appId: au.com.designandinspire.doughplanner
+---
+- extendedWaitUntil:
+    visible: "Sealed rest is over\\."
+    timeout: 120000
+- assertVisible: "Next: put it in the fridge\\."

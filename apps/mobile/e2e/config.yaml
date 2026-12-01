@@ -1,4 +1,5 @@
-# Spec 008 T014: Maestro flows that drive the installed app on the plugged-in phone or the emulator.
-# Run: maestro test apps/mobile/e2e (after npm run mobile:install)
+# Spec 008: Maestro flows that drive the installed app. Flows that need time to pass or a fixed
+# clock are run by run-device-flows.sh, which moves the device clock between steps; `maestro test
+# apps/mobile/e2e` runs only the flows that need nothing else.
 flows:
-  - "*.yaml"
+  - us1-done-starts-rest.yaml

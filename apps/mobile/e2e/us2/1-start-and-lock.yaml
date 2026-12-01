@@ -1,0 +1,7 @@
+# Story 2, part 1: the 15-minute rest runs; the app is swiped away and the phone locked.
+appId: au.com.designandinspire.doughplanner
+---
+- runFlow: ../subflows/start-first-rest.yaml
+- pressKey: Home
+- killApp
+- pressKey: Lock

@@ -25,7 +25,7 @@
     "mobile:android": "node scripts/mobile-run.mjs",
     "mobile:start": "npm -w apps/mobile start",
     "mobile:test": "npm -w apps/mobile test",
-    "mobile:e2e": "MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true maestro test apps/mobile/e2e",
+    "mobile:e2e": "apps/mobile/e2e/run-device-flows.sh",
     "mobile:test:native": "node scripts/mobile-run.mjs --native-test"
   },
   "devDependencies": {

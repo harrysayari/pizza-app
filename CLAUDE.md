@@ -27,7 +27,7 @@ Node 22 or newer. Run `npm install` once.
 | `npm run test:e2e` | Playwright in `tests/e2e/`, Chromium (Pixel 7) and WebKit (iPhone 14) at 390 px, fake clock, axe |
 | `npm run mobile:install` | Builds the Android app (`apps/mobile`, spec 008) in release mode and installs it on the phone plugged in over USB (USB debugging on; Samsung: Auto Blocker off). Uses Android Studio's Java and SDK. First build about 17 min, later ones a few minutes |
 | `npm run mobile:android` / `npm run mobile:start` | Development build on the phone, then the Metro server for live reload |
-| `npm run mobile:test` / `npm run mobile:test:native` / `npm run mobile:e2e` | The app's Jest tests; the `dough-alarm` module's Robolectric tests; the Maestro flows in `apps/mobile/e2e/` against the installed app |
+| `npm run mobile:test` / `npm run mobile:test:native` / `npm run mobile:e2e` | The app's Jest tests; the `dough-alarm` module's Robolectric tests; the Maestro flows in `apps/mobile/e2e/` against the installed app, through `apps/mobile/e2e/run-device-flows.sh [serial] [us1 us2 us4 …]`, which grants the alarm permissions and moves the device clock with `adb shell cmd alarm set-time` (no root needed) |
 
 The build uses a relative Vite base (`base: './'`), so `dist/` works at the site root or under a sub-path such as `/pizza/`. Keep every URL in the page, manifest and service worker relative (`check-budget.mjs` fails the build on a root-absolute one), and serve the app with a trailing slash (`/pizza/`).
 

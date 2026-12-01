@@ -13,3 +13,6 @@ playwright-report/
 service/vendor/
 service/config.php
 service/data/*.sqlite*
+
+# Claude Code agent worktrees
+.claude/worktrees/

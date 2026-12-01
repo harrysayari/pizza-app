@@ -1,0 +1,26 @@
+# Story 2, part 2 (after the clock moves to just before the rest's end): the alarm shows over the
+# lock screen, names the finished rest and the next step; Done on it starts the sealed rest without
+# the app, and the app then shows that rest running.
+appId: au.com.designandinspire.doughplanner
+---
+- extendedWaitUntil:
+    visible: "Uncovered rest is over\\."
+    timeout: 120000
+- assertVisible: "Next: seal it and rest 1 hour\\."
+- assertVisible: "Open"
+- assertNotVisible: "5 more minutes"
+- tapOn: "Done"
+- assertNotVisible: "Uncovered rest is over\\."
+- swipe:
+    start: 50%, 90%
+    end: 50%, 20%
+# Open the app as the cook would; Maestro's default launch force-stops it first, which makes
+# Android drop every alarm the app set (Story 7 re-sets them when the app opens).
+- launchApp:
+    stopApp: false
+- assertVisible: "Seal it and rest"
+- assertVisible: "Rest is over early"
+- assertVisible: "Next: put it in the fridge\\."
+- pressKey: Home
+- killApp
+- pressKey: Lock

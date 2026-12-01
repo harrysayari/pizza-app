@@ -1,0 +1,37 @@
+# Makes a plan through the wizard (14", 4 pizzas, tomorrow, Dinner, or the earliest time the
+# too-soon banner offers), starts the steps, and taps Done on "Mix the poolish".
+appId: au.com.designandinspire.doughplanner
+---
+- launchApp:
+    clearState: true
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Tomorrow.*"
+- tapOn: "Dinner.*"
+- scrollUntilVisible:
+    element:
+      text: "Make my plan"
+    direction: DOWN
+- tapOn:
+    text: "Use .*"
+    optional: true
+- tapOn:
+    text: "Make my plan"
+    optional: true
+- assertVisible: "Your schedule"
+- scrollUntilVisible:
+    element:
+      text: "Start step-by-step"
+    direction: DOWN
+- tapOn: "Start step-by-step"
+# Story 5's one-time explanation (permissions are granted with adb before the run).
+- tapOn:
+    text: "Not now"
+    optional: true
+# Story 6 asks first while it is too early to start.
+- tapOn:
+    text: "Start anyway"
+    optional: true
+- assertVisible: "Mix the poolish"
+- tapOn: "Done"
+- assertVisible: "Rest uncovered"
