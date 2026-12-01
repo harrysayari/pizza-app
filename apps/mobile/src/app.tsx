@@ -1,22 +1,21 @@
 // Spec 008 T034: the app shell. It reads the saved state once, renders the current screen from
 // state.screen (no navigation library), handles Android's back action and ends every screen with
 // the footer. The fonts are built in by the expo-font plugin (app.json), so nothing loads first.
-// The steps screen is Story 1's; the others are placeholders until their stories (US4 wizard and
-// schedule, US5 permissions) replace them.
-import { SLIDE_TITLES } from '@pizza/domain/wizard';
+// The wizard and schedule are Story 4's, the steps screen Story 1's; the permissions screen is a
+// placeholder until US5 replaces it.
 import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef } from 'react';
+import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { clearSavedData, goBack, startNewPlan, type Deps } from './actions';
-import { Button } from './components/button';
 import { Footer } from './components/footer';
 import { onBack } from './platform/back';
 import { systemClock, type Clock } from './platform/clock';
 import { devicePersistence } from './store/persistence';
-import { loadSamplePlan, SAMPLE_PLAN_ENABLED } from './sample-plan';
+import { ScheduleScreen } from './screens/schedule';
 import { StepsScreen } from './screens/steps';
+import { WizardScreen } from './screens/wizard';
 import type { AppState } from './store/state';
 import { createStore, useAppState } from './store/store';
 import { colors, spacing, type } from './theme/tokens';
@@ -38,14 +37,9 @@ function CurrentScreen({ state, deps, clock }: { state: AppState; deps: Deps; cl
   const stepDeps = { store: deps.store, alarm: deps.alarm, clock };
   switch (state.screen) {
     case 'wizard':
-      return (
-        <View style={styles.placeholder}>
-          <Heading>{SLIDE_TITLES[state.wizard.slide - 1]!}</Heading>
-          {SAMPLE_PLAN_ENABLED && <Button kind="primary" label="Try a sample plan" onPress={() => loadSamplePlan(stepDeps)} />}
-        </View>
-      );
+      return <WizardScreen deps={stepDeps} />;
     case 'schedule':
-      return <Heading>Your plan</Heading>;
+      return <ScheduleScreen deps={stepDeps} />;
     case 'steps':
       return <StepsScreen deps={stepDeps} />;
     case 'permissions':
@@ -58,9 +52,13 @@ export function AppShell({ deps, clock }: AppProps) {
   const state = useAppState(store, (s) => s);
   const insets = useSafeAreaInsets();
   useEffect(() => onBack(() => goBack(store)), [store]);
+  // Each new screen or question starts at the top (spec 003 FR-019).
+  const scroll = useRef<ScrollViewInstance>(null);
+  useEffect(() => scroll.current?.scrollTo({ y: 0, animated: false }), [state.screen, state.wizard.slide]);
   return (
     <View style={styles.root}>
       <ScrollView
+        ref={scroll}
         contentContainerStyle={[
           styles.content,
           { paddingTop: insets.top + spacing.space5, paddingBottom: insets.bottom + spacing.space5 },
@@ -103,6 +101,5 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surfaceGround },
   content: { flexGrow: 1, paddingHorizontal: spacing.space4 },
   screen: { flexGrow: 1, justifyContent: 'center', minHeight: 320 },
-  placeholder: { gap: spacing.space6 },
   question: { ...type.question, color: colors.ink, textAlign: 'center' },
 });

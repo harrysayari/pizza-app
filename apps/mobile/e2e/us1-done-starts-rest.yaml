@@ -1,11 +1,35 @@
 # Spec 008 T037 (quickstart Story 1): Done starts the rest with its sentence and countdown; Undo
-# goes back. Needs a build made with EXPO_PUBLIC_SAMPLE_PLAN=1 (until Story 4's wizard).
+# goes back. The plan is made through the wizard (Story 4): 14", 4 pizzas, tomorrow, Dinner, or the
+# earliest time the too-soon banner offers when tomorrow's dinner is too soon.
 # The alarm itself is checked with `adb shell dumpsys alarm` (one alarm-clock alarm, none after Undo).
 appId: au.com.designandinspire.doughplanner
 ---
 - launchApp:
     clearState: true
-- tapOn: "Try a sample plan"
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Tomorrow.*"
+- tapOn: "Dinner.*"
+- scrollUntilVisible:
+    element:
+      text: "Make my plan"
+    direction: DOWN
+- tapOn:
+    text: "Use .*"
+    optional: true
+- tapOn:
+    text: "Make my plan"
+    optional: true
+- assertVisible: "Your schedule"
+- scrollUntilVisible:
+    element:
+      text: "Start step-by-step"
+    direction: DOWN
+- tapOn: "Start step-by-step"
+# Story 6 asks first while it is too early to start.
+- tapOn:
+    text: "Start anyway"
+    optional: true
 - assertVisible: "Mix the poolish"
 - tapOn: "Done"
 - assertVisible: "Rest uncovered"

@@ -1,0 +1,65 @@
+# Spec 008 T064 (quickstart Story 4, SC-005): make 14", 4 pizzas, Saturday, Dinner and compare the
+# schedule with the web app's golden plan `ordinary/14x4/day3/dinner` (spec 007 fixture, as amended by
+# spec 009). The values below hold only at the golden test's "ordinary" clock: set the phone to
+# Wednesday 18 November 2026, 9:00 am, Australia/Sydney, before running this flow
+# (an emulator: `adb shell su 0 date 111809002026.00` with the time zone set to Sydney).
+appId: au.com.designandinspire.doughplanner
+---
+- launchApp:
+    clearState: true
+# Size: 14" is chosen already.
+- assertVisible: "What size are you making?"
+- assertVisible: "Question 1 of 3"
+- tapOn: "Next"
+# How many: 4 is chosen already.
+- assertVisible: "How many pizzas?"
+- tapOn: "Next"
+# When: Saturday, Dinner.
+- assertVisible: "When do you want to eat?"
+- tapOn: "Sat"
+- tapOn: "Dinner.*"
+- scrollUntilVisible:
+    element:
+      text: "Make my plan"
+    direction: DOWN
+- tapOn: "Make my plan"
+# The schedule: amounts.
+- assertVisible: "Your schedule"
+- assertVisible: "4 × 14\""
+- assertVisible: "310 g"
+- assertVisible: "1,240 g"
+- assertVisible: "Ready to bake Sat 7:30 pm"
+- scrollUntilVisible:
+    element:
+      text: "Honey, 5\\.0 g"
+    direction: DOWN
+- assertVisible: "Water, 202 g"
+- assertVisible: "00 flour, 202 g"
+# Times and the part headings.
+- scrollUntilVisible:
+    element:
+      text: "Total 29 hr 53 min, Fri 1:37 pm to Sat 7:30 pm"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      text: "Part 4: Rest, 3 hr.*"
+    direction: DOWN
+- assertVisible: "Start step-by-step"
+- assertVisible: "Part 1: Poolish, 3 min, Mix the poolish by hand\\. Fri 1:37 pm to 1:40 pm"
+- assertVisible: "Part 2: Rest, 26 hr 15 min, .* Fri 1:40 pm to Sat 3:55 pm"
+- assertVisible: "Part 3: Make the final dough, 35 min, .* Sat 3:55 pm to 4:30 pm"
+- assertVisible: "Part 4: Rest, 3 hr, .* Sat 4:30 pm to 7:30 pm"
+# Parts are closed at first; opening one shows its steps with their times.
+- assertNotVisible: "Mix the poolish"
+- tapOn: "Part 1: Poolish.*"
+- assertVisible: "Mix the poolish"
+- assertVisible: "1:37 pm"
+# Ticking an ingredient is kept.
+- scrollUntilVisible:
+    element:
+      text: "Honey, 5\\.0 g"
+    direction: UP
+- tapOn: "Honey, 5\\.0 g"
+- assertVisible:
+    text: "Honey, 5\\.0 g"
+    checked: true

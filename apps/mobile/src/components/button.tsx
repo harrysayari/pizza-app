@@ -2,6 +2,7 @@
 // primary in tomato, secondary outlined; disabled is dashed and says why (accessibilityHint).
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { colors, radius, spacing, type } from '../theme/tokens';
+import { Icon, type IconName } from './icons';
 
 export interface ButtonProps {
   label: string;
@@ -10,9 +11,12 @@ export interface ButtonProps {
   disabled?: boolean;
   /** Read after the label: why it is disabled, or what it does when that is not obvious. */
   hint?: string;
+  /** A drawn icon before the label (decoration only, e.g. the arrow on Back). */
+  icon?: IconName;
 }
 
-export function Button({ label, onPress, kind = 'secondary', disabled = false, hint }: ButtonProps) {
+export function Button({ label, onPress, kind = 'secondary', disabled = false, hint, icon }: ButtonProps) {
+  const ink = disabled ? colors.inkMuted : kind === 'primary' ? colors.onTomato : colors.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -25,14 +29,12 @@ export function Button({ label, onPress, kind = 'secondary', disabled = false, h
         styles.base,
         kind === 'primary' ? styles.primary : styles.secondary,
         pressed && (kind === 'primary' ? styles.primaryPressed : styles.secondaryPressed),
+        icon !== undefined && styles.withIcon,
         disabled && styles.disabled,
       ]}
     >
-      <Text
-        style={[styles.text, { color: disabled ? colors.inkMuted : kind === 'primary' ? colors.onTomato : colors.ink }]}
-      >
-        {label}
-      </Text>
+      {icon !== undefined && <Icon name={icon} color={ink} />}
+      <Text style={[styles.text, { color: ink }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -47,6 +49,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.radiusPill,
     borderWidth: 2,
   },
+  withIcon: { flexDirection: 'row', gap: spacing.space2 },
   primary: { backgroundColor: colors.tomato, borderColor: colors.tomato },
   primaryPressed: { backgroundColor: colors.tomatoPressed, borderColor: colors.tomatoPressed, transform: [{ scale: 0.98 }] },
   secondary: { backgroundColor: 'transparent', borderColor: colors.borderStrong, borderWidth: 1.5 },
