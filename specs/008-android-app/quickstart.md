@@ -75,7 +75,7 @@ Each item passes on both phones. Record the phone, Android version and result.
    their words (FR-040).
 6. TalkBack on: complete a plan and three steps by touch exploration; each control is named, a new
    step and a finished rest are announced (FR-041).
-7. Aeroplane mode from installation: plan, steps, alarms and reminders all work; a traffic capture
+7. Aeroplane mode from installation, and normal mode (see `checklists/privacy.md`): plan, steps, alarms and reminders all work; a traffic capture
    (Android Studio Network Inspector or a proxy) shows no requests (SC-007).
 8. App updated (install a higher versionCode over it) during a rest: the alarm still rings at the
    same time.
