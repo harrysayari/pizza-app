@@ -16,11 +16,11 @@ import {
   currentDraft,
   draftIsTooSoon,
   draftPlan,
-  makePlan,
   nextSlide,
   prevSlide,
   setAnswer,
 } from '../store/actions/plan';
+import { remakePlan } from '../store/actions/restore';
 import type { StepDeps } from '../store/actions/steps';
 import { useAppState } from '../store/store';
 import { colors, spacing, type } from '../theme/tokens';
@@ -68,7 +68,7 @@ export function WizardScreen({ deps }: { deps: StepDeps }) {
             onDay={(day) => setAnswer(deps, { day })}
             onTime={(time) => setAnswer(deps, { time })}
           />
-          <TooSoon plan={draftPlan(state, now)} now={now} onUse={() => chooseEarliest(deps)} />
+          <TooSoon plan={draftPlan(state, now)} now={now} onUse={() => void remakePlan(deps, chooseEarliest)} />
           {/* Story 6 (FR-029): the too-early line goes here, from comeBackAt(state, now). */}
           {hint !== '' && <Text style={styles.hint}>{hint}</Text>}
         </>
@@ -84,7 +84,7 @@ export function WizardScreen({ deps }: { deps: StepDeps }) {
             label="Make my plan"
             disabled={hint !== '' || tooSoon}
             hint={hint !== '' ? hint : undefined}
-            onPress={() => makePlan(deps)}
+            onPress={() => void remakePlan(deps)}
           />
         )}
         {state.plan !== undefined && <Button label="Back to my plan" onPress={() => cancelChange(deps)} />}

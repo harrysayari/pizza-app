@@ -97,11 +97,7 @@ class DoughAlarmModule : Module() {
 
     AsyncFunction("cancelRest") { AlarmScheduler(context).cancel() }
 
-    AsyncFunction("cancelAll") {
-      AlarmScheduler(context).cancel()
-      InAppRinger.stop()
-      Store(context).cancelAll()
-    }
+    AsyncFunction("cancelAll") { AlarmScheduler(context).cancelAll() }
 
     AsyncFunction("ringInApp") { InAppRinger.start(context) }
 

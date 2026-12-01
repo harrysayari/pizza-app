@@ -4,9 +4,9 @@
 // first after that (FR-013), 5 more minutes on ranged rests that rang (FR-011). No pause. The
 // ready-time message (FR-018) is worked out from the state on every render, so it follows Done,
 // 5 more minutes and anything the alarm journal replays. Story 5: while a rest runs, the alert level
-// line (FR-027) and the rest sentence's matching variant.
-import { alarmText, readyMessage, restScreenSentence } from '@pizza/domain/alarm-copy';
-import { alertLevel, estimateReadyWithAlarms } from '@pizza/domain/alarm-timing';
+// line (FR-027) and the rest sentence's matching variant. Story 7: a rest that ended unheard shows as missed.
+import { alarmText, missedTitle, readyMessage, restScreenSentence } from '@pizza/domain/alarm-copy';
+import { alertLevel, estimateReadyWithAlarms, ringTimes } from '@pizza/domain/alarm-timing';
 import { formatGrams } from '@pizza/domain/amounts';
 import { progressCrumbs, restLabel } from '@pizza/domain/progress';
 import { formatClock } from '@pizza/domain/schedule';
@@ -49,13 +49,15 @@ export function StepsScreen({ deps }: { deps: StepDeps }) {
   const progress = state.progress;
   const running = progress?.running;
   const over = running !== undefined && now >= running.alarmAt;
+  // Story 7 (FR-034): past the end of its ring it is missed (restore.ts), not rung now.
+  const missed = running !== undefined && now >= ringTimes(running.alarmAt).missedAt;
 
   useEffect(() => {
-    if (over && running?.rangAt === undefined) {
+    if (over && !missed && running?.rangAt === undefined) {
       void markRangAfterJournal(deps);
       AccessibilityInfo.announceForAccessibility('The rest is over.');
     }
-  }, [over, running?.rangAt, deps]);
+  }, [over, missed, running?.rangAt, deps]);
 
   if (plan === null || progress === undefined) return null;
   const index = progress.current;
@@ -102,7 +104,12 @@ export function StepsScreen({ deps }: { deps: StepDeps }) {
       {isRest && running !== undefined ? (
         <>
           {over ? (
-            <Text style={styles.over}>{alarmText(plan, index).title}</Text>
+            <Text style={styles.over}>
+              {/* Story 7 (FR-034): once its ring would have ended, the rest says how long ago it ended. */}
+              {missed
+                ? missedTitle(alarmText(plan, index).title, running.alarmAt, now)
+                : alarmText(plan, index).title}
+            </Text>
           ) : (
             <>
               <Text style={styles.text}>{restScreenSentence(recipeStep, running.alarmAt, now, level)}</Text>

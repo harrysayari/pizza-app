@@ -148,8 +148,9 @@ export async function confirmBack(deps: StepDeps): Promise<void> {
 /** FR-025: the rest on screen has reached its alarm time. Rings once in the app. */
 export async function markRang(deps: StepDeps): Promise<void> {
   const r = deps.store.getState().progress?.running;
-  if (r === undefined || r.rangAt !== undefined) return;
   const now = deps.clock.now();
+  // The journal replayed first may have started the next rest, which has not ended (Story 7).
+  if (r === undefined || r.rangAt !== undefined || now < r.alarmAt) return;
   deps.store.dispatch((s) => ({ ...s, progress: { ...s.progress!, running: { ...r, rangAt: now } } }));
   await deps.alarm.ringInApp();
 }

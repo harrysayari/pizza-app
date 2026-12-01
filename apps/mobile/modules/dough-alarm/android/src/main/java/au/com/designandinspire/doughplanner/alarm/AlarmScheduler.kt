@@ -1,6 +1,7 @@
 package au.com.designandinspire.doughplanner.alarm
 
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -78,6 +79,44 @@ class AlarmScheduler(
     Countdown(context, store, now).cancel()
     store.scheduledRest = null
     store.chain = emptyList()
+  }
+
+  // Story 7 (T077, T078): restore after a restart, update or clock change, and cancel everything.
+
+  /**
+   * BootReceiver: a waiting rest is set again at its alarm time; one already past after a restart
+   * or update is missed (FR-034). A ring cut short by a restart (its later steps are gone with the
+   * boot) is missed too. After a clock change a past alarm is set anyway, so it rings now.
+   */
+  fun restore(afterRestart: Boolean) {
+    val rest = store.scheduledRest ?: return
+    val t = now()
+    val boot = bootCount()
+    when (rest.phase) {
+      Phase.WAITING -> if (rest.alarmAt > t || !afterRestart) {
+        val again = rest.copy(alarmElapsed = SystemClock.elapsedRealtime() + (rest.alarmAt - t), bootCount = boot)
+        store.scheduledRest = again
+        setAlarm(rest.stepId, rest.alarmAt)
+        if (rest.alarmAt > t) Countdown(context, store, now).post(again)
+      } else {
+        Countdown(context, store, now).cancel()
+        RingCycle(context, store, now).missed(rest)
+      }
+      Phase.RINGING, Phase.REPEAT_WAIT, Phase.REPEATING -> if (rest.bootCount != boot) {
+        RingCycle(context, store, now).silence()
+        RingCycle(context, store, now).missed(rest.copy(bootCount = boot))
+      }
+      Phase.MISSED -> Unit
+    }
+  }
+
+  /** New plan / Clear saved data (FR-035): every alarm, ring, reminder and notification of the app. */
+  fun cancelAll() {
+    cancel()
+    InAppRinger.stop()
+    ReminderAlarms.cancel(context, store.reminders)
+    store.cancelAll()
+    context.getSystemService(NotificationManager::class.java).cancelAll()
   }
 
   private fun operation(): PendingIntent = PendingIntent.getBroadcast(
