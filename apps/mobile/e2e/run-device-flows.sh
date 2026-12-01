@@ -2,7 +2,7 @@
 # Runs the Maestro flows on one device (default: the emulator), moving its clock where a flow needs
 # time to pass. The clock is set with `adb shell cmd alarm set-time`, which works without root
 # (automatic time is switched off for the run and back on at the end).
-# Usage: apps/mobile/e2e/run-device-flows.sh [device-serial] [flow ...]   (flows: us1 us2 us4)
+# Usage: apps/mobile/e2e/run-device-flows.sh [device-serial] [flow ...]   (flows: us1 us2 us4 us5)
 set -euo pipefail
 cd "$(dirname "$0")"
 DEV="${1:-emulator-5554}"; shift || true
@@ -14,7 +14,7 @@ adb_() { adb -s "$DEV" "$@"; }
 now_ms() { echo $(( $(adb_ shell date +%s | tr -d '\r') * 1000 )); }
 set_time() { adb_ shell cmd alarm set-time "$1" >/dev/null; }
 forward() { set_time $(( $(now_ms) + $1 )); }
-unlock() { adb_ shell input keyevent KEYCODE_WAKEUP; adb_ shell wm dismiss-keyguard >/dev/null 2>&1 || true; sleep 1; }
+unlock() { adb_ shell input keyevent KEYCODE_WAKEUP; adb_ shell wm dismiss-keyguard >/dev/null 2>&1 || true; adb_ shell cmd statusbar collapse >/dev/null 2>&1 || true; sleep 1; }
 maestro_() { maestro --device "$DEV" test "$@"; }
 grant() {
   adb_ shell pm grant $APP android.permission.POST_NOTIFICATIONS 2>/dev/null || true
@@ -37,6 +37,13 @@ for f in ${FLOWS[@]}; do
       maestro_ us2/3-alarm-rings.yaml
       forward $(( 10 * 60 * 1000 ))
       maestro_ us2/4-missed.yaml ;;
+    us5)
+      # A fresh install's permissions: no alerts asked yet, exact alarms off.
+      adb_ shell pm clear $APP >/dev/null
+      adb_ shell pm revoke $APP android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+      adb_ shell pm clear-permission-flags $APP android.permission.POST_NOTIFICATIONS user-set user-fixed 2>/dev/null || true
+      adb_ shell appops set $APP SCHEDULE_EXACT_ALARM deny
+      maestro_ us5-permissions.yaml ;;
     us4)
       set_time "$(python3 -c "import datetime,zoneinfo;print(int(datetime.datetime(2026,11,18,9,0,tzinfo=zoneinfo.ZoneInfo('Australia/Sydney')).timestamp()*1000))")"
       maestro_ us4-plan.yaml ;;

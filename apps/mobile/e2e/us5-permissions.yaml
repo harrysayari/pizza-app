@@ -10,8 +10,11 @@
 appId: au.com.designandinspire.doughplanner
 ---
 # ---- Part 1: fresh install, Not now ----
+# Maestro grants every permission on launch unless told not to.
 - launchApp:
     clearState: true
+    permissions:
+      all: deny
 - tapOn: "Next"
 - tapOn: "Next"
 - tapOn: "Tomorrow.*"
