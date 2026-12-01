@@ -1,0 +1,107 @@
+# Spec 008 T069 (quickstart Story 5): the explanation screen once, the "none" and "alerts" lines on
+# the step screen, and every step still possible. Written, not run yet.
+# Part 1 is the fresh-install row (`clearState` is `adb shell pm clear <id>`): Not now, then the
+# "none" line with Turn on alerts. Part 2 taps Allow, allows alerts in the phone's prompt and comes
+# back from the exact-alarm setting without turning it on: the "alerts" line with Turn on alarms,
+# which opens that setting. Android 14 and later leave exact alarms off on a new install; on a phone
+# that allows them, first run
+#   adb shell cmd appops set au.com.designandinspire.doughplanner SCHEDULE_EXACT_ALARM deny
+# Part 3 checks the explanation does not come back by itself.
+appId: au.com.designandinspire.doughplanner
+---
+# ---- Part 1: fresh install, Not now ----
+- launchApp:
+    clearState: true
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Tomorrow.*"
+- tapOn: "Dinner.*"
+- scrollUntilVisible:
+    element:
+      text: "Make my plan"
+    direction: DOWN
+- tapOn:
+    text: "Use .*"
+    optional: true
+- tapOn:
+    text: "Make my plan"
+    optional: true
+- assertVisible: "Your schedule"
+- scrollUntilVisible:
+    element:
+      text: "Start step-by-step"
+    direction: DOWN
+- tapOn: "Start step-by-step"
+# Story 6 asks first while it is too early to start.
+- tapOn:
+    text: "Start anyway"
+    optional: true
+- assertVisible: "To ring you when each rest is over, even with your phone locked, the app needs to send alerts and ring alarms\\."
+- assertVisible: "Allow"
+- tapOn: "Not now"
+- assertVisible: "Mix the poolish"
+- assertNotVisible: "The app can only ring while it is open on your screen\\."
+- tapOn: "Done"
+- assertVisible: "Rest uncovered"
+- assertVisible: "Leave it uncovered at room temperature\\. Keep the app open: it rings at .*"
+- assertVisible: "The app can only ring while it is open on your screen\\."
+- assertVisible: "Turn on alerts"
+# Declining blocks nothing: the rest can still end early and the next step opens.
+- tapOn: "Rest is over early"
+- assertVisible: "Seal it and rest"
+
+# ---- Part 2: Allow, alerts yes, exact alarms no ----
+- launchApp:
+    clearState: true
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Tomorrow.*"
+- tapOn: "Dinner.*"
+- scrollUntilVisible:
+    element:
+      text: "Make my plan"
+    direction: DOWN
+- tapOn:
+    text: "Use .*"
+    optional: true
+- tapOn:
+    text: "Make my plan"
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "Start step-by-step"
+    direction: DOWN
+- tapOn: "Start step-by-step"
+- tapOn:
+    text: "Start anyway"
+    optional: true
+- tapOn: "Allow"
+# The phone's own prompt (Android 13 and later).
+- tapOn:
+    id: "com.android.permissioncontroller:id/permission_allow_button"
+    optional: true
+# The exact-alarm setting opens next ("Alarms & reminders"); leave it off and come back.
+- assertVisible:
+    text: "Alarms & reminders|Alarms and reminders"
+    optional: true
+- back
+- assertVisible: "Mix the poolish"
+- tapOn: "Done"
+- assertVisible: "Rest uncovered"
+- assertVisible: "Leave it uncovered at room temperature\\. I'll send you an alert in 1[45] minutes, at .*"
+- assertVisible: "Alerts may arrive a few minutes late and follow your phone's sound settings\\."
+- tapOn: "Turn on alarms"
+- assertVisible: "Alarms & reminders|Alarms and reminders"
+- back
+- assertVisible: "Rest uncovered"
+
+# ---- Part 3: the explanation is not shown again by itself ----
+- back
+- assertVisible: "Your schedule"
+- scrollUntilVisible:
+    element:
+      text: "Start step-by-step"
+    direction: DOWN
+- tapOn: "Start step-by-step"
+- assertNotVisible: "To ring you when each rest is over, even with your phone locked, the app needs to send alerts and ring alarms\\."
+- assertVisible: "Rest uncovered"

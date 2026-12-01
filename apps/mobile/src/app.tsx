@@ -1,12 +1,11 @@
 // Spec 008 T034: the app shell. It reads the saved state once, renders the current screen from
 // state.screen (no navigation library), handles Android's back action and ends every screen with
 // the footer. The fonts are built in by the expo-font plugin (app.json), so nothing loads first.
-// The wizard and schedule are Story 4's, the steps screen Story 1's; the permissions screen is a
-// placeholder until US5 replaces it.
+// The wizard and schedule are Story 4's, the steps screen Story 1's, the permissions screen Story 5's.
 import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef } from 'react';
-import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { clearSavedData, goBack, startNewPlan, type Deps } from './actions';
 import { Footer } from './components/footer';
@@ -14,24 +13,17 @@ import { useAlarmJournal } from './hooks/use-alarm-journal';
 import { onBack } from './platform/back';
 import { systemClock, type Clock } from './platform/clock';
 import { devicePersistence } from './store/persistence';
+import { PermissionsScreen } from './screens/permissions';
 import { ScheduleScreen } from './screens/schedule';
 import { StepsScreen } from './screens/steps';
 import { WizardScreen } from './screens/wizard';
 import type { AppState } from './store/state';
 import { createStore, useAppState } from './store/store';
-import { colors, spacing, type } from './theme/tokens';
+import { colors, spacing } from './theme/tokens';
 
 export interface AppProps {
   deps: Deps;
   clock: Clock;
-}
-
-function Heading({ children }: { children: string }) {
-  return (
-    <Text accessibilityRole="header" style={styles.question}>
-      {children}
-    </Text>
-  );
 }
 
 function CurrentScreen({ state, deps, clock }: { state: AppState; deps: Deps; clock: Clock }) {
@@ -44,7 +36,7 @@ function CurrentScreen({ state, deps, clock }: { state: AppState; deps: Deps; cl
     case 'steps':
       return <StepsScreen deps={stepDeps} />;
     case 'permissions':
-      return <Heading>Alarms and alerts</Heading>;
+      return <PermissionsScreen deps={stepDeps} />;
   }
 }
 
@@ -103,5 +95,4 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surfaceGround },
   content: { flexGrow: 1, paddingHorizontal: spacing.space4 },
   screen: { flexGrow: 1, justifyContent: 'center', minHeight: 320 },
-  question: { ...type.question, color: colors.ink, textAlign: 'center' },
 });

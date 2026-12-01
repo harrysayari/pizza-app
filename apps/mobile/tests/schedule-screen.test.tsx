@@ -103,8 +103,9 @@ it('opens a part to show its steps with times, amounts and badges', async () => 
   expect(screen.getByText(step.amounts.map((a) => `${formatGrams(a.grams)} ${a.name.toLowerCase()}`).join(', '))).toBeTruthy();
 });
 
+// The permissions explanation before the first start is Story 5's (permissions.test.tsx).
 it('Start step-by-step opens the first step', async () => {
-  const { store } = await renderApp(MORNING, saved(SAT_DINNER, MORNING));
+  const { store } = await renderApp(MORNING, saved(SAT_DINNER, MORNING, { permissionsExplained: true }));
   await fireEvent.press(button('Start step-by-step'));
   expect(store.getState().screen).toBe('steps');
   expect(store.getState().progress).toEqual({ current: 0, doneAt: {} });
@@ -113,7 +114,7 @@ it('Start step-by-step opens the first step', async () => {
 
 it('Start step-by-step with steps under way returns to the step the cook was on', async () => {
   const progress = { current: 3, doneAt: { 'poolish-mix': MORNING } };
-  const { store } = await renderApp(MORNING, saved(SAT_DINNER, MORNING, { progress }));
+  const { store } = await renderApp(MORNING, saved(SAT_DINNER, MORNING, { progress, permissionsExplained: true }));
   await fireEvent.press(button('Start step-by-step'));
   expect(store.getState().screen).toBe('steps');
   expect(store.getState().progress).toEqual(progress);

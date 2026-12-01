@@ -69,7 +69,7 @@ export function ScheduleScreen({ deps }: { deps: StepDeps }) {
       </View>
       <Text style={styles.text}>{`Total ${formatDuration(totalMinutes)}, ${first ? windowText(first.startAt, plan.bakeAt) : ''}`}</Text>
       {/* Story 6 (FR-031): ask "It is too early to start. Start anyway?" before a first start. */}
-      <Button kind="primary" label="Start step-by-step" onPress={() => openSteps(deps)} />
+      <Button kind="primary" label="Start step-by-step" onPress={() => void openSteps(deps)} />
       <Parts
         plan={plan}
         doneAt={doneAt}

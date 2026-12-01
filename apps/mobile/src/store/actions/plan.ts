@@ -11,7 +11,8 @@ import { nextSlide as slideAfter, prevSlide as slideBefore, sanitizeDraft, type 
 import type { Clock } from '../../platform/clock';
 import type { AppState, WizardState } from '../state';
 import type { Store } from '../store';
-import { startSteps, type StepDeps } from './steps';
+import { explainFirst, openStepsNow } from './permissions';
+import type { StepDeps } from './steps';
 
 export interface PlanDeps {
   store: Store;
@@ -181,9 +182,9 @@ export function toggleTick({ store }: PlanDeps, id: string): void {
 
 /**
  * Start step-by-step: the first step on a fresh plan; with steps under way, the step the cook was on
- * (the web opens the first step not done). Story 6 adds the too-early question before a first start.
+ * (the web opens the first step not done). The first time, the permissions explanation comes first
+ * (Story 5, FR-026). Story 6 adds the too-early question before a first start.
  */
-export function openSteps(deps: StepDeps): void {
-  if (deps.store.getState().progress === undefined) startSteps(deps);
-  else deps.store.dispatch((s) => ({ ...s, screen: 'steps' }));
+export function openSteps(deps: StepDeps): Promise<void> {
+  return explainFirst(deps, () => openStepsNow(deps));
 }
