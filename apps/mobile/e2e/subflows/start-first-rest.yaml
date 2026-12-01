@@ -25,12 +25,12 @@ appId: au.com.designandinspire.doughplanner
     direction: DOWN
 - tapOn: "Start step-by-step"
 # Story 5's one-time explanation (permissions are granted with adb before the run).
-- tapOn:
-    text: "Not now"
-    optional: true
 # Story 6 asks first while it is too early to start.
 - tapOn:
     text: "Start anyway"
+    optional: true
+- tapOn:
+    text: "Not now"
     optional: true
 - assertVisible: "Mix the poolish"
 - tapOn: "Done"

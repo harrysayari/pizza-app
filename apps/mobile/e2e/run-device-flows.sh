@@ -2,7 +2,7 @@
 # Runs the Maestro flows on one device (default: the emulator), moving its clock where a flow needs
 # time to pass. The clock is set with `adb shell cmd alarm set-time`, which works without root
 # (automatic time is switched off for the run and back on at the end).
-# Usage: apps/mobile/e2e/run-device-flows.sh [device-serial] [flow ...]   (flows: us1 us2 us4 us5)
+# Usage: apps/mobile/e2e/run-device-flows.sh [device-serial] [flow ...]   (flows: us1 us2 us4 us5 us6 us7)
 set -euo pipefail
 cd "$(dirname "$0")"
 DEV="${1:-emulator-5554}"; shift || true
@@ -44,6 +44,14 @@ for f in ${FLOWS[@]}; do
       adb_ shell pm clear-permission-flags $APP android.permission.POST_NOTIFICATIONS user-set user-fixed 2>/dev/null || true
       adb_ shell appops set $APP SCHEDULE_EXACT_ALARM deny
       maestro_ us5-permissions.yaml ;;
+    us6)
+      set_time 1794697200000          # Sun 15 Nov 2026, 10:00 am Sydney
+      maestro_ us6/1-plan-and-remind.yaml
+      set_time 1795140420000          # Fri 20 Nov 2026, 1:07 pm
+      maestro_ us6/2-reminder-soon.yaml
+      set_time 1795142220000          # Fri 20 Nov 2026, 1:37 pm
+      maestro_ us6/3-reminder-now.yaml ;;
+    us7) grant; maestro_ us7-restart.yaml ;;
     us4)
       set_time "$(python3 -c "import datetime,zoneinfo;print(int(datetime.datetime(2026,11,18,9,0,tzinfo=zoneinfo.ZoneInfo('Australia/Sydney')).timestamp()*1000))")"
       maestro_ us4-plan.yaml ;;

@@ -1,0 +1,10 @@
+# Story 6, part 3 (clock: Fri 20 Nov 2026, 1:37 pm): the second reminder opens the schedule.
+appId: au.com.designandinspire.doughplanner
+---
+- swipe:
+    start: 50%, 0%
+    end: 50%, 60%
+- assertVisible: "Time to start your pizza dough\\."
+- tapOn: "Time to start your pizza dough\\."
+- assertVisible: "Your schedule"
+- assertNotVisible: "Too early to start"

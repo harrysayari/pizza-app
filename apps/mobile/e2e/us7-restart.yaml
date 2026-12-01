@@ -32,10 +32,10 @@ appId: au.com.designandinspire.doughplanner
 - tapOn: "Start step-by-step"
 # Story 5 explains the permissions once; Story 6 asks first while it is too early to start.
 - tapOn:
-    text: "Allow"
+    text: "Start anyway"
     optional: true
 - tapOn:
-    text: "Start anyway"
+    text: "Allow"
     optional: true
 - assertVisible: "Mix the poolish"
 - tapOn: "Done"
