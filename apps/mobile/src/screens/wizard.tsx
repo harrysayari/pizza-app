@@ -7,12 +7,14 @@ import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
 import { Decor } from '../components/decor';
+import { TooEarlyLine } from '../components/too-early';
 import { TooSoon } from '../components/too-soon';
 import { WizardProgress } from '../components/wizard-progress';
 import { useNow } from '../hooks/use-now';
 import {
   cancelChange,
   chooseEarliest,
+  comeBackAt,
   currentDraft,
   draftIsTooSoon,
   draftPlan,
@@ -44,6 +46,7 @@ export function WizardScreen({ deps }: { deps: StepDeps }) {
 
   const hint = slide === SLIDE_COUNT ? readyHint(draft) : '';
   const tooSoon = slide === SLIDE_COUNT && draftIsTooSoon(state, now);
+  const comeBack = slide === SLIDE_COUNT ? comeBackAt(state, now) : null;
 
   return (
     <View style={styles.stack}>
@@ -69,7 +72,7 @@ export function WizardScreen({ deps }: { deps: StepDeps }) {
             onTime={(time) => setAnswer(deps, { time })}
           />
           <TooSoon plan={draftPlan(state, now)} now={now} onUse={() => void remakePlan(deps, chooseEarliest)} />
-          {/* Story 6 (FR-029): the too-early line goes here, from comeBackAt(state, now). */}
+          {comeBack !== null && <TooEarlyLine at={comeBack} />}
           {hint !== '' && <Text style={styles.hint}>{hint}</Text>}
         </>
       )}

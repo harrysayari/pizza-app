@@ -27,6 +27,6 @@ class BootReceiver : BroadcastReceiver() {
     val store = Store(context)
     val now = DoughClock.now
     AlarmScheduler(context, store, now).restore(afterRestart)
-    ReminderAlarms.set(context, store.reminders, now())
+    Reminders(context, store, now).setAgain()
   }
 }

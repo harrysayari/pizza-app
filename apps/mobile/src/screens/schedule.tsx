@@ -9,12 +9,15 @@ import type { Instant } from '@pizza/domain/time';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
+import { ConfirmSheet } from '../components/confirm-sheet';
 import { Decor } from '../components/decor';
 import { Icon } from '../components/icons';
+import { TooEarlyNote } from '../components/too-early';
 import { TooSoon } from '../components/too-soon';
 import { useNow } from '../hooks/use-now';
 import { changeChoices, chooseEarliest, openSteps, toggleTick } from '../store/actions/plan';
 import { remakePlan } from '../store/actions/restore';
+import { comeBackText, tooEarlyStart } from '../store/actions/reminder';
 import type { StepDeps } from '../store/actions/steps';
 import { planOf } from '../store/state';
 import { useAppState } from '../store/store';
@@ -34,12 +37,16 @@ export function ScheduleScreen({ deps }: { deps: StepDeps }) {
   const state = useAppState(deps.store, (s) => s);
   const now = useNow(deps.clock, 30_000);
   const [open, setOpen] = useState<Partial<Record<PartId, boolean>>>({});
+  const [asking, setAsking] = useState(false);
   const plan = planOf(state, now);
   if (plan === null) return null;
 
   const first = plan.steps[0];
   const totalMinutes = first ? Math.round((plan.bakeAt - first.startAt) / 60_000) : 0;
   const doneAt = state.progress?.doneAt ?? {};
+  const tooEarly = tooEarlyStart(plan, now);
+  // Spec 005 FR-008a: ask first while it is too early and no step has started; only the first start.
+  const start = () => (tooEarly !== null && state.progress === undefined ? setAsking(true) : openSteps(deps));
 
   return (
     <View style={styles.stack}>
@@ -53,7 +60,7 @@ export function ScheduleScreen({ deps }: { deps: StepDeps }) {
         </Text>
       )}
       <Text style={styles.text}>{`Ready to bake ${formatWeekday(plan.bakeAt)} ${formatClock(plan.bakeAt)}`}</Text>
-      {/* Story 6 (FR-029, FR-030): the too-early note with Remind me goes here, under the bake time. */}
+      <TooEarlyNote deps={deps} plan={plan} now={now} />
       <Button label="Change choices" onPress={() => changeChoices(deps)} />
 
       <Text accessibilityRole="header" style={styles.h2}>
@@ -69,14 +76,25 @@ export function ScheduleScreen({ deps }: { deps: StepDeps }) {
         <Decor name="tomato" />
       </View>
       <Text style={styles.text}>{`Total ${formatDuration(totalMinutes)}, ${first ? windowText(first.startAt, plan.bakeAt) : ''}`}</Text>
-      {/* Story 6 (FR-031): ask "It is too early to start. Start anyway?" before a first start. */}
-      <Button kind="primary" label="Start step-by-step" onPress={() => void openSteps(deps)} />
+      <Button kind="primary" label="Start step-by-step" onPress={start} />
       <Parts
         plan={plan}
         doneAt={doneAt}
         now={now}
         open={open}
         onToggle={(id) => setOpen((o) => ({ ...o, [id]: !(o[id] ?? false) }))}
+      />
+      <ConfirmSheet
+        visible={asking && tooEarly !== null}
+        title="It is too early to start. Start anyway?"
+        text={tooEarly === null ? '' : `Come back on ${comeBackText(tooEarly)} for the best dough.`}
+        confirmLabel="Start anyway"
+        cancelLabel="Not yet"
+        onConfirm={() => {
+          setAsking(false);
+          openSteps(deps);
+        }}
+        onCancel={() => setAsking(false)}
       />
     </View>
   );

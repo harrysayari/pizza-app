@@ -43,8 +43,7 @@ class CancelAllTest {
   fun cancelsTheAlarmTheRingingTheCountdownTheChainAndTheReminders() {
     AlarmScheduler(context, store) { now }.schedule(fridgeRest(start, start + 18 * HOUR), listOf(sealedLink))
     val reminders = listOf(Reminder("start-now", start + 30 * HOUR, "Time to start your pizza dough."))
-    store.reminders = reminders
-    ReminderAlarms.set(context, reminders, now)
+    Reminders(context, store) { now }.schedule(reminders)
     now = start + 18 * HOUR
     context.fire(AlarmReceiver.ACTION_ALARM) // ringing, with its next ring step set
 

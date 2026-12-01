@@ -55,6 +55,12 @@ function onRest(over: Partial<AppState> = {}): AppState {
 }
 
 const button = (name: string) => screen.getByRole('button', { name });
+/** Start step-by-step, answering Story 6's "Start anyway?" when the plan is too early at this clock. */
+async function pressStart(): Promise<void> {
+  await fireEvent.press(button('Start step-by-step'));
+  const anyway = screen.queryByRole('button', { name: 'Start anyway' });
+  if (anyway !== null) await fireEvent.press(anyway);
+}
 const queryButton = (name: string) => screen.queryByRole('button', { name });
 const methods = () => mock.calls.map((c) => c.method);
 const settle = () => act(async () => undefined);
@@ -76,7 +82,7 @@ describe('the explanation screen (FR-026)', () => {
   it('appears on the first Start step-by-step, before any of the phone’s prompts', async () => {
     mock.setPermissions(NOT_ASKED);
     const { store } = await renderApp(NOW, saved());
-    await fireEvent.press(button('Start step-by-step'));
+    await pressStart();
     expect(store.getState().screen).toBe('permissions');
     expect(screen.getByText(EXPLAIN)).toBeTruthy();
     expect(button('Allow')).toBeTruthy();
@@ -88,7 +94,7 @@ describe('the explanation screen (FR-026)', () => {
   it('Not now opens the steps, asks the phone nothing, and is saved', async () => {
     mock.setPermissions(NOT_ASKED);
     const { store, kv } = await renderApp(NOW, saved());
-    await fireEvent.press(button('Start step-by-step'));
+    await pressStart();
     await fireEvent.press(button('Not now'));
     await settle();
     expect(store.getState().screen).toBe('steps');
@@ -104,7 +110,7 @@ describe('the explanation screen (FR-026)', () => {
     mock.setPermissions(NOT_ASKED);
     mock.answerRequest('granted');
     const { store } = await renderApp(NOW, saved());
-    await fireEvent.press(button('Start step-by-step'));
+    await pressStart();
     await fireEvent.press(button('Allow'));
     await settle();
     const asked = methods().filter((m) => m === 'requestNotifications' || m === 'openExactAlarmSettings');
@@ -117,7 +123,7 @@ describe('the explanation screen (FR-026)', () => {
   it('Allow asks only for what this phone needs', async () => {
     mock.setPermissions(FULL);
     const { store } = await renderApp(NOW, saved());
-    await fireEvent.press(button('Start step-by-step'));
+    await pressStart();
     await fireEvent.press(button('Allow'));
     await settle();
     expect(methods()).not.toContain('requestNotifications');
@@ -128,7 +134,7 @@ describe('the explanation screen (FR-026)', () => {
   it('Allow with alerts already on opens only the exact-alarm setting', async () => {
     mock.setPermissions(ALERTS_ONLY);
     await renderApp(NOW, saved());
-    await fireEvent.press(button('Start step-by-step'));
+    await pressStart();
     await fireEvent.press(button('Allow'));
     await settle();
     expect(methods()).not.toContain('requestNotifications');
@@ -139,7 +145,7 @@ describe('the explanation screen (FR-026)', () => {
     mock.setPermissions(NOT_ASKED);
     mock.answerRequest('denied');
     const { store } = await renderApp(NOW, saved());
-    await fireEvent.press(button('Start step-by-step'));
+    await pressStart();
     await fireEvent.press(button('Allow'));
     await settle();
     expect(methods()).toContain('requestNotifications');
@@ -151,7 +157,7 @@ describe('the explanation screen (FR-026)', () => {
   it('is not shown again by itself once seen', async () => {
     mock.setPermissions(DENIED);
     const { store } = await renderApp(NOW, saved({ permissionsExplained: true }));
-    await fireEvent.press(button('Start step-by-step'));
+    await pressStart();
     expect(store.getState().screen).toBe('steps');
     expect(screen.queryByText(EXPLAIN)).toBeNull();
   });
@@ -281,7 +287,7 @@ describe('declining never blocks (FR-028, SC-006)', () => {
   it('with nothing allowed, every step can be done and each rest still starts', async () => {
     mock.setPermissions(DENIED);
     const { store } = await renderApp(NOW, saved());
-    await fireEvent.press(button('Start step-by-step'));
+    await pressStart();
     await fireEvent.press(button('Not now'));
     await settle();
     for (let i = 0; i < plan.steps.length; i++) {

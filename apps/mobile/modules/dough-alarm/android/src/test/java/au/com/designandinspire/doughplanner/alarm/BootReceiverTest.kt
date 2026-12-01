@@ -192,10 +192,10 @@ class BootReceiverTest {
 
     receive(Intent.ACTION_BOOT_COMPLETED)
 
-    assertEquals(listOf(start + 2 * HOUR + 30 * MINUTE), context.alarmTimes(ReminderAlarms.ACTION_REMINDER))
-    val intent = context.alarmIntent(ReminderAlarms.ACTION_REMINDER)!!
-    assertEquals("start-now", intent.getStringExtra(ReminderAlarms.EXTRA_ID))
-    assertEquals("Time to start your pizza dough.", intent.getStringExtra(ReminderAlarms.EXTRA_TEXT))
+    assertEquals(listOf(start + 2 * HOUR + 30 * MINUTE), context.alarmTimes(Reminders.ACTION_REMINDER))
+    val intent = context.alarmIntent(Reminders.ACTION_REMINDER)!!
+    // The text is read from the store when it fires (Reminders.fire), so only the id travels.
+    assertEquals("start-now", intent.getStringExtra(Reminders.EXTRA_ID))
     assertNull(context.alarmIntent(AlarmReceiver.ACTION_ALARM))
   }
 

@@ -114,7 +114,7 @@ class AlarmScheduler(
   fun cancelAll() {
     cancel()
     InAppRinger.stop()
-    ReminderAlarms.cancel(context, store.reminders)
+    Reminders(context, store, now).cancel()
     store.cancelAll()
     context.getSystemService(NotificationManager::class.java).cancelAll()
   }
