@@ -20,7 +20,10 @@
     "test:e2e": "playwright test",
     "deploy": "node scripts/deploy.mjs",
     "steps": "node --experimental-strip-types --no-warnings scripts/export-step-ids.mjs",
-    "icons:preview": "node --experimental-strip-types --no-warnings scripts/build-icon-preview.mjs"
+    "icons:preview": "node --experimental-strip-types --no-warnings scripts/build-icon-preview.mjs",
+    "mobile:install": "node scripts/mobile-run.mjs --release",
+    "mobile:android": "node scripts/mobile-run.mjs",
+    "mobile:start": "npm -w apps/mobile start"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

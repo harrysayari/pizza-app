@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Pizza Dough Planner",
+    "slug": "pizza-dough-planner",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "doughplanner",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "au.com.designandinspire.doughplanner",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#C23B22"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      ["expo-build-properties", { "android": { "minSdkVersion": 26 } }]
+    ]
+  }
+}
