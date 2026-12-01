@@ -38,7 +38,8 @@
             "./assets/fonts/Fraunces_600SemiBold.ttf"
           ]
         }
-      ]
+      ],
+      "./plugins/with-release-permissions"
     ]
   }
 }
