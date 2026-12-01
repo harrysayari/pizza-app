@@ -34,6 +34,18 @@ export function checkRecipe(recipe: Recipe): string[] {
     }
   }
 
+  // Spec 008 data-model.md §1.1: rest words on every wait, nextText on every step after the first.
+  recipe.steps.forEach((s, i) => {
+    if (s.kind === 'wait') {
+      if (s.rest === undefined) problems.push(`waiting step "${s.id}" has no rest words`);
+      else {
+        if (!s.rest.nowSentence.trim()) problems.push(`waiting step "${s.id}" has an empty rest nowSentence`);
+        if (!s.rest.endText.trim()) problems.push(`waiting step "${s.id}" has an empty rest endText`);
+      }
+    }
+    if (i > 0 && !s.nextText?.trim()) problems.push(`step "${s.id}" has no nextText`);
+  });
+
   if (recipe.longRest !== null) {
     const rest = recipe.steps.find((s) => s.id === recipe.longRest);
     if (!rest) problems.push(`long rest "${recipe.longRest}" is not a step of the recipe`);

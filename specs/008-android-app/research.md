@@ -211,3 +211,7 @@ Decisions were made without asking the owner; the notable ones are marked **(own
   6. Apply for production access, then a staged rollout.
 - **Rationale**: matches the spec's dependencies and Play's rules for new personal accounts.
 - **Alternatives**: none; Play is the only store in scope.
+- **Owner decision (T008, 2026-12-01)**: application id `au.com.designandinspire.doughplanner`
+  (the web app's domain, reversed); display name under the icon "Pizza Dough Planner", the same as
+  the web app. Before the Play account exists, the owner installs development builds on their own
+  phone over USB (`npm run mobile:android` with USB debugging on); no Play upload is needed for that.

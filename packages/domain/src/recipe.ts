@@ -27,6 +27,18 @@ export interface RecipeStep {
   uses: readonly string[];
   /** True when the step uses the ball weight (portioning). */
   usesBallWeight?: boolean;
+  /** Spec 008: what a waiting step's rest screen and alarm say. Required on every wait. */
+  rest?: RestCopy;
+  /** Spec 008: how the step is named when it comes next ("seal it and rest 1 hour"). Required after the first step. */
+  nextText?: string;
+}
+
+/** Spec 008 contracts/alarm-copy.md: the words of one rest. */
+export interface RestCopy {
+  /** What to do with the dough now, shown when the rest starts. */
+  nowSentence: string;
+  /** The alarm's first line when the rest is over. */
+  endText: string;
 }
 
 /** A named run of consecutive steps on the schedule screen, ending at step `last`. */

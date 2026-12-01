@@ -14,10 +14,10 @@ export const SAMPLE: Recipe = {
   ballGrams: { 12: 250, 14: 300, 16: 400 },
   steps: [
     { id: 'mix', title: 'Mix', instruction: 'Mix everything.', kind: 'active', minutes: 10, uses: ['s-yeast', 'd-flour', 'd-water'] },
-    { id: 'rise', title: 'Rise', instruction: 'Let it rise for 2 hours.', kind: 'wait', minutes: 120, uses: [] },
-    { id: 'shape', title: 'Shape', instruction: 'Shape the balls.', kind: 'active', minutes: 15, uses: [], usesBallWeight: true },
-    { id: 'proof', title: 'Proof', instruction: 'Proof for 1 hour.', kind: 'wait', minutes: 60, uses: [] },
-    { id: 'stretch', title: 'Stretch', instruction: 'Stretch and top.', kind: 'active', minutes: 5, uses: [] },
+    { id: 'rise', title: 'Rise', instruction: 'Let it rise for 2 hours.', kind: 'wait', minutes: 120, uses: [], nextText: 'let it rise', rest: { nowSentence: 'Let it rise.', endText: 'Rise is over.' } },
+    { id: 'shape', title: 'Shape', instruction: 'Shape the balls.', kind: 'active', minutes: 15, uses: [], usesBallWeight: true, nextText: 'shape the balls' },
+    { id: 'proof', title: 'Proof', instruction: 'Proof for 1 hour.', kind: 'wait', minutes: 60, uses: [], nextText: 'proof the balls', rest: { nowSentence: 'Leave the balls to proof.', endText: 'Proof is over.' } },
+    { id: 'stretch', title: 'Stretch', instruction: 'Stretch and top.', kind: 'active', minutes: 5, uses: [], nextText: 'stretch and top' },
   ],
   longRest: null,
   parts: [

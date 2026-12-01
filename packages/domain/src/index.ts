@@ -1,6 +1,8 @@
 // The recipe engine's public surface (spec 007 contracts/engine-api.md). Pure: no DOM, no storage,
 // no real clock. Callers may also import one module by its subpath, e.g. '@pizza/domain/schedule'.
 
+export * from './alarm-copy';
+export * from './alarm-timing';
 export * from './alert';
 export * from './amounts';
 export * from './choices';

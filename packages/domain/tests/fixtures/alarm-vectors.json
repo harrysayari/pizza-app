@@ -1,0 +1,578 @@
+[
+ {
+  "rule": {
+   "stepId": "poolish-rest-open",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795113600000,
+  "alarmAt": 1795114500000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-open",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795131600000,
+  "alarmAt": 1795132500000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-open",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795139700000,
+  "alarmAt": 1795140600000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-open",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795142400000,
+  "alarmAt": 1795143300000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-open",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795143600000,
+  "alarmAt": 1795144500000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-open",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795145100000,
+  "alarmAt": 1795146000000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-open",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795171200000,
+  "alarmAt": 1795172100000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-open",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795174800000,
+  "alarmAt": 1795175700000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-sealed",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795114500000,
+  "alarmAt": 1795118100000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-sealed",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795132500000,
+  "alarmAt": 1795136100000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-sealed",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795140600000,
+  "alarmAt": 1795144200000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-sealed",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795143300000,
+  "alarmAt": 1795146900000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-sealed",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795144500000,
+  "alarmAt": 1795148100000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-sealed",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795146000000,
+  "alarmAt": 1795149600000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-sealed",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795172100000,
+  "alarmAt": 1795175700000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-rest-sealed",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795175700000,
+  "alarmAt": 1795179300000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-fridge",
+   "target": 1795233300000,
+   "minMs": 57600000,
+   "maxMs": 86400000,
+   "ranged": true
+  },
+  "startedAt": 1795118100000,
+  "alarmAt": 1795204500000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-fridge",
+   "target": 1795233300000,
+   "minMs": 57600000,
+   "maxMs": 86400000,
+   "ranged": true
+  },
+  "startedAt": 1795136100000,
+  "alarmAt": 1795222500000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-fridge",
+   "target": 1795233300000,
+   "minMs": 57600000,
+   "maxMs": 86400000,
+   "ranged": true
+  },
+  "startedAt": 1795144200000,
+  "alarmAt": 1795230600000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-fridge",
+   "target": 1795233300000,
+   "minMs": 57600000,
+   "maxMs": 86400000,
+   "ranged": true
+  },
+  "startedAt": 1795146900000,
+  "alarmAt": 1795233300000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-fridge",
+   "target": 1795233300000,
+   "minMs": 57600000,
+   "maxMs": 86400000,
+   "ranged": true
+  },
+  "startedAt": 1795148100000,
+  "alarmAt": 1795233300000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-fridge",
+   "target": 1795233300000,
+   "minMs": 57600000,
+   "maxMs": 86400000,
+   "ranged": true
+  },
+  "startedAt": 1795149600000,
+  "alarmAt": 1795233300000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-fridge",
+   "target": 1795233300000,
+   "minMs": 57600000,
+   "maxMs": 86400000,
+   "ranged": true
+  },
+  "startedAt": 1795175700000,
+  "alarmAt": 1795233300000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-fridge",
+   "target": 1795233300000,
+   "minMs": 57600000,
+   "maxMs": 86400000,
+   "ranged": true
+  },
+  "startedAt": 1795179300000,
+  "alarmAt": 1795236900000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-warm",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795204500000,
+  "alarmAt": 1795208100000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-warm",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795222500000,
+  "alarmAt": 1795226100000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-warm",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795230600000,
+  "alarmAt": 1795234200000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-warm",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795233300000,
+  "alarmAt": 1795236900000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-warm",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795234500000,
+  "alarmAt": 1795238100000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-warm",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795236000000,
+  "alarmAt": 1795239600000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-warm",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795262100000,
+  "alarmAt": 1795265700000
+ },
+ {
+  "rule": {
+   "stepId": "poolish-warm",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795265700000,
+  "alarmAt": 1795269300000
+ },
+ {
+  "rule": {
+   "stepId": "final-oil-rest",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795210200000,
+  "alarmAt": 1795211100000
+ },
+ {
+  "rule": {
+   "stepId": "final-oil-rest",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795228200000,
+  "alarmAt": 1795229100000
+ },
+ {
+  "rule": {
+   "stepId": "final-oil-rest",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795236300000,
+  "alarmAt": 1795237200000
+ },
+ {
+  "rule": {
+   "stepId": "final-oil-rest",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795239000000,
+  "alarmAt": 1795239900000
+ },
+ {
+  "rule": {
+   "stepId": "final-oil-rest",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795240200000,
+  "alarmAt": 1795241100000
+ },
+ {
+  "rule": {
+   "stepId": "final-oil-rest",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795241700000,
+  "alarmAt": 1795242600000
+ },
+ {
+  "rule": {
+   "stepId": "final-oil-rest",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795267800000,
+  "alarmAt": 1795268700000
+ },
+ {
+  "rule": {
+   "stepId": "final-oil-rest",
+   "minMs": 900000,
+   "maxMs": 900000,
+   "ranged": false
+  },
+  "startedAt": 1795271400000,
+  "alarmAt": 1795272300000
+ },
+ {
+  "rule": {
+   "stepId": "final-bulk",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795211400000,
+  "alarmAt": 1795215000000
+ },
+ {
+  "rule": {
+   "stepId": "final-bulk",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795229400000,
+  "alarmAt": 1795233000000
+ },
+ {
+  "rule": {
+   "stepId": "final-bulk",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795237500000,
+  "alarmAt": 1795241100000
+ },
+ {
+  "rule": {
+   "stepId": "final-bulk",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795240200000,
+  "alarmAt": 1795243800000
+ },
+ {
+  "rule": {
+   "stepId": "final-bulk",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795241400000,
+  "alarmAt": 1795245000000
+ },
+ {
+  "rule": {
+   "stepId": "final-bulk",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795242900000,
+  "alarmAt": 1795246500000
+ },
+ {
+  "rule": {
+   "stepId": "final-bulk",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795269000000,
+  "alarmAt": 1795272600000
+ },
+ {
+  "rule": {
+   "stepId": "final-bulk",
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "ranged": false
+  },
+  "startedAt": 1795272600000,
+  "alarmAt": 1795276200000
+ },
+ {
+  "rule": {
+   "stepId": "final-proof",
+   "target": 1795249800000,
+   "minMs": 3600000,
+   "maxMs": 7200000,
+   "ranged": true
+  },
+  "startedAt": 1795215600000,
+  "alarmAt": 1795222800000
+ },
+ {
+  "rule": {
+   "stepId": "final-proof",
+   "target": 1795249800000,
+   "minMs": 3600000,
+   "maxMs": 7200000,
+   "ranged": true
+  },
+  "startedAt": 1795233600000,
+  "alarmAt": 1795240800000
+ },
+ {
+  "rule": {
+   "stepId": "final-proof",
+   "target": 1795249800000,
+   "minMs": 3600000,
+   "maxMs": 7200000,
+   "ranged": true
+  },
+  "startedAt": 1795241700000,
+  "alarmAt": 1795248900000
+ },
+ {
+  "rule": {
+   "stepId": "final-proof",
+   "target": 1795249800000,
+   "minMs": 3600000,
+   "maxMs": 7200000,
+   "ranged": true
+  },
+  "startedAt": 1795244400000,
+  "alarmAt": 1795249800000
+ },
+ {
+  "rule": {
+   "stepId": "final-proof",
+   "target": 1795249800000,
+   "minMs": 3600000,
+   "maxMs": 7200000,
+   "ranged": true
+  },
+  "startedAt": 1795245600000,
+  "alarmAt": 1795249800000
+ },
+ {
+  "rule": {
+   "stepId": "final-proof",
+   "target": 1795249800000,
+   "minMs": 3600000,
+   "maxMs": 7200000,
+   "ranged": true
+  },
+  "startedAt": 1795247100000,
+  "alarmAt": 1795250700000
+ },
+ {
+  "rule": {
+   "stepId": "final-proof",
+   "target": 1795249800000,
+   "minMs": 3600000,
+   "maxMs": 7200000,
+   "ranged": true
+  },
+  "startedAt": 1795273200000,
+  "alarmAt": 1795276800000
+ },
+ {
+  "rule": {
+   "stepId": "final-proof",
+   "target": 1795249800000,
+   "minMs": 3600000,
+   "maxMs": 7200000,
+   "ranged": true
+  },
+  "startedAt": 1795276800000,
+  "alarmAt": 1795280400000
+ }
+]

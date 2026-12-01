@@ -1,5 +1,6 @@
 // The poolish recipe as data (spec 007). Values and wording are exactly those of
-// specs/001-pizza-dough-planner/data-model.md and design/reference/copy.md.
+// specs/001-pizza-dough-planner/data-model.md and design/reference/copy.md. The rest words and
+// nextText (spec 008) are those of specs/008-android-app/contracts/alarm-copy.md, approved 2026-11-30.
 // Only type imports, so Node can load this file with type stripping (scripts/export-step-ids.mjs).
 
 import type { Recipe } from '../recipe';
@@ -36,6 +37,11 @@ export const POOLISH: Recipe = {
       kind: 'wait',
       minutes: 15,
       uses: [],
+      nextText: 'leave it uncovered for 15 minutes',
+      rest: {
+        nowSentence: 'Leave it uncovered at room temperature.',
+        endText: 'Uncovered rest is over.',
+      },
     },
     {
       id: 'poolish-rest-sealed',
@@ -44,6 +50,11 @@ export const POOLISH: Recipe = {
       kind: 'wait',
       minutes: 60,
       uses: [],
+      nextText: 'seal it and rest 1 hour',
+      rest: {
+        nowSentence: 'Seal the container and leave it at room temperature.',
+        endText: 'Sealed rest is over.',
+      },
     },
     {
       id: 'poolish-fridge',
@@ -54,6 +65,11 @@ export const POOLISH: Recipe = {
       minutes: 1080,
       range: [960, 1440],
       uses: [],
+      nextText: 'put it in the fridge',
+      rest: {
+        nowSentence: 'Put the sealed poolish in the fridge.',
+        endText: 'Fridge rest is over.',
+      },
     },
     {
       id: 'poolish-warm',
@@ -62,6 +78,11 @@ export const POOLISH: Recipe = {
       kind: 'wait',
       minutes: 60,
       uses: [],
+      nextText: 'take the poolish out of the fridge',
+      rest: {
+        nowSentence: 'Leave the poolish on the counter to warm up.',
+        endText: 'Poolish is ready.',
+      },
     },
     {
       id: 'final-flours',
@@ -70,6 +91,7 @@ export const POOLISH: Recipe = {
       kind: 'active',
       minutes: 5,
       uses: ['f-manitoba', 'f-flour'],
+      nextText: 'add the flours',
     },
     {
       id: 'final-water',
@@ -79,6 +101,7 @@ export const POOLISH: Recipe = {
       kind: 'active',
       minutes: 5,
       uses: ['f-water', 'f-salt'],
+      nextText: 'add the salt water slowly',
     },
     {
       id: 'final-mix',
@@ -87,6 +110,7 @@ export const POOLISH: Recipe = {
       kind: 'active',
       minutes: 15,
       uses: [],
+      nextText: 'mix the dough',
     },
     {
       id: 'final-work',
@@ -95,6 +119,7 @@ export const POOLISH: Recipe = {
       kind: 'active',
       minutes: 10,
       uses: [],
+      nextText: 'work the dough into a ball',
     },
     {
       id: 'final-oil-rest',
@@ -103,6 +128,11 @@ export const POOLISH: Recipe = {
       kind: 'wait',
       minutes: 15,
       uses: [],
+      nextText: 'oil the surface and rest',
+      rest: {
+        nowSentence: 'Leave the dough uncovered on the oiled surface.',
+        endText: 'The dough has rested.',
+      },
     },
     {
       id: 'final-form',
@@ -112,6 +142,7 @@ export const POOLISH: Recipe = {
       kind: 'active',
       minutes: 5,
       uses: [],
+      nextText: 'form a smooth ball',
     },
     {
       id: 'final-bulk',
@@ -120,6 +151,11 @@ export const POOLISH: Recipe = {
       kind: 'wait',
       minutes: 60,
       uses: [],
+      nextText: 'cover with a towel and rest',
+      rest: {
+        nowSentence: 'Leave the bowl covered with the towel.',
+        endText: 'The dough has risen.',
+      },
     },
     {
       id: 'final-portion',
@@ -129,6 +165,7 @@ export const POOLISH: Recipe = {
       minutes: 10,
       uses: [],
       usesBallWeight: true,
+      nextText: 'cut into balls',
     },
     {
       id: 'final-proof',
@@ -139,6 +176,11 @@ export const POOLISH: Recipe = {
       minutes: 90,
       range: [60, 120],
       uses: [],
+      nextText: 'cover and rest',
+      rest: {
+        nowSentence: 'Leave the balls covered.',
+        endText: 'Your dough balls are ready.',
+      },
     },
   ],
   longRest: 'poolish-fridge',
