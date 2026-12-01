@@ -16,13 +16,13 @@ import { ConfirmSheet } from '../components/confirm-sheet';
 import { Countdown } from '../components/countdown';
 import { ProgressDots } from '../components/progress-dots';
 import { useNow } from '../hooks/use-now';
+import { markRangAfterJournal } from '../store/actions/journal';
 import {
   backOneStep,
   backQuestion,
   canUndo,
   confirmBack,
   done,
-  markRang,
   moreMinutes,
   restOverEarly,
   snoozeOffered,
@@ -55,7 +55,7 @@ export function StepsScreen({ deps }: { deps: StepDeps }) {
 
   useEffect(() => {
     if (over && running?.rangAt === undefined) {
-      void markRang(deps);
+      void markRangAfterJournal(deps);
       AccessibilityInfo.announceForAccessibility('The rest is over.');
     }
   }, [over, running?.rangAt, deps]);

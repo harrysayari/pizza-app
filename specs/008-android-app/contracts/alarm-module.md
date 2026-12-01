@@ -15,7 +15,7 @@ interface RestAlarm {
   alarmAt: Instant;
   title: string;          // alarm first line, e.g. "Uncovered rest is over."
   body: string;           // "Next: seal it and rest 1 hour." or "Your dough is ready to bake."
-  countdownText: string;  // ongoing notification line, e.g. "Rest uncovered · next: seal it"
+  countdownText: string;  // countdown notification title: the step title, e.g. "Rest uncovered"
   nextIsRest: boolean;    // true → alarm offers Done, which starts chain[0]
   snoozeMaxAt?: Instant;  // set only for ranged rests; 5 more minutes offered while alarmAt + 5 min ≤ this
 }

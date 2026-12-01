@@ -75,11 +75,11 @@ describe('done', () => {
       startedAt: NOW,
       alarmAt: at,
       ...alarmText(p, i),
-      countdownText: 'Next: seal it and rest 1 hour.',
+      countdownText: 'Rest uncovered',
       nextIsRest: true,
     });
     expect(chain.map((c) => c.stepId)).toEqual(restChain(p, i).map((c) => c.stepId));
-    expect(chain[0]).toMatchObject({ title: 'Sealed rest is over.', countdownText: 'Next: put it in the fridge.', ranged: false });
+    expect(chain[0]).toMatchObject({ title: 'Sealed rest is over.', countdownText: 'Seal it and rest', ranged: false });
   });
 
   it('gives a ranged rest its snooze limit', async () => {
