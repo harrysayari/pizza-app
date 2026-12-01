@@ -50,7 +50,10 @@ class Reminders(
     Channels.ensure(context)
     val n = Notification.Builder(context, Channels.REMINDER)
       .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-      .setContentTitle(r.text)
+      // The words as text with BigTextStyle, not as a one-line title, so they wrap at the largest
+      // font size instead of being cut off (FR-040).
+      .setContentText(r.text)
+      .setStyle(Notification.BigTextStyle().bigText(r.text))
       .setCategory(Notification.CATEGORY_REMINDER)
       .setVisibility(Notification.VISIBILITY_PUBLIC)
       .setAutoCancel(true)

@@ -1,6 +1,7 @@
 // Spec 008 T033: the one modal question, as the web's confirm (spec 005). Android's back action
-// closes it as Cancel.
+// closes it as Cancel. It fades in, unless the phone asks for reduced motion (FR-041).
 import { Modal, StyleSheet, Text, View } from 'react-native';
+import { useReduceMotion } from '../hooks/use-reduce-motion';
 import { colors, radius, spacing, type } from '../theme/tokens';
 import { Button } from './button';
 
@@ -15,8 +16,15 @@ export interface ConfirmSheetProps {
 }
 
 export function ConfirmSheet(p: ConfirmSheetProps) {
+  const reduceMotion = useReduceMotion();
   return (
-    <Modal testID="confirm-sheet" visible={p.visible} transparent animationType="fade" onRequestClose={p.onCancel}>
+    <Modal
+      testID="confirm-sheet"
+      visible={p.visible}
+      transparent
+      animationType={reduceMotion ? 'none' : 'fade'}
+      onRequestClose={p.onCancel}
+    >
       <View style={styles.backdrop}>
         <View style={styles.scrim} />
         <View style={styles.sheet} accessibilityViewIsModal>

@@ -1,6 +1,7 @@
 package au.com.designandinspire.doughplanner.alarm
 
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -75,8 +76,10 @@ class RemindersTest {
     for (intent in intents) AlarmReceiver().onReceive(context, intent)
 
     val shown = posted()
-    assertEquals(setOf("Pizza dough: start in 30 minutes.", "Time to start your pizza dough."), shown.map { it.title() }.toSet())
+    assertEquals(setOf("Pizza dough: start in 30 minutes.", "Time to start your pizza dough."), shown.map { it.text() }.toSet())
     for (n in shown) {
+      // T081 (FR-040): the whole sentence wraps when expanded, at any font size.
+      assertEquals(n.text(), n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString())
       assertEquals(Channels.REMINDER, n.channelId)
       val open = shadowOf(n.contentIntent).savedIntent
       assertEquals("doughplanner://schedule", open.dataString)

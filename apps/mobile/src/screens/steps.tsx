@@ -10,7 +10,7 @@ import { alertLevel, estimateReadyWithAlarms, ringTimes } from '@pizza/domain/al
 import { formatGrams } from '@pizza/domain/amounts';
 import { progressCrumbs, restLabel } from '@pizza/domain/progress';
 import { formatClock } from '@pizza/domain/schedule';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import { AlertLevelLine } from '../components/alert-level';
 import { Button } from '../components/button';
@@ -36,6 +36,8 @@ import { planOf } from '../store/state';
 import { useAppState } from '../store/store';
 import { colors, radius, spacing, type } from '../theme/tokens';
 
+const READY = 'Your dough is ready';
+
 export function StepsScreen({ deps }: { deps: StepDeps }) {
   const { store, clock, alarm } = deps;
   const state = useAppState(store, (s) => s);
@@ -59,8 +61,17 @@ export function StepsScreen({ deps }: { deps: StepDeps }) {
     }
   }, [over, missed, running?.rangAt, deps]);
 
-  if (plan === null || progress === undefined) return null;
-  const index = progress.current;
+  // FR-041: a new step (Done, Undo, Back, or the alarm's Done replayed) is read out by its title, and
+  // the end by its heading; not on the first render, where TalkBack reads the screen itself.
+  const index = progress?.current;
+  const heading = plan === null || index === undefined ? null : (plan.steps[index]?.title ?? READY);
+  const shown = useRef(index);
+  useEffect(() => {
+    if (shown.current !== index && heading !== null) AccessibilityInfo.announceForAccessibility(heading);
+    shown.current = index;
+  }, [index, heading]);
+
+  if (plan === null || progress === undefined || index === undefined) return null;
   const total = plan.steps.length;
 
   if (index >= total) {
@@ -68,7 +79,7 @@ export function StepsScreen({ deps }: { deps: StepDeps }) {
       <View style={styles.stack}>
         <ProgressDots crumbs={progressCrumbs(plan, total)} />
         <Text accessibilityRole="header" style={styles.title}>
-          Your dough is ready
+          {READY}
         </Text>
         <Text style={styles.text}>{`All ${total} steps are done. Bake at ${formatClock(plan.bakeAt)}.`}</Text>
         <Button label="Back one step" onPress={() => setAsking(true)} />

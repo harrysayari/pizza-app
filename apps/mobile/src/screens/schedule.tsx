@@ -7,7 +7,7 @@ import { formatGrams, isLargeBatch, scaleIngredients } from '@pizza/domain/amoun
 import { formatClock, formatDuration, formatWeekday, planParts, type PartId, type Plan, type PlanPart, type Step } from '@pizza/domain/schedule';
 import type { Instant } from '@pizza/domain/time';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Button } from '../components/button';
 import { ConfirmSheet } from '../components/confirm-sheet';
 import { Decor } from '../components/decor';
@@ -100,15 +100,20 @@ export function ScheduleScreen({ deps }: { deps: StepDeps }) {
   );
 }
 
+/** T081 (FR-040): above this text size the three summary columns are too narrow for "1,240 g". */
+export const SUMMARY_STACK_FONT_SCALE = 1.3;
+
 function Summary({ plan }: { plan: Plan }) {
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale > SUMMARY_STACK_FONT_SCALE;
   const item = (label: string, value: string) => (
-    <View style={styles.summaryItem}>
+    <View style={stacked ? styles.summaryItemStacked : styles.summaryItem}>
       <Text style={styles.summaryLabel}>{label}</Text>
       <Text style={styles.amount}>{value}</Text>
     </View>
   );
   return (
-    <View testID="plan-summary" accessibilityLabel="Plan summary" style={styles.summary}>
+    <View testID="plan-summary" accessibilityLabel="Plan summary" style={[styles.summary, stacked && styles.summaryStacked]}>
       {item('Pizzas', `${plan.request.pizzas} × ${plan.request.size}"`)}
       {item('Each ball', `${plan.ballGrams} g`)}
       {item('Total dough', `${plan.totalGrams.toLocaleString('en-US')} g`)}
@@ -281,7 +286,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.radiusXl,
     backgroundColor: colors.surfaceSunken,
   },
+  summaryStacked: { flexDirection: 'column' },
   summaryItem: { flex: 1, gap: 2, minWidth: 0 },
+  summaryItemStacked: { gap: 2 },
   summaryLabel: { ...type.caption, color: colors.inkMuted },
   amount: { ...type.amount, color: colors.ink },
   group: { gap: spacing.space3 },
