@@ -3,7 +3,7 @@
 // same rules (design/components.css, "data-icon") written with the generated tokens.
 import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { icon as webIcon, type IconName } from '../../../../src/ui/components/icons';
+import { icon as webIcon, pizzaOfSize, type IconName } from '../../../../src/ui/components/icons';
 import { colors, spacing } from '../theme/tokens';
 
 export type { IconName };
@@ -56,6 +56,24 @@ export function Icon({ name, size = 'sm', label, color }: IconProps) {
   return (
     <View {...a11y} style={{ width: px, height: px }}>
       <SvgXml xml={iconXml(name)} width={px} height={px} color={color ?? COLOURS[name][0]} />
+    </View>
+  );
+}
+
+/** The size question's drawing: a pizza whose size grows with the inches (the web's pizzaOfSize). */
+export function pizzaOfSizeXml(inches: 12 | 14 | 16): string {
+  return pizzaOfSize(inches)
+    .replace(/<svg [^>]*?viewBox="([^"]+)"[^>]*?(fill="none"[^>]*)>/, '<svg viewBox="$1" $2>')
+    .replace(/class="i-dough"/g, `fill="${colors.dough}"`)
+    .replace(/class="i-accent"/g, `fill="${colors.tomatoSoft}"`);
+}
+
+/** Decoration beside the size label: hidden from screen readers. */
+export function PizzaOfSize({ inches }: { inches: 12 | 14 | 16 }) {
+  const px = 72;
+  return (
+    <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: px, height: px }}>
+      <SvgXml testID={`pizza-${inches}`} xml={pizzaOfSizeXml(inches)} width={px} height={px} color={colors.ink} />
     </View>
   );
 }

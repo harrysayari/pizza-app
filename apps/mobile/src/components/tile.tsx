@@ -15,9 +15,12 @@ export interface TileProps {
   art?: ReactNode;
   size?: 'md' | 'lg';
   disabled?: boolean;
+  /** 'stack': a full-width row (drawing, name, second line, tick), as the web's .tiles-stack. */
+  layout?: 'grid' | 'stack';
 }
 
-export function Tile({ label, selected, onPress, sub, art, size = 'md', disabled = false }: TileProps) {
+export function Tile({ label, selected, onPress, sub, art, size = 'md', disabled = false, layout = 'grid' }: TileProps) {
+  const stack = layout === 'stack';
   return (
     <Pressable
       accessibilityRole="radio"
@@ -28,16 +31,17 @@ export function Tile({ label, selected, onPress, sub, art, size = 'md', disabled
       style={({ pressed }) => [
         styles.face,
         { minHeight: size === 'lg' ? spacing.tileLg : spacing.tileMd },
+        stack && styles.stack,
         selected && styles.selected,
         disabled && styles.disabled,
         pressed && styles.pressed,
       ]}
     >
       {art}
-      <Text style={[styles.main, size === 'lg' && styles.mainLg]}>{label}</Text>
+      <Text style={[styles.main, size === 'lg' && styles.mainLg, stack && styles.mainStack]}>{label}</Text>
       {sub !== undefined && <Text style={styles.sub}>{sub}</Text>}
       {selected && (
-        <View testID="tile-tick" style={styles.check}>
+        <View testID="tile-tick" style={[styles.check, stack && styles.checkStack]}>
           <Icon name="tick" color={colors.onTomato} />
         </View>
       )}
@@ -58,6 +62,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.radiusXl,
     backgroundColor: colors.surfaceRaised,
   },
+  stack: { flexDirection: 'row', justifyContent: 'flex-start', gap: spacing.space4, paddingHorizontal: spacing.space4 },
+  mainStack: { flex: 1, textAlign: 'left' },
+  checkStack: { position: 'relative', top: 0, right: 0 },
   selected: { borderWidth: 2, borderColor: colors.tomato, backgroundColor: colors.tomatoSoft },
   disabled: { backgroundColor: colors.surfaceSunken, borderStyle: 'dashed' },
   pressed: { transform: [{ scale: 0.97 }] },

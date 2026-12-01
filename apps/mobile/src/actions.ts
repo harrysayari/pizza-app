@@ -24,7 +24,7 @@ export async function clearSavedData({ store, persistence, alarm }: Deps): Promi
   store.reset(freshState());
 }
 
-/** Android back: one question or one screen back; false on the first question lets Android leave. */
+/** Android back (FR-004): one question or one screen back; false on the first question lets Android leave. */
 export function goBack(store: Store): boolean {
   const s = store.getState();
   const back = backFrom(s);
@@ -37,8 +37,12 @@ function backFrom(s: AppState): AppState | null {
   switch (s.screen) {
     case 'wizard':
       return s.wizard.slide === 1 ? null : { ...s, wizard: { ...s.wizard, slide: (s.wizard.slide - 1) as WizardState['slide'] } };
-    case 'schedule':
-      return { ...s, screen: 'wizard', wizard: { ...s.wizard, slide: 3 } };
+    case 'schedule': {
+      // One screen back: the "when" question with the plan's answers chosen (Back to my plan returns).
+      if (s.plan === undefined) return { ...s, screen: 'wizard' };
+      const r = s.plan.request;
+      return { ...s, screen: 'wizard', wizard: { slide: 3, size: r.size, count: r.pizzas, day: r.day, time: r.time } };
+    }
     case 'steps':
       return { ...s, screen: 'schedule' };
     case 'permissions':
