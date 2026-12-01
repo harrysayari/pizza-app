@@ -1,0 +1,28 @@
+# Story 3, part 1 (clock: Fri 20 Nov 2026, 7:37 pm Sydney): tomorrow's dinner is 23 hr 53 min away,
+# so the plan's fridge rest is 18 hours and the first step starts now.
+appId: au.com.designandinspire.doughplanner
+---
+- launchApp:
+    clearState: true
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Tomorrow.*"
+- tapOn: "Dinner.*"
+- scrollUntilVisible:
+    element:
+      text: "Make my plan"
+    direction: DOWN
+- tapOn: "Make my plan"
+- assertVisible: "Your schedule"
+- scrollUntilVisible:
+    element:
+      text: "Start step-by-step"
+    direction: DOWN
+- tapOn: "Start step-by-step"
+- tapOn:
+    text: "Start anyway"
+    optional: true
+- tapOn:
+    text: "Not now"
+    optional: true
+- assertVisible: "Mix the poolish"

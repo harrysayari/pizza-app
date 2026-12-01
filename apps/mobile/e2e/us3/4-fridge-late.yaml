@@ -1,0 +1,7 @@
+# Story 3, part 4 (clock: 11:55 pm): the fridge starts 3 hours late. It can shrink by 2 hours (to 16)
+# and the final proof by 30 minutes, so the dough is 30 minutes late and the screen says so.
+appId: au.com.designandinspire.doughplanner
+---
+- tapOn: "Done"
+- assertVisible: "Into the fridge"
+- assertVisible: "Your dough will now be ready at 8:00 pm, 30 minutes later than planned\\."

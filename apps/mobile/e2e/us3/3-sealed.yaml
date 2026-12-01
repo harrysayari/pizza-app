@@ -1,0 +1,5 @@
+# Story 3, part 3 (clock: 10:55 pm): "Rest uncovered" rang long ago; Done starts the sealed rest.
+appId: au.com.designandinspire.doughplanner
+---
+- tapOn: "Done"
+- assertVisible: "Seal it and rest"

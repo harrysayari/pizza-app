@@ -1,0 +1,6 @@
+# Story 3, part 2 (clock: 8:05 pm, 25 minutes late): the fridge absorbs it; no message.
+appId: au.com.designandinspire.doughplanner
+---
+- tapOn: "Done"
+- assertVisible: "Rest uncovered"
+- assertNotVisible: "Your dough will now be ready at.*"

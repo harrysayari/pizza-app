@@ -172,7 +172,7 @@ later than planned."
 - [X] T055 [P] [US3] Write `apps/mobile/tests/ready-message.test.tsx`: after each Done and snooze the steps screen shows the message only when `readyMessage` returns text, and hides it again when the estimate returns within 5 minutes
 - [X] T056 [US3] Implement `estimateReadyWithAlarms` and `readyMessage` in `packages/domain/src/alarm-copy.ts` and `packages/domain/src/alarm-timing.ts` (T054 passes)
 - [X] T057 [US3] Show the ready-time message on `apps/mobile/src/screens/steps.tsx`, recomputed after Done, snooze and journal replay (T055 passes)
-- [ ] T058 [US3] Write and run the Maestro flow `apps/mobile/e2e/us3-running-late.yaml` (quickstart Story 3 rows, clock moved with `adb`) *Written, not run: Maestro cannot move the clock, so the flow marks each CLOCK step; the second row needs an 18-hour fridge plan, since the sample plan's longest fridge absorbs 3 hours.*
+- [X] T058 [US3] Write and run the Maestro flow `apps/mobile/e2e/us3-running-late.yaml` (quickstart Story 3 rows, clock moved with `adb`) *Written, not run: Maestro cannot move the clock, so the flow marks each CLOCK step; the second row needs an 18-hour fridge plan, since the sample plan's longest fridge absorbs 3 hours.* *(Split into `apps/mobile/e2e/us3/1..4-*.yaml`; green 2026-12-02 on the API 36 emulator via `run-device-flows.sh emulator-5554 us3`. It plans at Fri 20 Nov 2026 7:37 pm for tomorrow's dinner (an 18-hour fridge): 25 minutes late shows nothing; the fridge started 3 hours late shows "Your dough will now be ready at 8:00 pm, 30 minutes later than planned.")*
 
 ---
 
