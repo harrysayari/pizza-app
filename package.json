@@ -14,7 +14,7 @@
     "prebuild": "npm run tokens",
     "build": "vite build && node scripts/check-budget.mjs",
     "preview": "vite preview",
-    "lint": "tsc --noEmit && tsc -p packages/domain && node scripts/check-style.mjs",
+    "lint": "tsc --noEmit && tsc -p packages/domain && npm -w apps/mobile run typecheck --silent && node scripts/check-style.mjs",
     "test": "vitest run",
     "test:domain": "vitest run --project domain",
     "test:e2e": "playwright test",
@@ -23,7 +23,10 @@
     "icons:preview": "node --experimental-strip-types --no-warnings scripts/build-icon-preview.mjs",
     "mobile:install": "node scripts/mobile-run.mjs --release",
     "mobile:android": "node scripts/mobile-run.mjs",
-    "mobile:start": "npm -w apps/mobile start"
+    "mobile:start": "npm -w apps/mobile start",
+    "mobile:test": "npm -w apps/mobile test",
+    "mobile:e2e": "MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true maestro test apps/mobile/e2e",
+    "mobile:test:native": "node scripts/mobile-run.mjs --native-test"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

@@ -1,0 +1,6 @@
+# Spec 008 T014: the app starts and shows the first planning question.
+appId: au.com.designandinspire.doughplanner
+---
+- launchApp:
+    clearState: true
+- assertVisible: "What size are you making?"

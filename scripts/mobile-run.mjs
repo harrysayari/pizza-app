@@ -1,7 +1,8 @@
-// Spec 008 T018: build the Android app and install it on the phone plugged in over USB (or the
-// running emulator). Sets JAVA_HOME and ANDROID_HOME to Android Studio's defaults on macOS when
-// they are not set. Usage: npm run mobile:install (release build, works unplugged)
-//                          npm run mobile:android (development build, needs `npm -w apps/mobile start`)
+// Spec 008 T018: Android build commands. Sets JAVA_HOME and ANDROID_HOME to Android Studio's
+// defaults on macOS when they are not set.
+//   npm run mobile:install      release build, installed on the plugged-in phone (works unplugged)
+//   npm run mobile:android      development build (then `npm run mobile:start` for live reload)
+//   npm run mobile:test:native  the dough-alarm module's Robolectric tests
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -14,7 +15,15 @@ const sdk = join(homedir(), 'Library/Android/sdk');
 if (!env.ANDROID_HOME && existsSync(sdk)) env.ANDROID_HOME = sdk;
 if (env.ANDROID_HOME) env.PATH = `${join(env.ANDROID_HOME, 'platform-tools')}:${env.PATH}`;
 
-const release = process.argv.includes('--release');
-const args = ['expo', 'run:android', ...(release ? ['--variant', 'release'] : [])];
-const result = spawnSync('npx', args, { cwd: 'apps/mobile', env, stdio: 'inherit' });
-process.exit(result.status ?? 1);
+const APP = 'apps/mobile';
+const run = (cmd, args, cwd = APP) => spawnSync(cmd, args, { cwd, env, stdio: 'inherit' }).status ?? 1;
+
+let status;
+if (process.argv.includes('--native-test')) {
+  status = existsSync(join(APP, 'android')) ? 0 : run('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install']);
+  if (status === 0) status = run('./gradlew', [':dough-alarm:testDebugUnitTest', '--console=plain'], join(APP, 'android'));
+} else {
+  const release = process.argv.includes('--release');
+  status = run('npx', ['expo', 'run:android', ...(release ? ['--variant', 'release'] : [])]);
+}
+process.exit(status);

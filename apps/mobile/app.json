@@ -17,7 +17,27 @@
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
-      ["expo-build-properties", { "android": { "minSdkVersion": 26 } }]
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "targetSdkVersion": 36
+          }
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/AtkinsonHyperlegible_400Regular.ttf",
+            "./assets/fonts/AtkinsonHyperlegible_700Bold.ttf",
+            "./assets/fonts/Fraunces_500Medium.ttf",
+            "./assets/fonts/Fraunces_600SemiBold.ttf"
+          ]
+        }
+      ]
     ]
   }
 }

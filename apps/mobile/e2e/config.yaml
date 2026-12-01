@@ -1,0 +1,4 @@
+# Spec 008 T014: Maestro flows that drive the installed app on the plugged-in phone or the emulator.
+# Run: maestro test apps/mobile/e2e (after npm run mobile:install)
+flows:
+  - "*.yaml"

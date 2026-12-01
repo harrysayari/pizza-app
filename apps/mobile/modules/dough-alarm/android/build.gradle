@@ -1,0 +1,30 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'au.com.designandinspire.doughplanner.alarm'
+version = '0.1.0'
+
+android {
+  namespace "au.com.designandinspire.doughplanner.alarm"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+  lintOptions {
+    abortOnError false
+  }
+  // Spec 008 T013: JVM unit tests with Robolectric (Android framework classes without a device).
+  testOptions {
+    unitTests {
+      includeAndroidResources = true
+    }
+  }
+}
+
+dependencies {
+  testImplementation 'junit:junit:4.13.2'
+  testImplementation 'org.robolectric:robolectric:4.16'
+  testImplementation 'androidx.test:core:1.7.0'
+}
