@@ -7,6 +7,7 @@
     "icon": "./assets/icon.png",
     "scheme": "doughplanner",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#FAF7F1",
     "android": {
       "package": "au.com.designandinspire.doughplanner",
       "versionCode": 1,

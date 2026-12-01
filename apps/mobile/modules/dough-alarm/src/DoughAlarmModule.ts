@@ -1,6 +1,6 @@
-import { NativeModule, requireNativeModule } from 'expo';
+import { requireOptionalNativeModule } from 'expo';
 
-// Spec 008 T011: empty until T031 defines contracts/alarm-module.md here.
-declare class DoughAlarmModule extends NativeModule<Record<string, never>> {}
-
-export default requireNativeModule<DoughAlarmModule>('DoughAlarm');
+// Spec 008 T031: the native side, or null where it is not built (tests, or a build without it).
+// Its methods arrive with US1 and US2; until then the app's wrapper (src/platform/alarm.ts)
+// treats each missing one as unavailable.
+export default requireOptionalNativeModule<Record<string, unknown>>('DoughAlarm');

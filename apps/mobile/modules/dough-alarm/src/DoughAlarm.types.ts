@@ -1,0 +1,86 @@
+// Spec 008 contracts/alarm-module.md: the JavaScript interface of the dough-alarm native module.
+export type Instant = number; // ms since epoch, UTC
+
+export interface RestAlarm {
+  stepId: string;
+  startedAt: Instant;
+  alarmAt: Instant;
+  /** Alarm first line, e.g. "Uncovered rest is over." */
+  title: string;
+  /** "Next: seal it and rest 1 hour." or "Your dough is ready to bake." */
+  body: string;
+  /** Ongoing notification line. */
+  countdownText: string;
+  /** True: the alarm offers Done, which starts chain[0]. */
+  nextIsRest: boolean;
+  /** Ranged rests only: 5 more minutes is offered while alarmAt + 5 min <= this. */
+  snoozeMaxAt?: Instant;
+}
+
+export interface ChainedRest {
+  stepId: string;
+  /** Ranged rest: its planned end; absent for fixed rests. */
+  target?: Instant;
+  /** Fixed rest: minMs === maxMs === its length. */
+  minMs: number;
+  maxMs: number;
+  title: string;
+  body: string;
+  countdownText: string;
+  nextIsRest: boolean;
+  /** The module sets snoozeMaxAt = startedAt + maxMs when true. */
+  ranged: boolean;
+}
+
+export interface Permissions {
+  notifications: 'granted' | 'denied' | 'not-asked';
+  /** canScheduleExactAlarms(); always true below API 31. */
+  exactAlarms: boolean;
+  /** canUseFullScreenIntent(); always true below API 34. */
+  fullScreen: boolean;
+}
+
+export type JournalEntry =
+  | { seq: number; type: 'done'; stepId: string; at: Instant }
+  | { seq: number; type: 'snooze'; stepId: string; at: Instant; alarmAt: Instant }
+  | { seq: number; type: 'rang'; stepId: string; at: Instant }
+  | { seq: number; type: 'missed'; stepId: string; at: Instant };
+
+export interface ReminderItem {
+  id: string;
+  at: Instant;
+  text: string;
+}
+
+export interface DoughAlarm {
+  // Permissions (FR-026, FR-027)
+  getPermissions(): Promise<Permissions>;
+  requestNotifications(): Promise<Permissions>;
+  openExactAlarmSettings(): Promise<void>;
+  openFullScreenSettings(): Promise<void>;
+  openNotificationSettings(): Promise<void>;
+
+  // Rest alarm (FR-008, FR-014, FR-020 to FR-024)
+  scheduleRest(rest: RestAlarm, chain: ChainedRest[]): Promise<void>;
+  snooze(stepId: string): Promise<Instant>;
+  cancelRest(): Promise<void>;
+
+  // In-app ring while on screen (FR-025)
+  ringInApp(): Promise<void>;
+  stopRing(): Promise<void>;
+
+  // Too-early reminders (FR-030)
+  scheduleReminders(items: ReminderItem[]): Promise<void>;
+  cancelReminders(): Promise<void>;
+
+  // New plan / Clear saved data (FR-035)
+  cancelAll(): Promise<void>;
+
+  // What happened while the app was closed (research R7)
+  readJournal(afterSeq: number): Promise<JournalEntry[]>;
+  clearJournal(uptoSeq: number): Promise<void>;
+  addJournalListener(cb: (e: JournalEntry) => void): { remove(): void };
+}
+
+/** Rejection codes. */
+export const ALARM_ERRORS = { noRest: 'E_NO_REST', snoozeLimit: 'E_SNOOZE_LIMIT', invalid: 'E_INVALID' } as const;
