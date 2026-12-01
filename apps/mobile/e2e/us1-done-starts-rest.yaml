@@ -30,6 +30,10 @@ appId: au.com.designandinspire.doughplanner
 - tapOn:
     text: "Start anyway"
     optional: true
+# Story 5's explanation comes before the first start.
+- tapOn:
+    text: "Not now"
+    optional: true
 - assertVisible: "Mix the poolish"
 - tapOn: "Done"
 - assertVisible: "Rest uncovered"

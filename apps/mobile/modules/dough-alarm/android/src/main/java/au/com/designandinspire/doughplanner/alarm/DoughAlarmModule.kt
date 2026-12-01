@@ -1,9 +1,7 @@
 package au.com.designandinspire.doughplanner.alarm
 
-import android.app.NotificationManager
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -15,6 +13,7 @@ import java.lang.ref.WeakReference
 // scheduleRest, cancelRest, cancelAll, and ringing while the app is on screen. Story 2 adds the
 // ring cycle, the alarm screen, Done and 5 more minutes on the alarm, the countdown and the journal
 // (T050 snooze, T052 readJournal, clearJournal and the "onJournal" event behind addJournalListener).
+// Story 5 (T067): requestNotifications and the three settings pages (AlarmPermissions.kt).
 
 class RestRecord : Record {
   @Field val stepId: String = ""
@@ -52,6 +51,25 @@ class DoughAlarmModule : Module() {
     OnDestroy { if (current?.get() === this@DoughAlarmModule) current = null }
 
     AsyncFunction("getPermissions") { permissions(context) }
+
+    // Story 5 (T067): the phone's alert prompt on Android 13 and later, then the new permissions.
+    AsyncFunction("requestNotifications") { promise: Promise ->
+      val manager = appContext.permissions
+      if (!AlarmPermissions.needsPrompt(context) || manager == null) {
+        promise.resolve(permissions(context))
+        return@AsyncFunction
+      }
+      manager.askForPermissions({ _ ->
+        AlarmPermissions.markAsked(context)
+        promise.resolve(permissions(context))
+      }, AlarmPermissions.POST_NOTIFICATIONS)
+    }
+
+    AsyncFunction("openExactAlarmSettings") { AlarmPermissions.openExactAlarmSettings(context) }
+
+    AsyncFunction("openFullScreenSettings") { AlarmPermissions.openFullScreenSettings(context) }
+
+    AsyncFunction("openNotificationSettings") { AlarmPermissions.openNotificationSettings(context) }
 
     AsyncFunction("scheduleRest") { rest: RestRecord, chain: List<ChainRecord> ->
       try {
@@ -110,17 +128,7 @@ class DoughAlarmModule : Module() {
       return m
     }
 
-    fun permissions(context: Context): Map<String, Any> {
-      val notificationsOn = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
-      val asked = Build.VERSION.SDK_INT < 33 ||
-        context.checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED
-      val nm = context.getSystemService(NotificationManager::class.java)
-      return mapOf(
-        "notifications" to if (notificationsOn && asked) "granted" else if (notificationsOn) "not-asked" else "denied",
-        "exactAlarms" to AlarmScheduler(context).canScheduleExact(),
-        "fullScreen" to (Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()),
-      )
-    }
+    fun permissions(context: Context): Map<String, Any> = AlarmPermissions.read(context)
 
     /** Tells the running app (addJournalListener); a closed app reads the journal when opened. */
     fun journalChanged(entry: JournalEntry) {

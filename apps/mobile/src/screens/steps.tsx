@@ -3,19 +3,22 @@
 // rings in the app if it ends on screen (FR-025). Undo for 60 s (FR-012), Back one step asking
 // first after that (FR-013), 5 more minutes on ranged rests that rang (FR-011). No pause. The
 // ready-time message (FR-018) is worked out from the state on every render, so it follows Done,
-// 5 more minutes and anything the alarm journal replays.
+// 5 more minutes and anything the alarm journal replays. Story 5: while a rest runs, the alert level
+// line (FR-027) and the rest sentence's matching variant.
 import { alarmText, readyMessage, restScreenSentence } from '@pizza/domain/alarm-copy';
-import { alertLevel, estimateReadyWithAlarms, type AlertLevel } from '@pizza/domain/alarm-timing';
+import { alertLevel, estimateReadyWithAlarms } from '@pizza/domain/alarm-timing';
 import { formatGrams } from '@pizza/domain/amounts';
 import { progressCrumbs, restLabel } from '@pizza/domain/progress';
 import { formatClock } from '@pizza/domain/schedule';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { AlertLevelLine } from '../components/alert-level';
 import { Button } from '../components/button';
 import { ConfirmSheet } from '../components/confirm-sheet';
 import { Countdown } from '../components/countdown';
 import { ProgressDots } from '../components/progress-dots';
 import { useNow } from '../hooks/use-now';
+import { usePermissions } from '../hooks/use-permissions';
 import { markRangAfterJournal } from '../store/actions/journal';
 import {
   backOneStep,
@@ -37,16 +40,10 @@ export function StepsScreen({ deps }: { deps: StepDeps }) {
   const { store, clock, alarm } = deps;
   const state = useAppState(store, (s) => s);
   const now = useNow(clock);
-  const [level, setLevel] = useState<AlertLevel>('full');
   const [asking, setAsking] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    void alarm.getPermissions().then((p) => live && setLevel(alertLevel(p)));
-    return () => {
-      live = false;
-    };
-  }, [alarm]);
+  // Story 5 (FR-027): read again as each step opens and when the app comes back to the front.
+  const [permissions, setPermissions] = usePermissions(alarm, state.progress?.current);
+  const level = alertLevel(permissions);
 
   const plan = planOf(state, now);
   const progress = state.progress;
@@ -110,6 +107,7 @@ export function StepsScreen({ deps }: { deps: StepDeps }) {
             <>
               <Text style={styles.text}>{restScreenSentence(recipeStep, running.alarmAt, now, level)}</Text>
               <Countdown startedAt={running.startedAt} alarmAt={running.alarmAt} now={now} />
+              <AlertLevelLine permissions={permissions} alarm={alarm} onChange={setPermissions} />
             </>
           )}
           <Text style={styles.next}>{alarmText(plan, index).body}</Text>

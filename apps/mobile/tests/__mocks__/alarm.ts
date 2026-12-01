@@ -10,13 +10,21 @@ export interface Call {
 export const calls: Call[] = [];
 export let permissions: Permissions = { notifications: 'granted', exactAlarms: true, fullScreen: true };
 export let journal: JournalEntry[] = [];
+/** What the phone's prompt answers when requestNotifications runs (null: nothing changes). */
+let requestAnswer: Permissions['notifications'] | null = null;
 const listeners = new Set<(e: JournalEntry) => void>();
 
 export function reset(): void {
   calls.length = 0;
   permissions = { notifications: 'granted', exactAlarms: true, fullScreen: true };
   journal = [];
+  requestAnswer = null;
   listeners.clear();
+}
+
+/** The cook's answer to the phone's notification prompt (Story 5). */
+export function answerRequest(answer: Permissions['notifications']): void {
+  requestAnswer = answer;
 }
 
 export function setPermissions(p: Permissions): void {
@@ -38,7 +46,10 @@ function record<M extends keyof DoughAlarm>(method: M, result: () => unknown) {
 
 export const alarm = {
   getPermissions: record('getPermissions', () => permissions),
-  requestNotifications: record('requestNotifications', () => permissions),
+  requestNotifications: record('requestNotifications', () => {
+    if (requestAnswer !== null) permissions = { ...permissions, notifications: requestAnswer };
+    return permissions;
+  }),
   openExactAlarmSettings: record('openExactAlarmSettings', () => undefined),
   openFullScreenSettings: record('openFullScreenSettings', () => undefined),
   openNotificationSettings: record('openNotificationSettings', () => undefined),
