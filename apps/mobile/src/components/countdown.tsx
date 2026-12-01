@@ -27,10 +27,15 @@ export function Countdown({ startedAt, alarmAt, now }: CountdownProps) {
     return <Text style={styles.ends}>{`Ends ${formatDayWords(alarmAt, now)} at ${formatClock(alarmAt)}`}</Text>;
   }
   const left = alarmAt - now;
+  // T081 (FR-040): the digits grow with the phone's text size; at the largest sizes "1:59:59" would
+  // be wider than the screen and break mid-number, so they shrink only as far as one line needs
+  // (still well over 48 sp on a phone-width screen). The only line limit in the app.
   return (
     <Text
       accessibilityRole="timer"
       accessibilityLabel={`${formatSpokenDuration(Math.max(1, Math.ceil(left / 60_000)))} left`}
+      numberOfLines={1}
+      adjustsFontSizeToFit
       style={styles.digits}
     >
       {clockDigits(left)}
