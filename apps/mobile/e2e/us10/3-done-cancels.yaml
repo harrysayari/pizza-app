@@ -1,0 +1,15 @@
+# Spec 010 Story 1 scenario 5 and the Undo edge case: a running timer is cancelled by Done, and Undo
+# brings the step back with no timer. Runs on from part 2 (Work the dough into a ball on screen).
+# The runner then checks with `adb shell dumpsys alarm` that no work timer alarm is left.
+appId: au.com.designandinspire.doughplanner
+---
+- launchApp
+- assertVisible: "Work the dough into a ball"
+- tapOn: "Set a timer for 10 minutes"
+- assertVisible: "Stop timer"
+- tapOn: "Done"
+- assertVisible: "Oil the surface and rest"
+- tapOn: "Undo"
+- assertVisible: "Work the dough into a ball"
+- assertVisible: "Set a timer for 10 minutes"
+- assertNotVisible: "Stop timer"

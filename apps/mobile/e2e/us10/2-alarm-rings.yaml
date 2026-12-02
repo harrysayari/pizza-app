@@ -1,0 +1,22 @@
+# Spec 010 Story 1, part 2 (after the clock moves past the timer's end): the alarm shows over the
+# lock screen with the step's words, offers Stop and Open but not Done; Open shows the step, not done.
+appId: au.com.designandinspire.doughplanner
+---
+- extendedWaitUntil:
+    visible: "Mixing time is up\\."
+    timeout: 120000
+- assertVisible: "Tap Done when the dough has come together\\."
+- assertVisible: "Stop"
+- assertVisible: "Open"
+- assertNotVisible: "Done"
+- tapOn: "Open"
+# Scenario 4: the step is still current; the screen says the time is up.
+- extendedWaitUntil:
+    visible: "Mix the dough"
+    timeout: 30000
+- assertVisible: "Mixing time is up\\..*"
+- assertVisible: "Set a timer for 15 minutes"
+# Done works as before.
+- tapOn: "Done"
+- assertVisible: "Work the dough into a ball"
+- assertVisible: "Set a timer for 10 minutes"
