@@ -21,6 +21,7 @@ object InAppRinger {
   fun start(context: Context) {
     stop()
     RingCycle(context).silence()
+    WorkTimer(context).silence() // spec 010: one ring at a time
     val uri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM)
       ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
     ringtone = RingtoneManager.getRingtone(context, uri)?.apply {

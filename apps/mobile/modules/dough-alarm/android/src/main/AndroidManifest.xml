@@ -30,5 +30,16 @@
       android:taskAffinity=""
       android:theme="@style/Theme.DoughAlarm.Alarm"
       android:turnScreenOn="true" />
+    <!-- Spec 010: the hands-on step timer's alarms and its alarm screen (WorkTimer.kt). -->
+    <receiver android:name=".WorkTimerReceiver" android:exported="false" />
+    <activity
+      android:name=".WorkAlarmActivity"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleTask"
+      android:showWhenLocked="true"
+      android:taskAffinity=""
+      android:theme="@style/Theme.DoughAlarm.Alarm"
+      android:turnScreenOn="true" />
   </application>
 </manifest>

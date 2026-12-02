@@ -120,6 +120,17 @@ class DoughAlarmModule : Module() {
       RingCycle(context).silence()
     }
 
+    // Spec 010: the hands-on step timer (WorkTimer.kt, contracts/work-timer-module.md).
+    AsyncFunction("scheduleWorkTimer") { timer: WorkTimerRecord ->
+      try {
+        WorkTimer(context).schedule(timer.toRequest())
+      } catch (e: AlarmError) {
+        throw CodedException(e.code, e.message, null)
+      }
+    }
+
+    AsyncFunction("cancelWorkTimer") { WorkTimer(context).cancel() }
+
     AsyncFunction("readJournal") { afterSeq: Double -> Store(context).readJournal(afterSeq.toLong()).map(::entryMap) }
 
     AsyncFunction("clearJournal") { uptoSeq: Double -> Store(context).clearJournal(uptoSeq.toLong()) }
