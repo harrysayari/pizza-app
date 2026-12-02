@@ -18,15 +18,15 @@ abbreviated `…/alarm/`).
 
 ## Phase 1: Setup
 
-- [ ] T001 Point Spec Kit at the feature (`.specify/feature.json`) and install dependencies (`npm install`); confirm the baseline gates are green (`npm run lint`, `npm test`, `npm run mobile:test`, `npm run mobile:test:native`)
+- [X] T001 Point Spec Kit at the feature (`.specify/feature.json`) and install dependencies (`npm install`); confirm the baseline gates are green (`npm run lint`, `npm test`, `npm run mobile:test`, `npm run mobile:test:native`)
 
 ## Phase 2: Foundational (engine rules every story uses)
 
-- [ ] T002 [P] Write failing tests for `maximumLeadMinutes`, `startWindow` and `suggestedStart` (FR-006 table, 7 am clamp, 10 pm clamp with test recipe data, window outside the day range, not before now, too-soon fallback) in `packages/domain/tests/start-alarm.test.ts`
-- [ ] T003 [P] Write the exhaustive SC-002 sweep (every meal in the Later range, reference clocks every 30 minutes across an ordinary week and the Sydney daylight-saving week of October 2026: inside the window, 07:00 to 22:00, not before now, earliest such minute) in `packages/domain/tests/suggested-start-sweep.test.ts`
-- [ ] T004 [P] Write failing tests for `mealOptions`, `mealLists`, `isOfferedMeal` and `mealDayLabel` (Monday 9 am example, 11 pm, statuses against `isTooSoon`/`isTooEarly`, Later up to the end of day 5, a buildPlan-valid day for every listed meal) in `packages/domain/tests/meals.test.ts`
-- [ ] T005 Implement `packages/domain/src/start-alarm.ts` (window, suggestion, `startAlarmPlan`, `startAlarmText`) and `packages/domain/src/meals.ts`; export both from `packages/domain/src/index.ts`; T002 to T004 pass; golden plans and every existing engine test unchanged
-- [ ] T006 Add `startAlarmPlan`/`startAlarmText` tests (heads-up only when after now; words from the recipe's first step) to `packages/domain/tests/start-alarm.test.ts`
+- [X] T002 [P] Write failing tests for `maximumLeadMinutes`, `startWindow` and `suggestedStart` (FR-006 table, 7 am clamp, 10 pm clamp with test recipe data, window outside the day range, not before now, too-soon fallback) in `packages/domain/tests/start-alarm.test.ts`
+- [X] T003 [P] Write the exhaustive SC-002 sweep (every meal in the Later range, reference clocks every 30 minutes across an ordinary week and the Sydney daylight-saving week of October 2026: inside the window, 07:00 to 22:00, not before now, earliest such minute) in `packages/domain/tests/suggested-start-sweep.test.ts`
+- [X] T004 [P] Write failing tests for `mealOptions`, `mealLists`, `isOfferedMeal` and `mealDayLabel` (Monday 9 am example, 11 pm, statuses against `isTooSoon`/`isTooEarly`, Later up to the end of day 5, a buildPlan-valid day for every listed meal) in `packages/domain/tests/meals.test.ts`
+- [X] T005 Implement `packages/domain/src/start-alarm.ts` (window, suggestion, `startAlarmPlan`, `startAlarmText`) and `packages/domain/src/meals.ts`; export both from `packages/domain/src/index.ts`; T002 to T004 pass; golden plans and every existing engine test unchanged
+- [X] T006 Add `startAlarmPlan`/`startAlarmText` tests (heads-up only when after now; words from the recipe's first step) to `packages/domain/tests/start-alarm.test.ts`
 
 **Checkpoint**: the engine gives the lists and the suggestion; nothing visible changed.
 
