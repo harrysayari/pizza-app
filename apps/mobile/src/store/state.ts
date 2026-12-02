@@ -7,6 +7,7 @@ import { DEFAULT_RECIPE, recipeById } from '@pizza/domain/recipes';
 import { planFromSaved } from '@pizza/domain/saved';
 import type { Plan, Request } from '@pizza/domain/schedule';
 import type { Instant } from '@pizza/domain/time';
+import { workTimerOffer } from '@pizza/domain/work-timer';
 
 export type Screen = 'wizard' | 'schedule' | 'steps' | 'permissions';
 const SCREENS: readonly Screen[] = ['wizard', 'schedule', 'steps', 'permissions'];
@@ -35,6 +36,15 @@ export interface Running {
   rangAt?: Instant;
 }
 
+/** Spec 010: a hands-on step's timer, set by the cook's tap (data-model.md §2). */
+export interface WorkTimerRun {
+  stepId: string;
+  startedAt: Instant;
+  endAt: Instant;
+  /** When it rang in the app, or its end when restored past its ring cycle. */
+  rangAt?: Instant;
+}
+
 export interface Progress {
   /** Step index on screen. */
   current: number;
@@ -42,6 +52,8 @@ export interface Progress {
   /** Done time + 60 s. `restore`: the rest's timer when the step undone was a running rest. */
   undo?: { stepId: string; until: Instant; restore?: Running };
   running?: Running;
+  /** Spec 010: only on the hands-on step on screen, and only after Set a timer. */
+  workTimer?: WorkTimerRun;
 }
 
 export interface AppState {
@@ -115,6 +127,15 @@ function readRunning(r: unknown, stepId: string): Running | undefined {
   return running;
 }
 
+function readWorkTimer(t: unknown, stepId: string): WorkTimerRun | undefined {
+  if (!isObject(t) || t.stepId !== stepId || !isInstant(t.startedAt) || !isInstant(t.endAt) || t.endAt <= t.startedAt) {
+    return undefined;
+  }
+  const timer: WorkTimerRun = { stepId, startedAt: t.startedAt, endAt: t.endAt };
+  if (isInstant(t.rangAt)) timer.rangAt = t.rangAt;
+  return timer;
+}
+
 function readProgress(v: unknown, plan: Plan, now: Instant): Progress | undefined {
   if (!isObject(v) || !isInt(v.current) || v.current < 0 || v.current >= plan.steps.length || !isObject(v.doneAt)) {
     return undefined;
@@ -135,6 +156,9 @@ function readProgress(v: unknown, plan: Plan, now: Instant): Progress | undefine
   if (onScreen.kind === 'wait') {
     const running = readRunning(v.running, onScreen.id);
     if (running !== undefined) progress.running = running;
+  } else if (workTimerOffer(plan, v.current) !== null) {
+    const workTimer = readWorkTimer(v.workTimer, onScreen.id);
+    if (workTimer !== undefined) progress.workTimer = workTimer;
   }
   return progress;
 }

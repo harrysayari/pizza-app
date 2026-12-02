@@ -2,11 +2,11 @@
 # Runs the Maestro flows on one device (default: the emulator), moving its clock where a flow needs
 # time to pass. The clock is set with `adb shell cmd alarm set-time`, which works without root
 # (automatic time is switched off for the run and back on at the end).
-# Usage: apps/mobile/e2e/run-device-flows.sh [device-serial] [flow ...]   (flows: us1 us2 us3 us4 us5 us6 us7)
+# Usage: apps/mobile/e2e/run-device-flows.sh [device-serial] [flow ...]   (flows: us1 us2 us3 us4 us5 us6 us7 us10)
 set -euo pipefail
 cd "$(dirname "$0")"
 DEV="${1:-emulator-5554}"; shift || true
-FLOWS=("${@:-us1 us2 us3 us4 us5 us6 us7}")
+FLOWS=("${@:-us1 us2 us3 us4 us5 us6 us7 us10}")
 export PATH="${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools:$PATH"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 APP=au.com.designandinspire.doughplanner
@@ -62,6 +62,15 @@ for f in ${FLOWS[@]}; do
       set_time 1795142220000          # Fri 20 Nov 2026, 1:37 pm
       maestro_ us6/3-reminder-now.yaml ;;
     us7) grant; maestro_ us7-restart.yaml ;;
+    us10)
+      # Spec 010: the hands-on step timer on Mix the dough.
+      maestro_ us10/1-set-and-lock.yaml
+      grant
+      forward $(( 15 * 60 * 1000 + 10 * 1000 ))
+      maestro_ us10/2-alarm-rings.yaml
+      unlock
+      maestro_ us10/3-done-cancels.yaml
+      if adb_ shell dumpsys alarm | grep -q WORK_TIMER_OVER; then echo "a work timer alarm is still set"; exit 1; fi ;;
     us4)
       set_time "$(python3 -c "import datetime,zoneinfo;print(int(datetime.datetime(2026,11,18,9,0,tzinfo=zoneinfo.ZoneInfo('Australia/Sydney')).timestamp()*1000))")"
       maestro_ us4-plan.yaml ;;

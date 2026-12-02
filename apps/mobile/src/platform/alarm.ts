@@ -29,6 +29,8 @@ export const alarm: DoughAlarm = {
   scheduleReminders: call('scheduleReminders', undefined),
   cancelReminders: call('cancelReminders', undefined),
   cancelAll: call('cancelAll', undefined),
+  scheduleWorkTimer: call('scheduleWorkTimer', undefined), // spec 010
+  cancelWorkTimer: call('cancelWorkTimer', undefined),
   readJournal: call('readJournal', []),
   clearJournal: call('clearJournal', undefined),
   // The module sends each new journal entry as its "onJournal" event (T052).

@@ -18,11 +18,13 @@ import { planOf } from '../state';
 import { drainJournal } from './journal';
 import { makePlan } from './plan';
 import { restAlarmFor, type StepDeps } from './steps';
+import { resetWorkTimer } from './work-timer';
 
 /** On app start: the journal first, then the running rest's alarm (FR-033, FR-034). */
 export async function restoreOnOpen(deps: StepDeps): Promise<void> {
   await drainJournal(deps);
   await resetRunningRest(deps);
+  await resetWorkTimer(deps); // spec 010 Story 3
 }
 
 /** The running rest's alarm set again while it is ahead; shown as missed once its ring would have ended. */

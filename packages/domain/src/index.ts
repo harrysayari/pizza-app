@@ -19,3 +19,4 @@ export * from './schedule';
 export * from './time';
 export * from './timer';
 export * from './wizard';
+export * from './work-timer';
