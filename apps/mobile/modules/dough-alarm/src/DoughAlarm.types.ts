@@ -52,6 +52,19 @@ export interface ReminderItem {
   text: string;
 }
 
+/** Spec 011 contracts/start-alarm-module.md: the alarm at the suggested start time. */
+export interface StartAlarm {
+  at: Instant;
+  /** "Time to start your pizza dough." */
+  title: string;
+  /** "Open to begin: Mix the poolish." */
+  body: string;
+  /** 30 minutes before `at`; absent when that is not in the future. */
+  headsUpAt?: Instant;
+  /** "Pizza dough: start in 30 minutes." */
+  headsUpText?: string;
+}
+
 export interface DoughAlarm {
   // Permissions (FR-026, FR-027)
   getPermissions(): Promise<Permissions>;
@@ -72,6 +85,10 @@ export interface DoughAlarm {
   // Too-early reminders (FR-030)
   scheduleReminders(items: ReminderItem[]): Promise<void>;
   cancelReminders(): Promise<void>;
+
+  // Spec 011: the start alarm for a too-early plan (replaces the reminders above for the app)
+  scheduleStartAlarm(alarm: StartAlarm): Promise<void>;
+  cancelStartAlarm(): Promise<void>;
 
   // New plan / Clear saved data (FR-035)
   cancelAll(): Promise<void>;

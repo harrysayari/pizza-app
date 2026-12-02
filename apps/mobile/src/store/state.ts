@@ -15,8 +15,11 @@ export interface WizardState {
   slide: 1 | 2 | 3;
   size?: PizzaSize;
   count?: number;
+  /** Spec 011: the chosen meal is this day and meal time. */
   day?: string;
   time?: TimeChoiceId;
+  /** Spec 011: the Later list is open. */
+  later?: boolean;
 }
 
 export interface SavedPlan {
@@ -52,11 +55,21 @@ export interface AppState {
   /** Ingredient ids. */
   ticked: string[];
   progress?: Progress;
-  reminder?: { planId: string; at: [Instant, Instant] };
+  /**
+   * Spec 011: the start alarm of a too-early plan, set with the phone at `at` (the suggested start).
+   * `blocked`: the cook asked for it but alerts are off, so it is not set (FR-011).
+   */
+  startAlarm?: StartAlarmState;
   /** The permissions explanation screen was shown once. */
   permissionsExplained: boolean;
   /** Last native journal entry applied. */
   journalSeq: number;
+}
+
+export interface StartAlarmState {
+  planId: string;
+  at: Instant;
+  blocked?: true;
 }
 
 export function freshState(): AppState {
@@ -78,6 +91,7 @@ function readWizard(v: unknown): WizardState {
   if (isInt(v.count) && v.count >= 1 && v.count <= 12) w.count = v.count;
   if (isString(v.day) && /^\d{4}-\d{2}-\d{2}$/.test(v.day)) w.day = v.day;
   if (TIME_CHOICES.some((t) => t.id === v.time)) w.time = v.time as TimeChoiceId;
+  if (v.later === true) w.later = true;
   return w;
 }
 
@@ -162,10 +176,11 @@ export function parseState(text: string | null, now: Instant): AppState {
     const built = planOf(state, now)!;
     const progress = readProgress(raw.progress, built, now);
     if (progress !== undefined) state.progress = progress;
-    const rem = raw.reminder;
-    if (isObject(rem) && isString(rem.planId) && Array.isArray(rem.at) && rem.at.length === 2 && rem.at.every(isInstant)) {
-      const [first, second] = rem.at as [Instant, Instant];
-      state.reminder = { planId: rem.planId, at: [first, second] };
+    // Spec 008's `reminder` (Remind me) is no longer read: spec 011's start alarm replaces it.
+    const alarm = raw.startAlarm;
+    if (isObject(alarm) && isString(alarm.planId) && isInstant(alarm.at)) {
+      state.startAlarm = { planId: alarm.planId, at: alarm.at };
+      if (alarm.blocked === true) state.startAlarm.blocked = true;
     }
   } else if (state.screen === 'schedule' || state.screen === 'steps') {
     state.screen = 'wizard';

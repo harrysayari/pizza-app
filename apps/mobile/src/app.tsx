@@ -44,7 +44,7 @@ export function AppShell({ deps, clock }: AppProps) {
   const { store } = deps;
   const state = useAppState(store, (s) => s);
   const insets = useSafeAreaInsets();
-  useEffect(() => onBack(() => goBack(store)), [store]);
+  useEffect(() => onBack(() => goBack(store, clock)), [store, clock]);
   useAlarmJournal(store, deps.alarm, clock); // Story 2: the alarm's journal and links
   // Each new screen or question starts at the top (spec 003 FR-019).
   const scroll = useRef<ScrollViewInstance>(null);

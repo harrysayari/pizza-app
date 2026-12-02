@@ -9,6 +9,7 @@ import type { Plan } from '@pizza/domain/schedule';
 import type { Instant } from '@pizza/domain/time';
 import type { JournalEntry } from '../../../modules/dough-alarm';
 import { planOf, type AppState, type Progress } from '../state';
+import { openStartRoute } from './start-alarm';
 import { markRang, UNDO_MS, type StepDeps } from './steps';
 
 function applyEntry(plan: Plan, progress: Progress, e: JournalEntry): Progress {
@@ -66,16 +67,17 @@ export async function markRangAfterJournal(deps: StepDeps): Promise<void> {
   await markRang(deps);
 }
 
-type Route = { kind: 'step'; stepId: string } | { kind: 'schedule' };
+type Route = { kind: 'step'; stepId: string } | { kind: 'schedule' } | { kind: 'start' };
 
 function parseLink(url: string): Route | null {
   const step = /^doughplanner:\/\/step\/([^/?#]+)\/?$/.exec(url);
   if (step !== null) return { kind: 'step', stepId: decodeURIComponent(step[1]!) };
   if (/^doughplanner:\/\/schedule\/?$/.test(url)) return { kind: 'schedule' };
+  if (/^doughplanner:\/\/start\/?$/.test(url)) return { kind: 'start' };
   return null;
 }
 
-function routeTo(s: AppState, route: Route, now: Instant): AppState {
+function routeTo(s: AppState, route: Exclude<Route, { kind: 'start' }>, now: Instant): AppState {
   const firstQuestion: AppState = { ...s, screen: 'wizard', wizard: { ...s.wizard, slide: 1 } };
   const plan = planOf(s, now);
   if (plan === null) return firstQuestion;
@@ -87,10 +89,11 @@ function routeTo(s: AppState, route: Route, now: Instant): AppState {
   return { ...s, screen: 'steps' };
 }
 
-/** contracts/deep-links.md: `doughplanner://step/<stepId>` and `doughplanner://schedule`. */
+/** contracts/deep-links.md: `doughplanner://step/<stepId>`, `doughplanner://schedule` and (spec 011) `doughplanner://start`. */
 export async function openLink(deps: StepDeps, url: string): Promise<void> {
   const route = parseLink(url);
   if (route === null) return;
   await drainJournal(deps);
+  if (route.kind === 'start') return openStartRoute(deps);
   deps.store.dispatch((s) => routeTo(s, route, deps.clock.now()));
 }

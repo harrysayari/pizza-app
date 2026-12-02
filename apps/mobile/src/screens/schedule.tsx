@@ -17,7 +17,7 @@ import { TooSoon } from '../components/too-soon';
 import { useNow } from '../hooks/use-now';
 import { changeChoices, chooseEarliest, openSteps, toggleTick } from '../store/actions/plan';
 import { remakePlan } from '../store/actions/restore';
-import { comeBackText, tooEarlyStart } from '../store/actions/reminder';
+import { comeBackText, tooEarlyStart } from '../store/actions/start-alarm';
 import type { StepDeps } from '../store/actions/steps';
 import { planOf } from '../store/state';
 import { useAppState } from '../store/store';

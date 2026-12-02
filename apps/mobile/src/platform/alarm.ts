@@ -28,6 +28,8 @@ export const alarm: DoughAlarm = {
   stopRing: call('stopRing', undefined),
   scheduleReminders: call('scheduleReminders', undefined),
   cancelReminders: call('cancelReminders', undefined),
+  scheduleStartAlarm: call('scheduleStartAlarm', undefined),
+  cancelStartAlarm: call('cancelStartAlarm', undefined),
   cancelAll: call('cancelAll', undefined),
   readJournal: call('readJournal', []),
   clearJournal: call('clearJournal', undefined),
