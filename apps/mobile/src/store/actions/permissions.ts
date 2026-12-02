@@ -1,5 +1,5 @@
 // Spec 008 T068 (Story 5; FR-026 to FR-028): the explanation screen, shown once, before the first
-// Start step-by-step or Remind me. Allow asks the phone only for what it lacks, one after another:
+// Start step-by-step or Set an alarm. Allow asks the phone only for what it lacks, one after another:
 // the alert prompt, then (with alerts on) the exact-alarm setting. Not now asks nothing. Either way
 // the cook goes on to what they tapped; nothing waits on a permission.
 import type { Permissions } from '../../../modules/dough-alarm';
@@ -19,7 +19,7 @@ export function openStepsNow(deps: StepDeps): void {
 
 /**
  * Runs `then` at once when the explanation was seen; otherwise shows it and runs `then` after
- * Allow or Not now. Start step-by-step and Remind me (Story 6) both go through here.
+ * Allow or Not now. Start step-by-step and Set an alarm (spec 011) both go through here.
  */
 export async function explainFirst(deps: StepDeps, then: Next): Promise<void> {
   if (deps.store.getState().permissionsExplained) {

@@ -1,28 +1,30 @@
 // Spec 008 T061 (FR-002, spec 003): the plan screen as three questions, one per slide: size, how
-// many, when. Next on the first two (always enabled), Make my plan on the last (disabled until a day
-// and a time are chosen, saying what is missing, and while the request is too soon). Back on slides 2
-// and 3; Back to my plan while a plan exists. Choosing never moves on by itself.
-import { SLIDE_COUNT, SLIDE_TITLES, readyHint } from '@pizza/domain/wizard';
+// many, when. Next on the first two (always enabled). On the last (spec 011) the meal list and, once a
+// meal is chosen, the result card with its main action; before that a disabled Make my plan that says
+// what is missing. Back on slides 2 and 3; Back to my plan while a plan exists. Choosing never moves
+// on by itself.
+import { SLIDE_COUNT, SLIDE_TITLES } from '@pizza/domain/wizard';
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
 import { Decor } from '../components/decor';
-import { TooEarlyLine } from '../components/too-early';
-import { TooSoon } from '../components/too-soon';
+import { MealCard } from '../components/meal-card';
 import { WizardProgress } from '../components/wizard-progress';
 import { useNow } from '../hooks/use-now';
 import {
   cancelChange,
-  chooseEarliest,
-  comeBackAt,
+  chooseMeal,
+  chosenMeal,
   currentDraft,
-  draftIsTooSoon,
-  draftPlan,
+  hideLater,
+  laterOpen,
+  MEAL_HINT,
   nextSlide,
   prevSlide,
   setAnswer,
+  showLater,
 } from '../store/actions/plan';
-import { remakePlan } from '../store/actions/restore';
+import { remakePlan, remakePlanWithAlarm } from '../store/actions/restore';
 import type { StepDeps } from '../store/actions/steps';
 import { useAppState } from '../store/store';
 import { colors, spacing, type } from '../theme/tokens';
@@ -44,9 +46,7 @@ export function WizardScreen({ deps }: { deps: StepDeps }) {
     shown.current = slide;
   }, [slide, question]);
 
-  const hint = slide === SLIDE_COUNT ? readyHint(draft) : '';
-  const tooSoon = slide === SLIDE_COUNT && draftIsTooSoon(state, now);
-  const comeBack = slide === SLIDE_COUNT ? comeBackAt(state, now) : null;
+  const meal = slide === SLIDE_COUNT ? chosenMeal(state, now) : null;
 
   return (
     <View style={styles.stack}>
@@ -66,29 +66,31 @@ export function WizardScreen({ deps }: { deps: StepDeps }) {
       {slide === 3 && (
         <>
           <WhenQuestion
-            draft={draft}
+            chosen={meal}
+            later={laterOpen(state, now)}
             now={now}
-            onDay={(day) => setAnswer(deps, { day })}
-            onTime={(time) => setAnswer(deps, { time })}
+            onChoose={(day, time) => chooseMeal(deps, day, time)}
+            onLater={() => showLater(deps)}
+            onFewer={() => hideLater(deps)}
           />
-          <TooSoon plan={draftPlan(state, now)} now={now} onUse={() => void remakePlan(deps, chooseEarliest)} />
-          {comeBack !== null && <TooEarlyLine at={comeBack} />}
-          {hint !== '' && <Text style={styles.hint}>{hint}</Text>}
+          {meal !== null ? (
+            <MealCard
+              meal={meal}
+              now={now}
+              onMake={() => void remakePlan(deps)}
+              onSetAlarm={() => void remakePlanWithAlarm(deps)}
+            />
+          ) : (
+            <Text style={styles.hint}>{MEAL_HINT}</Text>
+          )}
         </>
       )}
 
       <View style={styles.actions}>
         {slide > 1 && <Button label="Back" icon="back" onPress={() => prevSlide(deps)} />}
-        {slide < SLIDE_COUNT ? (
-          <Button kind="primary" label="Next" onPress={() => nextSlide(deps)} />
-        ) : (
-          <Button
-            kind="primary"
-            label="Make my plan"
-            disabled={hint !== '' || tooSoon}
-            hint={hint !== '' ? hint : undefined}
-            onPress={() => void remakePlan(deps)}
-          />
+        {slide < SLIDE_COUNT && <Button kind="primary" label="Next" onPress={() => nextSlide(deps)} />}
+        {slide === SLIDE_COUNT && meal === null && (
+          <Button kind="primary" label="Make my plan" disabled hint={MEAL_HINT} onPress={() => undefined} />
         )}
         {state.plan !== undefined && <Button label="Back to my plan" onPress={() => cancelChange(deps)} />}
       </View>

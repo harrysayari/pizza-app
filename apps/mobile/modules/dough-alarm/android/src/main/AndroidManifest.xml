@@ -12,6 +12,8 @@
   <application>
     <receiver android:name=".AlarmReceiver" android:exported="false" />
     <receiver android:name=".ActionReceiver" android:exported="false" />
+    <!-- Spec 011: the start alarm's ring, heads-up, ring steps and Stop. -->
+    <receiver android:name=".StartAlarmReceiver" android:exported="false" />
     <!-- Not exported: these broadcasts come from the system, which reaches unexported receivers. -->
     <receiver android:name=".BootReceiver" android:exported="false">
       <intent-filter>
@@ -34,6 +36,16 @@
     <receiver android:name=".WorkTimerReceiver" android:exported="false" />
     <activity
       android:name=".WorkAlarmActivity"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleTask"
+      android:showWhenLocked="true"
+      android:taskAffinity=""
+      android:theme="@style/Theme.DoughAlarm.Alarm"
+      android:turnScreenOn="true" />
+    <!-- Spec 011: the start alarm's screen over the lock screen. -->
+    <activity
+      android:name=".StartAlarmActivity"
       android:excludeFromRecents="true"
       android:exported="false"
       android:launchMode="singleTask"

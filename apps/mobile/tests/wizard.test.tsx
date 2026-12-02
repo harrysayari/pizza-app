@@ -6,7 +6,7 @@ import { Linking } from 'react-native';
 import { DEFAULT_RECIPE } from '@pizza/domain/recipes';
 import { buildPlan } from '@pizza/domain/schedule';
 import appJson from '../app.json';
-import { freshState, planOf } from '../src/store/state';
+import { freshState, planOf, type AppState } from '../src/store/state';
 import * as mock from './__mocks__/alarm';
 import { hostTypes, renderApp } from './helpers';
 
@@ -22,7 +22,6 @@ jest.mock('../src/platform/back', () => ({
 
 const MORNING = new Date(2026, 10, 18, 9, 0).getTime(); // Wed 18 Nov 2026, 9:00 am
 const EVENING = new Date(2026, 10, 18, 21, 0).getTime(); // Wed 18 Nov 2026, 9:00 pm
-const LATE = new Date(2026, 10, 18, 23, 0).getTime(); // Wed 18 Nov 2026, 11:00 pm
 
 /** The phone's back action, as Android would send it. */
 async function back(): Promise<boolean> {
@@ -98,69 +97,166 @@ describe('the count question', () => {
   });
 });
 
-describe('the "when" question', () => {
-  async function toWhen(now: number) {
-    const app = await renderApp(now);
-    await fireEvent.press(button('Next'));
-    await fireEvent.press(button('Next'));
+describe('the "when" question: the meal list (spec 011 Story 1)', () => {
+  async function toWhen(now: number, saved?: AppState) {
+    const app = await renderApp(now, saved);
+    if (saved === undefined) {
+      await fireEvent.press(button('Next'));
+      await fireEvent.press(button('Next'));
+    }
     return app;
   }
+  const meals = () => screen.getAllByRole('radio').map((r) => r.props.accessibilityLabel as string);
 
-  it('offers Tomorrow and six named days, then three times, none chosen', async () => {
+  it('lists the next three meals that are not too soon, each as one sentence, then Later', async () => {
     await toWhen(MORNING);
     expect(header('When do you want to eat?')).toBeTruthy();
     expect(screen.getByText('Question 3 of 3')).toBeTruthy();
-    for (const d of ['Tomorrow', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed']) expect(checked(d)).toBe(false);
-    for (const t of ['Lunch, 12:30', 'Early dinner, 6:00', 'Dinner, 7:30']) expect(checked(t)).toBe(false);
-    expect(screen.getByText('Day')).toBeTruthy();
-    expect(screen.getByText('Time')).toBeTruthy();
+    expect(meals()).toEqual([
+      'Tomorrow lunch, 12:30 pm, start now',
+      'Tomorrow early dinner, 6:00 pm, start today at 12:07 pm',
+      'Tomorrow dinner, 7:30 pm, start today at 1:37 pm',
+    ]);
+    for (const m of meals()) expect(checked(m)).toBe(false);
+    expect(screen.getByText('Start now')).toBeTruthy();
+    expect(screen.getByText('Start today 1:37 pm')).toBeTruthy();
+    expect(button('Later')).toBeTruthy();
+    // No day row, no time row, nothing for today (all too soon).
+    expect(screen.queryByText('Day')).toBeNull();
+    expect(screen.queryByText('Time')).toBeNull();
+    expect(screen.queryByText(/Today/)).toBeNull();
+    expect(screen.queryByText(/Too soon/)).toBeNull();
   });
 
-  it('Make my plan says what is missing until a day and a time are chosen', async () => {
+  it('in the evening starts at the first meal that is not too soon', async () => {
+    await toWhen(EVENING);
+    expect(meals()).toEqual([
+      'Tomorrow dinner, 7:30 pm, start now',
+      'Friday lunch, 12:30 pm, start tomorrow at 7:00 am',
+      'Friday early dinner, 6:00 pm, start tomorrow at 12:07 pm',
+    ]);
+  });
+
+  it('Make my plan says what is missing until a meal is chosen (spec 003 FR-005)', async () => {
     await toWhen(MORNING);
     expect(disabled('Make my plan')).toBe(true);
-    expect(screen.getByText('Choose a day and a time')).toBeTruthy();
-    await fireEvent.press(radio('Sat'));
-    expect(screen.getByText('Choose a time')).toBeTruthy();
-    expect(button('Make my plan').props.accessibilityHint).toBe('Choose a time');
-    await fireEvent.press(radio('Dinner, 7:30'));
-    expect(screen.queryByText(/^Choose a/)).toBeNull();
-    expect(disabled('Make my plan')).toBe(false);
+    expect(button('Make my plan').props.accessibilityHint).toBe('Choose a meal');
+    expect(screen.getByText('Choose a meal')).toBeTruthy();
+    expect(screen.queryByTestId('meal-card')).toBeNull();
   });
 
-  it('Make my plan builds the engine’s plan and shows the schedule', async () => {
+  it('a meal that fits: the card says Start now and when it is ready; Make my plan makes the engine’s plan', async () => {
     const { store } = await toWhen(MORNING);
-    await fireEvent.press(radio('Sat'));
-    await fireEvent.press(radio('Dinner, 7:30'));
+    await fireEvent.press(radio('Tomorrow lunch, 12:30 pm, start now'));
+    expect(checked('Tomorrow lunch, 12:30 pm, start now')).toBe(true);
+    expect(screen.getAllByTestId('tile-tick')).toHaveLength(1);
+    const card = screen.getByTestId('meal-card');
+    expect(card.props.accessibilityLiveRegion).toBe('polite');
+    expect(screen.getByText('Your dough will be ready tomorrow at 12:30 pm.')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Make my plan' })).toHaveLength(1);
     await fireEvent.press(button('Make my plan'));
     expect(header('Your schedule')).toBeTruthy();
     const s = store.getState();
-    expect(s.screen).toBe('schedule');
     expect(s.wizard).toEqual({ slide: 1 });
-    expect(planOf(s, MORNING)).toEqual(buildPlan(DEFAULT_RECIPE, { size: 14, pizzas: 4, day: '2026-11-21', time: 'dinner' }, MORNING));
+    expect(planOf(s, MORNING)).toEqual(buildPlan(DEFAULT_RECIPE, { size: 14, pizzas: 4, day: '2026-11-19', time: 'lunch' }, MORNING));
   });
 
-  it('too soon: the tiles say so, the banner gives the earliest time, and one tap uses it', async () => {
-    const { store } = await toWhen(EVENING);
-    await fireEvent.press(radio('Tomorrow'));
-    expect(radio('Lunch, Too soon')).toBeTruthy();
-    expect(radio('Early dinner, Too soon')).toBeTruthy();
-    expect(radio('Dinner, 7:30')).toBeTruthy();
-    await fireEvent.press(radio('Lunch, Too soon'));
-    expect(screen.getByText('Not enough time for Thursday 12:30 pm')).toBeTruthy();
-    expect(screen.getByText('This dough needs about 22 hours. The earliest it can be ready is Thursday 7:30 pm.')).toBeTruthy();
-    expect(disabled('Make my plan')).toBe(true);
-    await fireEvent.press(button('Make my plan'));
-    expect(store.getState().plan).toBeUndefined();
-    await fireEvent.press(button('Use Thursday 7:30 pm'));
+  it('a too-early meal: the card gives the suggested start, how long until then and why', async () => {
+    await toWhen(MORNING);
+    await fireEvent.press(radio('Tomorrow dinner, 7:30 pm, start today at 1:37 pm'));
+    expect(screen.getByText('Start today at 1:37 pm')).toBeTruthy();
+    expect(screen.getByText("That's in 4 hours 37 minutes. Starting now would leave the dough resting too long.")).toBeTruthy();
+    expect(button('Set an alarm for 1:37 pm')).toBeTruthy();
+    expect(button('Make my plan without an alarm')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Make my plan' })).toBeNull();
+  });
+
+  it('Make my plan without an alarm makes the plan and sets nothing', async () => {
+    const { store } = await toWhen(MORNING);
+    await fireEvent.press(radio('Tomorrow dinner, 7:30 pm, start today at 1:37 pm'));
+    await fireEvent.press(button('Make my plan without an alarm'));
     expect(header('Your schedule')).toBeTruthy();
-    expect(store.getState().plan!.request).toEqual({ size: 14, pizzas: 4, day: '2026-11-19', time: 'dinner' });
+    expect(planOf(store.getState(), MORNING)).toEqual(
+      buildPlan(DEFAULT_RECIPE, { size: 14, pizzas: 4, day: '2026-11-19', time: 'dinner' }, MORNING),
+    );
+    expect(mock.calls.filter((c) => c.method === 'scheduleStartAlarm')).toHaveLength(0);
+    expect(store.getState().startAlarm).toBeUndefined();
   });
 
-  it('a day with no time left says "Too soon" on its tile', async () => {
-    await toWhen(LATE);
-    expect(radio('Tomorrow, Too soon')).toBeTruthy();
-    expect(radio('Fri')).toBeTruthy();
+  it('a saved meal that is now too soon is cleared and asked again (FR-013)', async () => {
+    await toWhen(EVENING, { ...freshState(), wizard: { slide: 3, day: '2026-11-19', time: 'lunch' } });
+    expect(screen.getAllByRole('radio').some((r) => r.props.accessibilityState?.checked)).toBe(false);
+    expect(disabled('Make my plan')).toBe(true);
+  });
+
+  it('a saved meal past the Later range is cleared (FR-013)', async () => {
+    await toWhen(MORNING, { ...freshState(), wizard: { slide: 3, day: '2026-11-24', time: 'lunch', later: true } });
+    expect(screen.getAllByRole('radio').some((r) => r.props.accessibilityState?.checked)).toBe(false);
+  });
+});
+
+describe('Later (spec 011 Story 2)', () => {
+  async function later(now = MORNING) {
+    const app = await renderApp(now);
+    await fireEvent.press(button('Next'));
+    await fireEvent.press(button('Next'));
+    await fireEvent.press(button('Later'));
+    return app;
+  }
+
+  it('shows every meal up to the end of the 5th day after today, grouped under day headings', async () => {
+    await later();
+    const labels = screen.getAllByRole('radio').map((r) => r.props.accessibilityLabel as string);
+    expect(labels).toHaveLength(3 + 12);
+    expect(labels[3]).toBe('Friday lunch, 12:30 pm, start tomorrow at 7:00 am');
+    expect(labels[14]).toBe('Monday dinner, 7:30 pm, start on Sunday at 1:37 pm');
+    for (const day of ['Friday', 'Saturday', 'Sunday', 'Monday']) expect(header(day)).toBeTruthy();
+    expect(screen.queryByRole('header', { name: 'Tuesday' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Later' })).toBeNull();
+    expect(button('Fewer days')).toBeTruthy();
+  });
+
+  it('tapping a later meal selects it and shows its card', async () => {
+    const { store } = await later();
+    await fireEvent.press(radio('Saturday dinner, 7:30 pm, start on Friday at 1:37 pm'));
+    expect(checked('Saturday dinner, 7:30 pm, start on Friday at 1:37 pm')).toBe(true);
+    expect(screen.getByText('Start on Friday at 1:37 pm')).toBeTruthy();
+    expect(store.getState().wizard).toMatchObject({ day: '2026-11-21', time: 'dinner', later: true });
+  });
+
+  it('Fewer days returns to the first list, keeping a choice from it', async () => {
+    const { store } = await later();
+    await fireEvent.press(radio('Tomorrow lunch, 12:30 pm, start now'));
+    await fireEvent.press(button('Fewer days'));
+    expect(button('Later')).toBeTruthy();
+    expect(checked('Tomorrow lunch, 12:30 pm, start now')).toBe(true);
+    expect(store.getState().wizard.later).toBeUndefined();
+  });
+
+  it('Fewer days drops a choice that is not in the first list', async () => {
+    const { store } = await later();
+    await fireEvent.press(radio('Saturday dinner, 7:30 pm, start on Friday at 1:37 pm'));
+    await fireEvent.press(button('Fewer days'));
+    expect(store.getState().wizard.day).toBeUndefined();
+    expect(disabled('Make my plan')).toBe(true);
+  });
+
+  it('the phone’s back action closes Later first, then moves one question back', async () => {
+    const { store } = await later();
+    expect(await back()).toBe(true);
+    expect(button('Later')).toBeTruthy();
+    expect(store.getState().wizard.slide).toBe(3);
+    expect(await back()).toBe(true);
+    expect(store.getState().wizard.slide).toBe(2);
+  });
+
+  it('Make my plan for a later meal makes the engine’s plan', async () => {
+    const { store } = await later();
+    await fireEvent.press(radio('Monday dinner, 7:30 pm, start on Sunday at 1:37 pm'));
+    await fireEvent.press(button('Make my plan without an alarm'));
+    expect(planOf(store.getState(), MORNING)).toEqual(
+      buildPlan(DEFAULT_RECIPE, { size: 14, pizzas: 4, day: '2026-11-23', time: 'dinner' }, MORNING),
+    );
   });
 });
 
@@ -176,21 +272,32 @@ describe('the phone’s back action (FR-004)', () => {
     expect(await back()).toBe(false);
   });
 
-  it('from the schedule goes back to the "when" question with the plan’s answers, and Back to my plan returns', async () => {
+  it('from the schedule goes back to the "when" question with the plan’s meal chosen, and Back to my plan returns', async () => {
     const { store } = await renderApp(MORNING);
     await fireEvent.press(button('Next'));
     await fireEvent.press(button('Next'));
-    await fireEvent.press(radio('Sat'));
-    await fireEvent.press(radio('Lunch, 12:30'));
+    await fireEvent.press(radio('Tomorrow lunch, 12:30 pm, start now'));
     await fireEvent.press(button('Make my plan'));
     const plan = store.getState().plan;
     expect(await back()).toBe(true);
     expect(header('When do you want to eat?')).toBeTruthy();
-    expect(checked('Sat')).toBe(true);
-    expect(checked('Lunch, 12:30')).toBe(true);
+    expect(checked('Tomorrow lunch, 12:30 pm, start now')).toBe(true);
     await fireEvent.press(button('Back to my plan'));
     expect(header('Your schedule')).toBeTruthy();
     expect(store.getState().plan).toBe(plan);
+  });
+
+  it('a plan for a later meal comes back with Later open and the meal chosen', async () => {
+    const { store } = await renderApp(MORNING);
+    await fireEvent.press(button('Next'));
+    await fireEvent.press(button('Next'));
+    await fireEvent.press(button('Later'));
+    await fireEvent.press(radio('Saturday lunch, 12:30 pm, start on Friday at 7:00 am'));
+    await fireEvent.press(button('Make my plan without an alarm'));
+    expect(store.getState().screen).toBe('schedule');
+    expect(await back()).toBe(true);
+    expect(checked('Saturday lunch, 12:30 pm, start on Friday at 7:00 am')).toBe(true);
+    expect(button('Fewer days')).toBeTruthy();
   });
 });
 

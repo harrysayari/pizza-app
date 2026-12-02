@@ -29,5 +29,6 @@ class BootReceiver : BroadcastReceiver() {
     AlarmScheduler(context, store, now).restore(afterRestart)
     Reminders(context, store, now).setAgain()
     WorkTimer(context, now = now).restore(afterRestart) // spec 010
+    StartAlarm(context, now).restore(afterRestart) // spec 011
   }
 }

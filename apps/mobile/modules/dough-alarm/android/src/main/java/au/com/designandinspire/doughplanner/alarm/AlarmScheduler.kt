@@ -116,6 +116,7 @@ class AlarmScheduler(
     InAppRinger.stop()
     Reminders(context, store, now).cancel()
     WorkTimer(context, now = now).cancel() // spec 010
+    StartAlarm(context, now).cancel() // spec 011
     store.cancelAll()
     context.getSystemService(NotificationManager::class.java).cancelAll()
   }

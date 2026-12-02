@@ -1,68 +1,68 @@
-// Spec 008 T061 (spec 003 FR-004, FR-008): when to eat. Tomorrow and the next six days by name, then
-// Lunch, Early dinner and Dinner, none chosen at first and no date picker. A day or time that cannot
-// work says "Too soon" on its tile (in words, not colour).
-import { TIME_CHOICES, type TimeChoiceId } from '@pizza/domain/choices';
+// Spec 011 FR-001 to FR-004 (Stories 1 and 2): when to eat, as one list of meals. The next three
+// meals that are not too soon, then Later, which opens every meal up to the end of the 5th day after
+// today under day headings, with Fewer days to go back. Each tile says what choosing it means. No
+// day row, no time row, no date picker, nothing too soon. The lists come from the engine (meals.ts).
+import { mealDayLabel, type MealOption } from '@pizza/domain/meals';
+import type { TimeChoiceId } from '@pizza/domain/choices';
 import type { Instant } from '@pizza/domain/time';
-import type { Draft } from '@pizza/domain/wizard';
 import { StyleSheet, Text, View } from 'react-native';
-import { Icon, type IconName } from '../components/icons';
-import { Tile } from '../components/tile';
-import { dayIsTooSoon, offeredDays, timeChoiceSub, timeIsTooSoon } from '../store/actions/plan';
+import { Button } from '../components/button';
+import { LaterTile, MealTile } from '../components/meal-tile';
+import { mealsNow } from '../store/actions/plan';
 import { colors, spacing, type } from '../theme/tokens';
 
-const TIME_ICONS: Readonly<Record<TimeChoiceId, IconName>> = { lunch: 'sun-high', early: 'sun-low', dinner: 'moon' };
-const TOO_SOON = 'Too soon';
-
 export interface WhenQuestionProps {
-  draft: Draft;
+  /** The chosen meal, if it is still offered. */
+  chosen: MealOption | null;
+  later: boolean;
   now: Instant;
-  onDay: (day: string) => void;
-  onTime: (time: TimeChoiceId) => void;
+  onChoose: (day: string, time: TimeChoiceId) => void;
+  onLater: () => void;
+  onFewer: () => void;
 }
 
-export function WhenQuestion({ draft, now, onDay, onTime }: WhenQuestionProps) {
+/** The later meals, one group per day, in time order. */
+function byDay(meals: readonly MealOption[]): MealOption[][] {
+  const groups: MealOption[][] = [];
+  for (const m of meals) {
+    const last = groups[groups.length - 1];
+    if (last !== undefined && last[0]!.day === m.day) last.push(m);
+    else groups.push([m]);
+  }
+  return groups;
+}
+
+export function WhenQuestion({ chosen, later, now, onChoose, onLater, onFewer }: WhenQuestionProps) {
+  const lists = mealsNow(now);
+  const tile = (m: MealOption) => (
+    <MealTile
+      key={`${m.day} ${m.time.id}`}
+      meal={m}
+      now={now}
+      selected={chosen !== null && chosen.day === m.day && chosen.time.id === m.time.id}
+      onPress={() => onChoose(m.day, m.time.id)}
+    />
+  );
   return (
-    <View style={styles.wrap}>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Day" style={styles.group}>
-        <Text style={styles.legend}>Day</Text>
-        <View style={styles.row}>
-          {offeredDays(now).map((d) => (
-            <View key={d.value} style={styles.dayCell}>
-              <Tile
-                label={d.label}
-                sub={dayIsTooSoon(d.value, now) ? TOO_SOON : undefined}
-                selected={draft.day === d.value}
-                onPress={() => onDay(d.value)}
-              />
-            </View>
-          ))}
-        </View>
-      </View>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Time" style={styles.group}>
-        <Text style={styles.legend}>Time</Text>
-        <View style={styles.stack}>
-          {TIME_CHOICES.map((t) => (
-            <Tile
-              key={t.id}
-              layout="stack"
-              label={t.label}
-              sub={draft.day !== null && timeIsTooSoon(draft.day, t.id, now) ? TOO_SOON : timeChoiceSub(t.id)}
-              art={<Icon name={TIME_ICONS[t.id]} size="md" />}
-              selected={draft.time === t.id}
-              onPress={() => onTime(t.id)}
-            />
-          ))}
-        </View>
-      </View>
+    <View accessibilityRole="radiogroup" accessibilityLabel="Meal" style={styles.stack}>
+      {lists.first.map(tile)}
+      {!later && <LaterTile onPress={onLater} />}
+      {later &&
+        byDay(lists.later).map((group) => (
+          <View key={group[0]!.day} style={styles.group}>
+            <Text accessibilityRole="header" style={styles.day}>
+              {mealDayLabel(group[0]!)}
+            </Text>
+            {group.map(tile)}
+          </View>
+        ))}
+      {later && <Button label="Fewer days" onPress={onFewer} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing.space5 },
-  group: { gap: spacing.space3 },
-  legend: { ...type.label, color: colors.ink },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.tapGap },
-  dayCell: { flexGrow: 1, flexShrink: 0, minWidth: 72 },
   stack: { gap: spacing.tapGap },
+  group: { gap: spacing.tapGap, paddingTop: spacing.space3 },
+  day: { ...type.label, color: colors.ink },
 });

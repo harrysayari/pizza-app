@@ -110,6 +110,11 @@ class DoughAlarmModule : Module() {
 
     AsyncFunction("cancelReminders") { Reminders(context).cancel() }
 
+    // Spec 011: the start alarm of a too-early plan (StartAlarm.kt).
+    AsyncFunction("scheduleStartAlarm") { alarm: StartAlarmRecord -> StartAlarm(context).schedule(alarm.toRequest()) }
+
+    AsyncFunction("cancelStartAlarm") { StartAlarm(context).cancel() }
+
     // FR-035: alarm, ringing, countdown, chain, reminders and every notification of the app.
     AsyncFunction("cancelAll") { AlarmScheduler(context).cancelAll() }
 

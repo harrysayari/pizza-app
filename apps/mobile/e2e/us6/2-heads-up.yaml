@@ -1,4 +1,4 @@
-# Story 6, part 2 (clock: Fri 20 Nov 2026, 1:07 pm): the first reminder.
+# Spec 011 Story 3, part 2 (clock: Thu 19 Nov 2026, 1:07 pm): the heads-up 30 minutes before.
 appId: au.com.designandinspire.doughplanner
 ---
 - swipe:
@@ -6,3 +6,4 @@ appId: au.com.designandinspire.doughplanner
     end: 50%, 60%
 - assertVisible: "Pizza dough: start in 30 minutes\\."
 - pressKey: Back
+- pressKey: Lock

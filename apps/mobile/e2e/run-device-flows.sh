@@ -55,12 +55,13 @@ for f in ${FLOWS[@]}; do
       set_time 1795179300000          # 11:55 pm: the fridge starts 3 hours late
       unlock; maestro_ us3/4-fridge-late.yaml ;;
     us6)
+      # Spec 011: the start alarm (replaces spec 008's Remind me).
       set_time 1794697200000          # Sun 15 Nov 2026, 10:00 am Sydney
-      maestro_ us6/1-plan-and-remind.yaml
-      set_time 1795140420000          # Fri 20 Nov 2026, 1:07 pm
-      maestro_ us6/2-reminder-soon.yaml
-      set_time 1795142220000          # Fri 20 Nov 2026, 1:37 pm
-      maestro_ us6/3-reminder-now.yaml ;;
+      maestro_ us6/1-plan-and-alarm.yaml
+      set_time 1795054020000          # Thu 19 Nov 2026, 1:07 pm: the heads-up
+      unlock; maestro_ us6/2-heads-up.yaml
+      set_time 1795055760000          # 1:36 pm, phone locked: the alarm rings at 1:37 pm
+      maestro_ us6/3-start-alarm.yaml ;;
     us7) grant; maestro_ us7-restart.yaml ;;
     us10)
       # Spec 010: the hands-on step timer on Mix the dough.

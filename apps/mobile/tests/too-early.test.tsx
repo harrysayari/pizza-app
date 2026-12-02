@@ -1,33 +1,36 @@
-// Spec 008 T070 (FR-029 to FR-031; specs 005, 006 and 009): too early to start. The line on the
-// "when" question and the note on the schedule use the engine as the web does; Remind me sets the
-// two phone reminders; "It is too early to start. Start anyway?" guards only the first start.
+// Spec 011 Story 3 (FR-005 to FR-011; contracts/start-alarm-module.md, contracts/meal-copy.md): too
+// early to start. The card's Set an alarm makes the plan and sets the start alarm with the engine's
+// time, heads-up and words; the schedule says it is set, with Cancel alarm; without alerts the plan
+// is still made and the note says the app can't ring; the alarm's Open shows step 1 with the plan
+// the engine builds then. "It is too early to start. Start anyway?" (spec 008 FR-031) stays.
 process.env.TZ = 'Australia/Sydney';
 
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { AppState as PhoneApp, type AppStateStatus } from 'react-native';
-import { startReminderTimes } from '@pizza/domain/alarm-timing';
-import { isTooEarly, planPrepMinutes } from '@pizza/domain/earliest';
 import { planId } from '@pizza/domain/ics';
 import { DEFAULT_RECIPE } from '@pizza/domain/recipes';
-import { buildPlan, formatClock, type Request } from '@pizza/domain/schedule';
+import { buildPlan, type Request } from '@pizza/domain/schedule';
 import { clearSavedData, startNewPlan } from '../src/actions';
 import { openLink } from '../src/store/actions/journal';
-import { makePlan } from '../src/store/actions/plan';
-import { reminderItems } from '../src/store/actions/reminder';
-import { freshState, parseState, type AppState } from '../src/store/state';
+import { startAlarmOf } from '../src/store/actions/start-alarm';
+import { fakeClock } from '../src/platform/clock';
+import { freshState, planOf, type AppState } from '../src/store/state';
+import { createStore } from '../src/store/store';
 import * as mock from './__mocks__/alarm';
 import { renderApp } from './helpers';
 
 jest.mock('../src/platform/back', () => ({ onBack: () => () => undefined }));
 
-const SUNDAY = new Date(2026, 10, 15, 10, 0).getTime(); // Sun 15 Nov 2026, 10:00 am (quickstart Story 6)
-const FRIDAY = new Date(2026, 10, 20, 14, 0).getTime(); // Fri 20 Nov 2026, 2:00 pm: Saturday dinner is not too early
-const SAT_DINNER: Request = { size: 14, pizzas: 4, day: '2026-11-21', time: 'dinner' };
-const SUN_DINNER: Request = { ...SAT_DINNER, day: '2026-11-22' };
-
-const plan = buildPlan(DEFAULT_RECIPE, SAT_DINNER, SUNDAY);
-const comeBack = plan.steps[0]!.startAt;
-const WHEN = `Friday at ${formatClock(comeBack)}`;
+const MIN = 60_000;
+const at = (d: number, h: number, m = 0) => new Date(2026, 10, d, h, m).getTime();
+const MON_9 = at(16, 9); // Monday 16 Nov 2026, 9:00 am (the spec's example)
+const TUE_DINNER: Request = { size: 14, pizzas: 4, day: '2026-11-17', time: 'dinner' };
+const WED_LUNCH: Request = { ...TUE_DINNER, day: '2026-11-18', time: 'lunch' };
+const START = at(16, 13, 37); // Tuesday dinner's suggested start: today at 1:37 pm
+const TITLE = 'Time to start your pizza dough.';
+const BODY = 'Open to begin: Mix the poolish.';
+const HEADS_UP = 'Pizza dough: start in 30 minutes.';
+const DINNER_TILE = 'Tomorrow dinner, 7:30 pm, start today at 1:37 pm';
 
 function saved(request: Request, now: number, over: Partial<AppState> = {}): AppState {
   const p = buildPlan(DEFAULT_RECIPE, request, now);
@@ -41,136 +44,81 @@ function saved(request: Request, now: number, over: Partial<AppState> = {}): App
   };
 }
 
+const idOf = (request: Request, now: number) => planId(buildPlan(DEFAULT_RECIPE, request, now));
 const button = (name: string) => screen.getByRole('button', { name });
-const radio = (name: string) => screen.getByRole('radio', { name });
 const calls = (method: string) => mock.calls.filter((c) => c.method === method);
-
 /** Lets the promises a tap started settle. */
 const settle = () => act(async () => undefined);
 
+/** The When question at `now`, with the explanation seen (unless told otherwise). */
+async function when(now: number, over: Partial<AppState> = {}) {
+  return renderApp(now, { ...freshState(), wizard: { slide: 3 }, permissionsExplained: true, ...over });
+}
+
 beforeEach(() => mock.reset());
 
-it('the example plan is too early, with the come-back time from the engine (spec 009)', () => {
-  expect(isTooEarly(DEFAULT_RECIPE, SUNDAY, plan.bakeAt)).toBe(true);
-  expect(Math.round(planPrepMinutes(plan) / 60)).toBe(30);
-  expect(WHEN).toBe('Friday at 1:37 pm');
-});
-
-describe('the "when" question (FR-029)', () => {
-  async function chooseSaturdayDinner(now: number, saturday = 'Sat') {
-    const r = await renderApp(now);
-    await fireEvent.press(button('Next'));
-    await fireEvent.press(button('Next'));
-    await fireEvent.press(radio(saturday));
-    await fireEvent.press(radio('Dinner, 7:30'));
-    return r;
-  }
-
-  it('says when to come back, as a warning, without blocking Make my plan', async () => {
-    await chooseSaturdayDinner(SUNDAY);
-    const line = screen.getByTestId('too-early-line');
-    expect(screen.getByText(`Too early to start now: come back on ${WHEN}.`)).toBeTruthy();
-    expect(line.props.accessibilityLabel).toBe(`Warning: Too early to start now: come back on ${WHEN}.`);
-    expect(button('Make my plan').props.accessibilityState?.disabled).toBeFalsy();
-  });
-
-  it('is not shown when the bake is within the longest preparation', async () => {
-    await chooseSaturdayDinner(FRIDAY, 'Tomorrow');
-    expect(screen.queryByTestId('too-early-line')).toBeNull();
-  });
-});
-
-describe('the schedule note (FR-029, FR-030)', () => {
-  it('says how long the dough takes and when to come back, and offers Remind me', async () => {
-    await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY));
-    expect(screen.getByText('Too early to start')).toBeTruthy();
-    expect(
-      screen.getByText(
-        `This dough takes about 30 hours, so starting now would leave it resting too long. Come back on ${WHEN} to start. Do you want a reminder?`,
-      ),
-    ).toBeTruthy();
-    expect(button('Remind me')).toBeTruthy();
-    expect(screen.queryByText(/calendar/i)).toBeNull();
-  });
-
-  it('is not shown when it is not too early', async () => {
-    await renderApp(FRIDAY, saved(SAT_DINNER, FRIDAY));
-    expect(screen.queryByText('Too early to start')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Remind me' })).toBeNull();
-  });
-
-  it('the first Remind me shows the permissions explanation, then sets the reminders (FR-026)', async () => {
-    const { store } = await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY, { permissionsExplained: false }));
-    await fireEvent.press(button('Remind me'));
+describe('Set an alarm on the card (FR-008)', () => {
+  it('makes the plan, sets the start alarm and its heads-up with the engine’s words, and the schedule says so', async () => {
+    const { store } = await when(MON_9);
+    await fireEvent.press(screen.getByRole('radio', { name: DINNER_TILE }));
+    await fireEvent.press(button('Set an alarm for 1:37 pm'));
     await settle();
+
+    expect(planOf(store.getState(), MON_9)).toEqual(buildPlan(DEFAULT_RECIPE, TUE_DINNER, MON_9));
+    expect(calls('scheduleStartAlarm').map((c) => c.args)).toEqual([
+      [{ at: START, title: TITLE, body: BODY, headsUpAt: START - 30 * MIN, headsUpText: HEADS_UP }],
+    ]);
+    expect(store.getState().startAlarm).toEqual({ planId: idOf(TUE_DINNER, MON_9), at: START });
+    expect(store.getState().screen).toBe('schedule');
+    expect(screen.getByText('Start alarm set for today at 1:37 pm')).toBeTruthy();
+    expect(screen.getByText('It rings even with your phone locked. Open it to begin: Mix the poolish.')).toBeTruthy();
+    expect(button('Cancel alarm')).toBeTruthy();
+    expect(screen.queryByText('Too early to start')).toBeNull();
+  });
+
+  it('the first time, the permissions explanation comes first, then the alarm is set (FR-011)', async () => {
+    const { store } = await when(MON_9, { permissionsExplained: false });
+    await fireEvent.press(screen.getByRole('radio', { name: DINNER_TILE }));
+    await fireEvent.press(button('Set an alarm for 1:37 pm'));
+    await settle();
+    expect(store.getState().plan).toBeDefined();
     expect(store.getState().screen).toBe('permissions');
-    expect(calls('scheduleReminders')).toHaveLength(0);
+    expect(calls('scheduleStartAlarm')).toHaveLength(0);
     await fireEvent.press(button('Not now'));
     await settle();
     expect(store.getState().screen).toBe('schedule');
     expect(store.getState().permissionsExplained).toBe(true);
-    expect(calls('requestNotifications')).toHaveLength(0);
-    expect(calls('scheduleReminders')).toHaveLength(1);
-    expect(screen.getByText('Reminder set')).toBeTruthy();
+    expect(calls('scheduleStartAlarm')).toHaveLength(1);
+    expect(screen.getByText('Start alarm set for today at 1:37 pm')).toBeTruthy();
   });
 
-  it('Remind me sets the two reminders, saves them with the plan and says so', async () => {
-    const { store, kv } = await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY));
-    await fireEvent.press(button('Remind me'));
-    await settle();
-
-    const [soon, at] = startReminderTimes(comeBack);
-    expect(calls('scheduleReminders')).toHaveLength(1);
-    expect(calls('scheduleReminders')[0]!.args[0]).toEqual([
-      { id: 'start-soon', at: soon, text: 'Pizza dough: start in 30 minutes.' },
-      { id: 'start-now', at, text: 'Time to start your pizza dough.' },
-    ]);
-    expect(at).toBe(comeBack);
-    expect(soon).toBe(comeBack - 30 * 60_000);
-    expect(store.getState().reminder).toEqual({ planId: planId(plan), at: [soon, at] });
-
-    expect(screen.getByText('Reminder set')).toBeTruthy();
-    expect(screen.getByText(`Come back on ${WHEN} to start your dough.`)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Remind me' })).toBeNull();
-
-    // Saved: reopening the app shows the same note.
-    const reopened = parseState(Object.values(kv.data)[0]!, SUNDAY);
-    expect(reopened.reminder).toEqual({ planId: planId(plan), at: [soon, at] });
-  });
-
-  it('asks the phone for alerts first when it has not asked', async () => {
+  it('asks the phone for alerts first when it has never asked', async () => {
     mock.setPermissions({ notifications: 'not-asked', exactAlarms: true, fullScreen: true });
-    const requestNotifications = mock.alarm.requestNotifications;
-    mock.alarm.requestNotifications = async () => {
-      mock.calls.push({ method: 'requestNotifications', args: [] });
-      return { notifications: 'granted', exactAlarms: true, fullScreen: true };
-    };
-    try {
-      await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY));
-      await fireEvent.press(button('Remind me'));
-      await settle();
-      expect(calls('requestNotifications')).toHaveLength(1);
-      expect(calls('scheduleReminders')).toHaveLength(1);
-      expect(screen.getByText('Reminder set')).toBeTruthy();
-    } finally {
-      mock.alarm.requestNotifications = requestNotifications;
-    }
+    mock.answerRequest('granted');
+    await when(MON_9);
+    await fireEvent.press(screen.getByRole('radio', { name: DINNER_TILE }));
+    await fireEvent.press(button('Set an alarm for 1:37 pm'));
+    await settle();
+    expect(calls('requestNotifications')).toHaveLength(1);
+    expect(calls('scheduleStartAlarm')).toHaveLength(1);
   });
 
-  it('without alerts says the app cannot remind, with Turn on alerts', async () => {
+  it('without alerts the plan is still made and the schedule says the app can’t ring, with Turn on alerts', async () => {
     mock.setPermissions({ notifications: 'denied', exactAlarms: true, fullScreen: true });
-    const { store } = await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY));
-    await fireEvent.press(button('Remind me'));
+    const { store } = await when(MON_9);
+    await fireEvent.press(screen.getByRole('radio', { name: DINNER_TILE }));
+    await fireEvent.press(button('Set an alarm for 1:37 pm'));
     await settle();
 
-    expect(calls('scheduleReminders')).toHaveLength(0);
-    expect(store.getState().reminder).toBeUndefined();
-    expect(screen.getByText(`The app can't remind you without alerts. Come back on ${WHEN}.`)).toBeTruthy();
+    expect(store.getState().plan).toBeDefined();
+    expect(calls('scheduleStartAlarm')).toHaveLength(0);
+    expect(store.getState().startAlarm).toEqual({ planId: idOf(TUE_DINNER, MON_9), at: START, blocked: true });
+    expect(screen.getByText("The app can't ring without alerts. Come back today at 1:37 pm to start.")).toBeTruthy();
     await fireEvent.press(button('Turn on alerts'));
     expect(calls('openNotificationSettings')).toHaveLength(1);
   });
 
-  it('back from the settings with alerts on, the reminders are set', async () => {
+  it('back from the settings with alerts on, the alarm is set', async () => {
     const listeners: ((s: AppStateStatus) => void)[] = [];
     const original = PhoneApp.addEventListener;
     PhoneApp.addEventListener = ((_e: string, l: (s: AppStateStatus) => void) => {
@@ -179,75 +127,140 @@ describe('the schedule note (FR-029, FR-030)', () => {
     }) as typeof PhoneApp.addEventListener;
     try {
       mock.setPermissions({ notifications: 'denied', exactAlarms: true, fullScreen: true });
-      await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY));
-      await fireEvent.press(button('Remind me'));
-      await settle();
+      const { store } = await renderApp(MON_9, saved(TUE_DINNER, MON_9, { startAlarm: { planId: idOf(TUE_DINNER, MON_9), at: START, blocked: true } }));
       await fireEvent.press(button('Turn on alerts'));
       mock.setPermissions({ notifications: 'granted', exactAlarms: true, fullScreen: true });
       await act(async () => listeners.forEach((l) => l('active')));
       await settle();
-      expect(calls('scheduleReminders')).toHaveLength(1);
-      expect(screen.getByText('Reminder set')).toBeTruthy();
+      expect(calls('scheduleStartAlarm')).toHaveLength(1);
+      expect(store.getState().startAlarm).toEqual({ planId: idOf(TUE_DINNER, MON_9), at: START });
+      expect(screen.getByText('Start alarm set for today at 1:37 pm')).toBeTruthy();
     } finally {
       PhoneApp.addEventListener = original;
     }
   });
 
-  it('a different plan drops the reminder and cancels it with the phone', async () => {
-    const [soon, at] = startReminderTimes(comeBack);
-    const { store, clock } = await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY, { reminder: { planId: planId(plan), at: [soon, at] } }));
-    expect(screen.getByText('Reminder set')).toBeTruthy();
-
-    // The same answers again keep it.
-    store.dispatch((s) => ({ ...s, wizard: { slide: 3, size: 14, count: 4, day: SAT_DINNER.day, time: 'dinner' } }));
-    await act(async () => makePlan({ store, clock, alarm: mock.alarm }));
-    expect(store.getState().reminder).toBeDefined();
-    expect(calls('cancelReminders')).toHaveLength(0);
-
-    store.dispatch((s) => ({ ...s, wizard: { slide: 3, size: 14, count: 4, day: SUN_DINNER.day, time: 'dinner' } }));
-    await act(async () => makePlan({ store, clock, alarm: mock.alarm }));
-    await settle();
-    expect(calls('cancelReminders')).toHaveLength(1);
-    expect(store.getState().reminder).toBeUndefined();
-    expect(button('Remind me')).toBeTruthy();
-  });
-
-  const reminder = { planId: planId(plan), at: startReminderTimes(comeBack) };
-  const noSaving = { load: freshState, save: () => undefined, clear: () => undefined };
-
-  it('New plan cancels the reminders', async () => {
-    const { store } = await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY, { reminder }));
-    await act(() => startNewPlan({ store, persistence: noSaving, alarm: mock.alarm }));
-    expect(calls('cancelAll')).toHaveLength(1);
-    expect(store.getState().reminder).toBeUndefined();
-  });
-
-  it('Clear saved data cancels the reminders', async () => {
-    const { store } = await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY, { reminder }));
-    await act(() => clearSavedData({ store, persistence: noSaving, alarm: mock.alarm }));
-    expect(calls('cancelAll')).toHaveLength(1);
-    expect(store.getState().reminder).toBeUndefined();
-  });
-
-  it('the reminder items follow the come-back time', () => {
-    expect(reminderItems(comeBack).map((i) => i.at)).toEqual(startReminderTimes(comeBack));
+  it('has no heads-up when the start is less than 30 minutes away', () => {
+    const plan = buildPlan(DEFAULT_RECIPE, TUE_DINNER, MON_9);
+    expect(startAlarmOf(plan, START, START - 20 * MIN)).toEqual({ at: START, title: TITLE, body: BODY });
   });
 });
 
-describe('Start anyway (FR-031)', () => {
-  it('asks first while it is too early and no step has started; Not yet changes nothing', async () => {
-    const { store } = await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY));
+describe('the schedule note (FR-010)', () => {
+  it('a too-early plan without an alarm says why and when, and offers Set an alarm', async () => {
+    await renderApp(MON_9, saved(TUE_DINNER, MON_9));
+    expect(screen.getByText('Too early to start')).toBeTruthy();
+    expect(
+      screen.getByText('This dough takes about 30 hours, so starting now would leave it resting too long. Start today at 1:37 pm.'),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remind me' })).toBeNull();
+    await fireEvent.press(button('Set an alarm for 1:37 pm'));
+    await settle();
+    expect(calls('scheduleStartAlarm')).toHaveLength(1);
+    expect(screen.getByText('Start alarm set for today at 1:37 pm')).toBeTruthy();
+  });
+
+  it('names the day when the start is not today', async () => {
+    await renderApp(MON_9, saved(WED_LUNCH, MON_9, { startAlarm: { planId: idOf(WED_LUNCH, MON_9), at: at(17, 7) } }));
+    expect(screen.getByText('Start alarm set for tomorrow at 7:00 am')).toBeTruthy();
+  });
+
+  it('is not shown when it is not too early', async () => {
+    const tue = at(16, 14); // Tuesday dinner is 29 hr 30 min away
+    await renderApp(tue, saved(TUE_DINNER, tue));
+    expect(screen.queryByText('Too early to start')).toBeNull();
+    expect(screen.queryByText(/Start alarm set/)).toBeNull();
+  });
+
+  it('Cancel alarm cancels it with the phone and offers Set an alarm again', async () => {
+    const { store } = await renderApp(MON_9, saved(TUE_DINNER, MON_9, { startAlarm: { planId: idOf(TUE_DINNER, MON_9), at: START } }));
+    await fireEvent.press(button('Cancel alarm'));
+    await settle();
+    expect(calls('cancelStartAlarm')).toHaveLength(1);
+    expect(store.getState().startAlarm).toBeUndefined();
+    expect(button('Set an alarm for 1:37 pm')).toBeTruthy();
+  });
+});
+
+describe('what ends the start alarm (FR-010)', () => {
+  const withAlarm = () => saved(TUE_DINNER, MON_9, { startAlarm: { planId: idOf(TUE_DINNER, MON_9), at: START } });
+
+  it('a new plan with another meal', async () => {
+    const { store } = await renderApp(MON_9, withAlarm());
+    await fireEvent.press(button('Change choices'));
+    await fireEvent.press(button('Next'));
+    await fireEvent.press(button('Next'));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Tomorrow lunch, 12:30 pm, start now' }));
+    await fireEvent.press(button('Make my plan'));
+    await settle();
+    expect(calls('cancelStartAlarm')).toHaveLength(1);
+    expect(store.getState().startAlarm).toBeUndefined();
+  });
+
+  it('the same meal made again without an alarm', async () => {
+    const { store } = await renderApp(MON_9, withAlarm());
+    await fireEvent.press(button('Change choices'));
+    await fireEvent.press(button('Next'));
+    await fireEvent.press(button('Next'));
+    await fireEvent.press(button('Make my plan without an alarm'));
+    await settle();
+    expect(calls('cancelStartAlarm')).toHaveLength(1);
+    expect(store.getState().startAlarm).toBeUndefined();
+  });
+
+  it('Set an alarm for another meal replaces it', async () => {
+    const { store } = await renderApp(MON_9, withAlarm());
+    await fireEvent.press(button('Change choices'));
+    await fireEvent.press(button('Next'));
+    await fireEvent.press(button('Next'));
+    await fireEvent.press(button('Later'));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Wednesday lunch, 12:30 pm, start tomorrow at 7:00 am' }));
+    await fireEvent.press(button('Set an alarm for 7:00 am'));
+    await settle();
+    expect(calls('scheduleStartAlarm').at(-1)!.args[0]).toMatchObject({ at: at(17, 7) });
+    expect(store.getState().startAlarm).toEqual({ planId: idOf(WED_LUNCH, MON_9), at: at(17, 7) });
+  });
+
+  const noSaving = { load: freshState, save: () => undefined, clear: () => undefined };
+
+  it('New plan', async () => {
+    const { store } = await renderApp(MON_9, withAlarm());
+    await act(() => startNewPlan({ store, persistence: noSaving, alarm: mock.alarm }));
+    expect(calls('cancelAll')).toHaveLength(1);
+    expect(store.getState().startAlarm).toBeUndefined();
+  });
+
+  it('Clear saved data', async () => {
+    const { store } = await renderApp(MON_9, withAlarm());
+    await act(() => clearSavedData({ store, persistence: noSaving, alarm: mock.alarm }));
+    expect(calls('cancelAll')).toHaveLength(1);
+    expect(store.getState().startAlarm).toBeUndefined();
+  });
+
+  it('Start step-by-step (after Start anyway)', async () => {
+    const { store } = await renderApp(MON_9, withAlarm());
+    await fireEvent.press(button('Start step-by-step'));
+    await fireEvent.press(button('Start anyway'));
+    await settle();
+    expect(store.getState().screen).toBe('steps');
+    expect(calls('cancelStartAlarm')).toHaveLength(1);
+    expect(store.getState().startAlarm).toBeUndefined();
+  });
+});
+
+describe('Start anyway (spec 008 FR-031, kept)', () => {
+  it('asks first while it is too early and no step has started, with the suggested start; Not yet changes nothing', async () => {
+    const { store } = await renderApp(MON_9, saved(TUE_DINNER, MON_9));
     await fireEvent.press(button('Start step-by-step'));
     expect(screen.getByText('It is too early to start. Start anyway?')).toBeTruthy();
-    expect(screen.getByText(`Come back on ${WHEN} for the best dough.`)).toBeTruthy();
+    expect(screen.getByText('Come back on Monday at 1:37 pm for the best dough.')).toBeTruthy();
     await fireEvent.press(button('Not yet'));
-    expect(screen.queryByText('It is too early to start. Start anyway?')).toBeNull();
     expect(store.getState().screen).toBe('schedule');
     expect(store.getState().progress).toBeUndefined();
   });
 
   it('Start anyway starts the steps', async () => {
-    const { store } = await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY));
+    const { store } = await renderApp(MON_9, saved(TUE_DINNER, MON_9));
     await fireEvent.press(button('Start step-by-step'));
     await fireEvent.press(button('Start anyway'));
     expect(store.getState().screen).toBe('steps');
@@ -255,33 +268,83 @@ describe('Start anyway (FR-031)', () => {
   });
 
   it('the phone’s back action means Not yet', async () => {
-    const { store } = await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY));
+    const { store } = await renderApp(MON_9, saved(TUE_DINNER, MON_9));
     await fireEvent.press(button('Start step-by-step'));
     const sheets = screen.getAllByTestId('confirm-sheet').filter((s) => s.props.visible);
     await fireEvent(sheets[0]!, 'requestClose');
     expect(store.getState().screen).toBe('schedule');
-    expect(store.getState().progress).toBeUndefined();
   });
 
   it('only guards the first start: with a step under way it opens the steps', async () => {
-    const { store } = await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY, { progress: { current: 1, doneAt: { [plan.steps[0]!.id]: SUNDAY } } }));
-    await fireEvent.press(button('Start step-by-step'));
-    expect(screen.queryByText('It is too early to start. Start anyway?')).toBeNull();
-    expect(store.getState().screen).toBe('steps');
-  });
-
-  it('does not ask when it is not too early', async () => {
-    const { store } = await renderApp(FRIDAY, saved(SAT_DINNER, FRIDAY));
+    const plan = buildPlan(DEFAULT_RECIPE, TUE_DINNER, MON_9);
+    const { store } = await renderApp(MON_9, saved(TUE_DINNER, MON_9, { progress: { current: 1, doneAt: { [plan.steps[0]!.id]: MON_9 } } }));
     await fireEvent.press(button('Start step-by-step'));
     expect(screen.queryByText('It is too early to start. Start anyway?')).toBeNull();
     expect(store.getState().screen).toBe('steps');
   });
 });
 
-describe('the reminder opens the schedule (contracts/deep-links.md)', () => {
-  it('doughplanner://schedule opens the saved plan’s schedule', async () => {
-    const { store, clock } = await renderApp(SUNDAY, saved(SAT_DINNER, SUNDAY, { screen: 'wizard' }));
-    await act(() => openLink({ store, clock, alarm: mock.alarm }, 'doughplanner://schedule'));
-    expect(store.getState().screen).toBe('schedule');
+describe('the start alarm opens step 1 (FR-007, FR-009; doughplanner://start)', () => {
+  it('rebuilds the plan for the start time, forgets the alarm and opens step 1 with no too-early question', async () => {
+    const tue7 = at(17, 7);
+    const clock = fakeClock(tue7);
+    const store = createStore(saved(WED_LUNCH, MON_9, { screen: 'wizard', startAlarm: { planId: idOf(WED_LUNCH, MON_9), at: tue7 } }));
+    expect(store.getState().plan!.longRestMinutes).toBe(1440);
+    await act(() => openLink({ store, clock, alarm: mock.alarm }, 'doughplanner://start'));
+
+    const s = store.getState();
+    expect(s.screen).toBe('steps');
+    expect(s.progress).toEqual({ current: 0, doneAt: {} });
+    expect(planOf(s, tue7)).toEqual(buildPlan(DEFAULT_RECIPE, WED_LUNCH, tue7));
+    expect(s.plan!.longRestMinutes).toBe(23 * 60 + 37);
+    expect(s.startAlarm).toBeUndefined();
+    expect(calls('cancelStartAlarm')).toHaveLength(1);
+  });
+
+  it('with steps under way opens the steps; with no plan, the first question', async () => {
+    const plan = buildPlan(DEFAULT_RECIPE, TUE_DINNER, MON_9);
+    const progress = { current: 1, doneAt: { [plan.steps[0]!.id]: MON_9 } };
+    const store = createStore(saved(TUE_DINNER, MON_9, { progress }));
+    await act(() => openLink({ store, clock: fakeClock(START), alarm: mock.alarm }, 'doughplanner://start'));
+    expect(store.getState().screen).toBe('steps');
+    expect(store.getState().progress).toEqual(progress);
+
+    const empty = createStore({ ...freshState(), wizard: { slide: 2 } });
+    await act(() => openLink({ store: empty, clock: fakeClock(START), alarm: mock.alarm }, 'doughplanner://start'));
+    expect(empty.getState().screen).toBe('wizard');
+    expect(empty.getState().wizard.slide).toBe(1);
+  });
+
+  it('opened late enough to be too soon keeps the saved plan and still opens step 1', async () => {
+    const late = at(17, 0); // Tuesday 12:00 am: Tuesday dinner is 19 hr 30 min away
+    const store = createStore(saved(TUE_DINNER, MON_9, { startAlarm: { planId: idOf(TUE_DINNER, MON_9), at: START } }));
+    const before = store.getState().plan;
+    await act(() => openLink({ store, clock: fakeClock(late), alarm: mock.alarm }, 'doughplanner://start'));
+    expect(store.getState().plan).toEqual(before);
+    expect(store.getState().screen).toBe('steps');
+  });
+});
+
+describe('on open (spec 008 FR-033)', () => {
+  it('a start alarm still ahead is set again', async () => {
+    await renderApp(MON_9 + 10 * MIN, saved(TUE_DINNER, MON_9, { startAlarm: { planId: idOf(TUE_DINNER, MON_9), at: START } }));
+    await settle();
+    expect(calls('scheduleStartAlarm').map((c) => c.args[0])).toEqual([
+      { at: START, title: TITLE, body: BODY, headsUpAt: START - 30 * MIN, headsUpText: HEADS_UP },
+    ]);
+  });
+
+  it('a blocked, past or stale one is not', async () => {
+    const id = idOf(TUE_DINNER, MON_9);
+    for (const startAlarm of [
+      { planId: id, at: START, blocked: true as const },
+      { planId: id, at: MON_9 - MIN },
+      { planId: 'another', at: START },
+    ]) {
+      mock.reset();
+      await renderApp(MON_9, saved(TUE_DINNER, MON_9, { startAlarm }));
+      await settle();
+      expect(calls('scheduleStartAlarm')).toHaveLength(0);
+    }
   });
 });

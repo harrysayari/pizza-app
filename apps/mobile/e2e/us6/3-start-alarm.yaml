@@ -1,0 +1,12 @@
+# Spec 011 Story 3, part 3 (clock: Thu 19 Nov 2026, 1:37 pm, phone locked): the start alarm rings over
+# the lock screen; Open shows the first step with no "too early" question (SC-003).
+appId: au.com.designandinspire.doughplanner
+---
+- extendedWaitUntil:
+    visible: "Time to start your pizza dough\\."
+    timeout: 120000
+- assertVisible: "Open to begin: Mix the poolish\\."
+- assertVisible: "Stop"
+- tapOn: "Open"
+- assertVisible: "Mix the poolish"
+- assertNotVisible: "It is too early to start\\. Start anyway\\?"

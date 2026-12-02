@@ -1,5 +1,5 @@
 // Spec 008 T068 (Story 5, FR-026): the one explanation before the phone's own prompts, shown once,
-// on the first Start step-by-step or Remind me. Words from contracts/alarm-copy.md, word for word.
+// on the first Start step-by-step or Set an alarm (spec 011). Words from contracts/alarm-copy.md, word for word.
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';

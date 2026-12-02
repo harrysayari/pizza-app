@@ -161,14 +161,14 @@ describe('restoreOnOpen', () => {
 });
 
 describe('New plan and Clear saved data (FR-035)', () => {
-  const withReminder = () => saved({ reminder: { planId: 'p1', at: [NOW + 30 * HOUR_MS, NOW + 31 * HOUR_MS] } });
+  const withReminder = () => saved({ startAlarm: { planId: 'p1', at: NOW + 30 * HOUR_MS } });
 
-  it('New plan cancels every alarm and reminder and keeps the explanation seen', async () => {
+  it('New plan cancels every alarm and the start alarm and keeps the explanation seen', async () => {
     const { store } = await renderApp(NOW + 5 * MIN, withReminder());
     await fireEvent.press(screen.getByRole('button', { name: 'New plan' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Start a new plan' }));
     expect(called('cancelAll')).toHaveLength(1);
-    expect(store.getState().reminder).toBeUndefined();
+    expect(store.getState().startAlarm).toBeUndefined();
     expect(store.getState().progress).toBeUndefined();
     expect(store.getState().permissionsExplained).toBe(true);
   });
@@ -179,7 +179,7 @@ describe('New plan and Clear saved data (FR-035)', () => {
     await fireEvent.press(screen.getAllByRole('button', { name: 'Clear saved data' }).at(-1)!);
     expect(called('cancelAll')).toHaveLength(1);
     expect(kv.data).toEqual({});
-    expect(store.getState().reminder).toBeUndefined();
+    expect(store.getState().startAlarm).toBeUndefined();
     expect(store.getState().permissionsExplained).toBe(false);
   });
 });
