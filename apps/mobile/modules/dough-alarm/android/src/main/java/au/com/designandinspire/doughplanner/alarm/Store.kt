@@ -44,8 +44,6 @@ data class ChainLink(
   val ranged: Boolean,
 )
 
-data class Reminder(val id: String, val at: Long, val text: String)
-
 data class JournalEntry(val seq: Long, val type: String, val stepId: String, val at: Long, val alarmAt: Long? = null)
 
 class Store(context: Context) {
@@ -59,12 +57,6 @@ class Store(context: Context) {
   var chain: List<ChainLink>
     get() = array(KEY_CHAIN).map(::linkFrom)
     set(value) = edit { putString(KEY_CHAIN, JSONArray(value.map(::linkJson)).toString()) }
-
-  var reminders: List<Reminder>
-    get() = array(KEY_REMINDERS).map { Reminder(it.getString("id"), it.getLong("at"), it.getString("text")) }
-    set(value) = edit {
-      putString(KEY_REMINDERS, JSONArray(value.map { JSONObject().put("id", it.id).put("at", it.at).put("text", it.text) }).toString())
-    }
 
   /** Appends one entry with the next sequence number; keeps the last 50. */
   @Synchronized
@@ -91,7 +83,7 @@ class Store(context: Context) {
   fun cancelAll() = edit {
     remove(KEY_REST)
     remove(KEY_CHAIN)
-    remove(KEY_REMINDERS)
+    remove(KEY_REMINDERS) // spec 008's Remind me, replaced by the start alarm (spec 011); left by older builds
   }
 
   private fun journal(): List<JournalEntry> = array(KEY_JOURNAL).map {

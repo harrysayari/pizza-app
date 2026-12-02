@@ -26,8 +26,6 @@ export const alarm: DoughAlarm = {
   cancelRest: call('cancelRest', undefined),
   ringInApp: call('ringInApp', undefined),
   stopRing: call('stopRing', undefined),
-  scheduleReminders: call('scheduleReminders', undefined),
-  cancelReminders: call('cancelReminders', undefined),
   scheduleStartAlarm: call('scheduleStartAlarm', undefined),
   cancelStartAlarm: call('cancelStartAlarm', undefined),
   cancelAll: call('cancelAll', undefined),

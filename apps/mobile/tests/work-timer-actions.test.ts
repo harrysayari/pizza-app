@@ -128,6 +128,16 @@ describe('markWorkRang', () => {
     expect(state().progress!.current).toBe(MIX); // never marks the step done (FR-007)
     expect(state().progress!.doneAt['final-mix']).toBeUndefined();
   });
+
+  it('a timer that ended more than a few seconds ago was rung by the phone: marked quiet, no ring in the app', async () => {
+    const { deps, state, clock } = setup();
+    await setWorkTimer(deps);
+    clock.advance(15 * MIN + 30_000);
+    await markWorkRang(deps);
+    expect(calls('ringInApp')).toHaveLength(0);
+    expect(calls('cancelWorkTimer')).toHaveLength(1);
+    expect(state().progress!.workTimer).toEqual(expect.objectContaining({ rangAt: NOW + 15 * MIN, quiet: true }));
+  });
 });
 
 describe('Done with a timer running (FR-008)', () => {
@@ -155,7 +165,7 @@ describe('Done with a timer running (FR-008)', () => {
   it('stops the ring first when it rang in the app', async () => {
     const { deps, clock } = setup();
     await setWorkTimer(deps);
-    clock.advance(16 * MIN);
+    clock.advance(15 * MIN); // on screen as it ends: it rings in the app
     await markWorkRang(deps);
     await done(deps);
     expect(calls('stopRing')).toHaveLength(1);

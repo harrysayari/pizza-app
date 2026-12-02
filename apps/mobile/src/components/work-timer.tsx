@@ -75,7 +75,7 @@ export function WorkTimerPanel({ deps, plan, state, now, permissions, onPermissi
         {missed ? missedTitle(offer.title, timer.endAt, now) : offer.title}
       </Text>
       <Text style={styles.next}>{offer.body}</Text>
-      {timer.rangAt !== undefined && !missed ? stopButton : setButton}
+      {timer.rangAt !== undefined && timer.quiet !== true && !missed ? stopButton : setButton}
     </View>
   );
 }

@@ -58,6 +58,12 @@ for f in ${FLOWS[@]}; do
       # Spec 011: the start alarm (replaces spec 008's Remind me).
       set_time 1794697200000          # Sun 15 Nov 2026, 10:00 am Sydney
       maestro_ us6/1-plan-and-alarm.yaml
+      # The flow declines exact alarms (clearState drops the grant), so the alarm 4 days ahead is
+      # inexact (Android allows it up to an hour late). Grant them, then open the app once: it
+      # sets the start alarm again on opening, now as an exact alarm clock.
+      grant
+      adb_ shell monkey -p $APP -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 4
+      adb_ shell input keyevent KEYCODE_HOME; sleep 1
       set_time 1795054020000          # Thu 19 Nov 2026, 1:07 pm: the heads-up
       unlock; maestro_ us6/2-heads-up.yaml
       set_time 1795055760000          # 1:36 pm, phone locked: the alarm rings at 1:37 pm

@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlarmManager
 
 // Spec 008 T078 (FR-035, contracts/alarm-module.md cancelAll): New plan and Clear saved data leave
-// no alarm, no ringing, no countdown, no chain, no reminder and no notification of the app. The
+// no alarm, no ringing, no countdown, no chain, no hands-on timer, no start alarm and no notification of the app. The
 // journal stays for the app to clear.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -40,10 +40,8 @@ class CancelAllTest {
   fun tearDown() = DoughClock.reset()
 
   @Test
-  fun cancelsTheAlarmTheRingingTheCountdownTheChainAndTheReminders() {
+  fun cancelsTheAlarmTheRingingTheCountdownAndTheChain() {
     AlarmScheduler(context, store) { now }.schedule(fridgeRest(start, start + 18 * HOUR), listOf(sealedLink))
-    val reminders = listOf(Reminder("start-now", start + 30 * HOUR, "Time to start your pizza dough."))
-    Reminders(context, store) { now }.schedule(reminders)
     now = start + 18 * HOUR
     context.fire(AlarmReceiver.ACTION_ALARM) // ringing, with its next ring step set
 
@@ -53,7 +51,6 @@ class CancelAllTest {
     assertTrue(shadowOf(context.notifications()).allNotifications.isEmpty())
     assertNull(store.scheduledRest)
     assertEquals(emptyList<ChainLink>(), store.chain)
-    assertEquals(emptyList<Reminder>(), store.reminders)
     assertEquals(listOf("rang"), store.readJournal(0).map { it.type })
   }
 

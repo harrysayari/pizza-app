@@ -46,12 +46,6 @@ export type JournalEntry =
   | { seq: number; type: 'rang'; stepId: string; at: Instant }
   | { seq: number; type: 'missed'; stepId: string; at: Instant };
 
-export interface ReminderItem {
-  id: string;
-  at: Instant;
-  text: string;
-}
-
 /** Spec 010 contracts/work-timer-module.md: a hands-on step's optional timer (the engine's workTimerAlarm). */
 export interface WorkTimerAlarm {
   stepId: string;
@@ -97,9 +91,6 @@ export interface DoughAlarm {
   ringInApp(): Promise<void>;
   stopRing(): Promise<void>;
 
-  // Too-early reminders (FR-030)
-  scheduleReminders(items: ReminderItem[]): Promise<void>;
-  cancelReminders(): Promise<void>;
 
   // Spec 011: the start alarm for a too-early plan (replaces the reminders above for the app)
   scheduleStartAlarm(alarm: StartAlarm): Promise<void>;

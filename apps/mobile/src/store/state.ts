@@ -46,6 +46,8 @@ export interface WorkTimerRun {
   endAt: Instant;
   /** When it rang in the app, or its end when restored past its ring cycle. */
   rangAt?: Instant;
+  /** Its time was up before the app was on screen: the phone rang it, so the app does not ring again. */
+  quiet?: true;
 }
 
 export interface Progress {
@@ -147,6 +149,7 @@ function readWorkTimer(t: unknown, stepId: string): WorkTimerRun | undefined {
   }
   const timer: WorkTimerRun = { stepId, startedAt: t.startedAt, endAt: t.endAt };
   if (isInstant(t.rangAt)) timer.rangAt = t.rangAt;
+  if (t.quiet === true) timer.quiet = true;
   return timer;
 }
 

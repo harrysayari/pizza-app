@@ -8,7 +8,7 @@ import android.content.Intent
 // phone drops, set again without the app. After a restart or an update, a waiting rest whose alarm
 // is still ahead is set again for the same time and its countdown posted; one that ended while the
 // phone was off (or whose ringing the restart cut short) posts the missed notification at once and
-// journals `missed`. Reminders still due are set again; past ones are dropped.
+// journals `missed`. The hands-on timer (spec 010) and the start alarm (spec 011) are set again too.
 //
 // TIME_SET: the alarm is set again at its time on the clock, not moved to keep the elapsed time as
 // research R8 first said. The app shows the same wall-clock time, so the two agree, and moving the
@@ -27,7 +27,6 @@ class BootReceiver : BroadcastReceiver() {
     val store = Store(context)
     val now = DoughClock.now
     AlarmScheduler(context, store, now).restore(afterRestart)
-    Reminders(context, store, now).setAgain()
     WorkTimer(context, now = now).restore(afterRestart) // spec 010
     StartAlarm(context, now).restore(afterRestart) // spec 011
   }

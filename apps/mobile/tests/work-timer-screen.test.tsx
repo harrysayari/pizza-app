@@ -137,6 +137,20 @@ describe('Mix the dough (Story 1)', () => {
   });
 });
 
+describe('a timer that ended while the app was not on screen (the phone rang it)', () => {
+  it('opened just after the alarm (Open, or the app opened by hand): no second ring; Set a timer again', async () => {
+    const workTimer = { stepId: 'final-mix', startedAt: NOW - 15 * MIN - 30_000, endAt: NOW - 30_000 };
+    const { store } = await show({ current: MIX, doneAt: {}, workTimer });
+    expect(screen.getByText('Mixing time is up.')).toBeTruthy();
+    expect(screen.getByText('Tap Done when the dough has come together.')).toBeTruthy();
+    expect(calls('ringInApp')).toHaveLength(0);
+    expect(calls('cancelWorkTimer')).toHaveLength(1); // any ringing left on the phone stops
+    expect(screen.getByRole('button', { name: 'Set a timer for 15 minutes' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Stop timer' })).toBeNull();
+    expect(store.getState().progress!.workTimer!.rangAt).toBe(NOW - 30_000);
+  });
+});
+
 describe('a timer that ended while the app was closed (Story 3 scenario 3)', () => {
   it('says it has finished, how long ago, and offers to set it again or Done', async () => {
     const workTimer = { stepId: 'final-mix', startedAt: NOW - 40 * MIN, endAt: NOW - 25 * MIN, rangAt: NOW - 25 * MIN };

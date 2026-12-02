@@ -110,11 +110,10 @@ class AlarmScheduler(
     }
   }
 
-  /** New plan / Clear saved data (FR-035): every alarm, ring, reminder and notification of the app. */
+  /** New plan / Clear saved data (FR-035): every alarm, ring and notification of the app. */
   fun cancelAll() {
     cancel()
     InAppRinger.stop()
-    Reminders(context, store, now).cancel()
     WorkTimer(context, now = now).cancel() // spec 010
     StartAlarm(context, now).cancel() // spec 011
     store.cancelAll()

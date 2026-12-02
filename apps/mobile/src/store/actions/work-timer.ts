@@ -53,12 +53,25 @@ export async function stopWorkTimer(deps: StepDeps): Promise<void> {
   deps.store.dispatch((s) => withTimer(s, progress.current, undefined));
 }
 
-/** The timer on screen has reached its end: rings once in the app (as a rest, spec 008 FR-025). */
+/** Longer than this after the end, the app was not on screen when the time was up. */
+export const ON_SCREEN_GRACE_MS = 5_000;
+
+/**
+ * The timer on screen has reached its end. Seen as it ends, it rings once in the app (as a rest,
+ * spec 008 FR-025). Seen later (the app opened from the alarm, or by hand while the phone rang), the
+ * phone's alarm has rung it: it is marked quiet, any ringing left is stopped, and Set a timer is
+ * offered again, so the cook never hears it twice.
+ */
 export async function markWorkRang(deps: StepDeps): Promise<void> {
   const progress = deps.store.getState().progress;
   const timer = progress?.workTimer;
   const now = deps.clock.now();
   if (progress === undefined || timer === undefined || timer.rangAt !== undefined || now < timer.endAt) return;
+  if (now - timer.endAt > ON_SCREEN_GRACE_MS) {
+    deps.store.dispatch((s) => withTimer(s, progress.current, { ...timer, rangAt: timer.endAt, quiet: true }));
+    await deps.alarm.cancelWorkTimer();
+    return;
+  }
   deps.store.dispatch((s) => withTimer(s, progress.current, { ...timer, rangAt: now }));
   await deps.alarm.ringInApp();
 }

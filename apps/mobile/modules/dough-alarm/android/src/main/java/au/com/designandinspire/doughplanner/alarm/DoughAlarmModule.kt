@@ -38,12 +38,6 @@ class ChainRecord : Record {
   @Field val ranged: Boolean = false
 }
 
-class ReminderRecord : Record {
-  @Field val id: String = ""
-  @Field val at: Double = 0.0
-  @Field val text: String = ""
-}
-
 class DoughAlarmModule : Module() {
   private val context: Context get() = requireNotNull(appContext.reactContext) { "no React context" }
 
@@ -103,19 +97,12 @@ class DoughAlarmModule : Module() {
 
     AsyncFunction("cancelRest") { AlarmScheduler(context).cancel() }
 
-    // Story 6 (T072, FR-030): the too-early reminders.
-    AsyncFunction("scheduleReminders") { items: List<ReminderRecord> ->
-      Reminders(context).schedule(items.map { Reminder(it.id, it.at.toLong(), it.text) })
-    }
-
-    AsyncFunction("cancelReminders") { Reminders(context).cancel() }
-
     // Spec 011: the start alarm of a too-early plan (StartAlarm.kt).
     AsyncFunction("scheduleStartAlarm") { alarm: StartAlarmRecord -> StartAlarm(context).schedule(alarm.toRequest()) }
 
     AsyncFunction("cancelStartAlarm") { StartAlarm(context).cancel() }
 
-    // FR-035: alarm, ringing, countdown, chain, reminders and every notification of the app.
+    // FR-035: alarm, ringing, countdown, chain, hands-on timer, start alarm and every notification of the app.
     AsyncFunction("cancelAll") { AlarmScheduler(context).cancelAll() }
 
     AsyncFunction("ringInApp") { InAppRinger.start(context) }
