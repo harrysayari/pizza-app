@@ -114,3 +114,12 @@ else was considered.
   "draft, owner to approve" (as spec 008 T008/T019 did for rests). The pattern is "<What> time is
   up." then "Tap Done when <the sign the step is finished>.", taken from each step's instruction,
   so the cook still judges the dough (spec Assumptions).
+
+## R10. The website (FR-015)
+
+- **Decision**: no web code changes. The web app imports the same poolish recipe object, so the
+  `timer` words travel in its bundle unused (as spec 008's rest words do): about 0.12 kB gzipped
+  (25.8 kB in all, budget 50 kB). No web screen reads them, `service/src/steps.json` is unchanged
+  (`npm run steps`), and the web unit tests and budget check pass unchanged.
+- **Alternatives**: keeping the words in an app-only table keyed by step id (rejected: the app must
+  not name step ids, FR-011, and the words are recipe data, constitution XI).

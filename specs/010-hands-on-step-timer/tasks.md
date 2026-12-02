@@ -116,7 +116,7 @@ the countdown continues; restart the phone: it still rings.
 - [X] T023 [P] Maestro flow `apps/mobile/e2e/us10-work-timer.yaml` (plus subflow steps) and its `us10` case in `apps/mobile/e2e/run-device-flows.sh` (written, not run here)
 - [ ] T024 Device checks (quickstart.md §2) on the emulator and a phone, including SC-003 (rings within 1 minute, locked, app closed) and the `us10` flow. *Left for the lead: no emulator or phone in this run.*
 - [ ] T025 Owner review of the alarm words in contracts/work-timer-copy.md (draft). *Left for the owner.*
-- [ ] T026 Gates: `npm run lint`, `npm test`, `npm run mobile:test`, `npm run mobile:test:native`, `npm run build` (web budget unchanged), `npm run steps` leaves `service/src/steps.json` unchanged, `git status` clean
+- [X] T026 Gates: `npm run lint`, `npm test`, `npm run mobile:test`, `npm run mobile:test:native`, `npm run build` (web budget unchanged), `npm run steps` leaves `service/src/steps.json` unchanged, `git status` clean
 
 ---
 
