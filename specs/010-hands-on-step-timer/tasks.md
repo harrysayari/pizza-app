@@ -38,14 +38,14 @@ steps offer a timer, its length and every word (FR-001, FR-003, FR-006, FR-011).
 
 ### Tests
 
-- [ ] T002 [P] Engine tests in `packages/domain/tests/work-timer.test.ts`: `offersWorkTimer` (hands-on 2 min and more yes; 1 min, a rest no); `workTimerOffer` on a poolish plan gives exactly the 7 hands-on steps with 3, 5, 5, 15, 10, 5, 10 minutes, labels ("Set a timer for 15 minutes"), the contract's words and countdown text, null for every rest and past the last step (SC-001); throws for an offered step without words; `workTimerEnd`; `workTimerSentence` at the three alert levels; `workTimerAlarm`; the sample recipe's steps; FR-009: `estimateReadyWithAlarms` and the plan are the same object values whatever timer was set
-- [ ] T003 [P] Recipe-check tests in `packages/domain/tests/recipe-rest-copy.test.ts` (or a new `recipe-timer-copy.test.ts`): poolish and both samples pass; a missing or empty `timer` on an offered step, `timer` on a rest and on a hands-on step under 2 minutes are each reported; the poolish words equal contracts/work-timer-copy.md word for word
+- [X] T002 [P] Engine tests in `packages/domain/tests/work-timer.test.ts`: `offersWorkTimer` (hands-on 2 min and more yes; 1 min, a rest no); `workTimerOffer` on a poolish plan gives exactly the 7 hands-on steps with 3, 5, 5, 15, 10, 5, 10 minutes, labels ("Set a timer for 15 minutes"), the contract's words and countdown text, null for every rest and past the last step (SC-001); throws for an offered step without words; `workTimerEnd`; `workTimerSentence` at the three alert levels; `workTimerAlarm`; the sample recipe's steps; FR-009: `estimateReadyWithAlarms` and the plan are the same object values whatever timer was set
+- [X] T003 [P] Recipe-check tests in `packages/domain/tests/recipe-rest-copy.test.ts` (or a new `recipe-timer-copy.test.ts`): poolish and both samples pass; a missing or empty `timer` on an offered step, `timer` on a rest and on a hands-on step under 2 minutes are each reported; the poolish words equal contracts/work-timer-copy.md word for word
 
 ### Implementation
 
-- [ ] T004 Add `WorkTimerCopy` and `RecipeStep.timer` to `packages/domain/src/recipe.ts`; add the words to the 7 hands-on steps of `packages/domain/src/recipes/poolish.ts` and to the hands-on steps of `packages/domain/tests/helpers/sample-recipe.ts`
-- [ ] T005 Extend `checkRecipe` in `packages/domain/src/recipe-check.ts` (data-model.md §1.1)
-- [ ] T006 Create `packages/domain/src/work-timer.ts` (data-model.md §1.2) and export it from `packages/domain/src/index.ts`; `npm run test:domain` green with the golden plans unchanged
+- [X] T004 Add `WorkTimerCopy` and `RecipeStep.timer` to `packages/domain/src/recipe.ts`; add the words to the 7 hands-on steps of `packages/domain/src/recipes/poolish.ts` and to the hands-on steps of `packages/domain/tests/helpers/sample-recipe.ts`
+- [X] T005 Extend `checkRecipe` in `packages/domain/src/recipe-check.ts` (data-model.md §1.1)
+- [X] T006 Create `packages/domain/src/work-timer.ts` (data-model.md §1.2) and export it from `packages/domain/src/index.ts`; `npm run test:domain` green with the golden plans unchanged
 
 **Checkpoint**: the engine says which steps offer a timer and with what words.
 

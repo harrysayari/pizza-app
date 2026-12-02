@@ -31,6 +31,8 @@ export interface RecipeStep {
   rest?: RestCopy;
   /** Spec 008: how the step is named when it comes next ("seal it and rest 1 hour"). Required after the first step. */
   nextText?: string;
+  /** Spec 010: the alarm words of a hands-on step's optional timer. Required exactly where a timer is offered. */
+  timer?: WorkTimerCopy;
 }
 
 /** Spec 008 contracts/alarm-copy.md: the words of one rest. */
@@ -39,6 +41,14 @@ export interface RestCopy {
   nowSentence: string;
   /** The alarm's first line when the rest is over. */
   endText: string;
+}
+
+/** Spec 010 contracts/work-timer-copy.md: the words of one hands-on step's timer alarm. */
+export interface WorkTimerCopy {
+  /** The alarm's first line: what time is up ("Mixing time is up."). */
+  endText: string;
+  /** Its second line: tap Done when the step is finished ("Tap Done when the dough has come together."). */
+  doneText: string;
 }
 
 /** A named run of consecutive steps on the schedule screen, ending at step `last`. */
