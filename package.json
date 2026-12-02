@@ -22,6 +22,7 @@
     "steps": "node --experimental-strip-types --no-warnings scripts/export-step-ids.mjs",
     "icons:preview": "node --experimental-strip-types --no-warnings scripts/build-icon-preview.mjs",
     "mobile:install": "node scripts/mobile-run.mjs --release",
+    "mobile:bundle": "node scripts/mobile-run.mjs --bundle",
     "mobile:android": "node scripts/mobile-run.mjs",
     "mobile:start": "npm -w apps/mobile start",
     "mobile:test": "npm -w apps/mobile test",

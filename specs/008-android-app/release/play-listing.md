@@ -54,9 +54,9 @@ range, too-early threshold "more than about 30 hours ahead" = 30 hr 23 min, spec
 **App category**: Food & Drink. **Tags**: cooking, recipes (as Play offers them).
 **Contact email**: the owner's support address (required; not stored here).
 **Website**: the web app's address (optional).
-**Privacy policy URL**: required for every app; a short page on the web app's site saying the
-app collects no data, makes no network connection and keeps the plan only on the phone. Owner to
-publish it before submitting.
+**Privacy policy URL**: `https://designandinspire.com.au/pizza/privacy.html` (source:
+`public/privacy.html`, shipped with the web build; live after the next `npm run deploy`). It also
+covers the website's optional reminder service. Keep it in step with the app.
 
 ## Data safety
 
@@ -78,9 +78,9 @@ Why "no": Play counts data as *collected* when it is transmitted off the device 
   camera.
 - Alarms and reminders are scheduled with the phone's own alarm service; no server is involved
   (constitution IX).
-- Android's own backup (`allowBackup`, the default) may include the saved plan in the cook's
-  Google account backup. That is the system's backup under the cook's control, not data sent to
-  the developer. Owner: confirm against Play's current Data safety help before submitting.
+- Android's own backup is off (`android.allowBackup: false` in `app.json`, owner's decision
+  2026-12-02, guarded by `privacy.test.ts`), so the saved plan is not copied to the cook's Google
+  account either.
 
 Security practices section: nothing to declare (no data collected). Do not tick "independent
 security review".
@@ -161,3 +161,38 @@ background with the app name in Fraunces; no claims or prices).
 ```
 First test release. Plan a poolish pizza dough, follow the steps, and let the phone ring when each rest is over. Please tell us if any alarm was late or missing, and whether each screen told you what to do.
 ```
+
+## Signing and the upload file
+
+Play App Signing: Google keeps the app signing key; we sign uploads with an **upload key** that
+never enters the repository. `apps/mobile/plugins/with-upload-signing.js` signs the release build
+with it only when Gradle gets `-PdoughUpload`; otherwise release builds stay debug-signed, so
+`npm run mobile:install` keeps updating the copy on the owner's phone.
+
+1. Make the upload key once, outside the repo, and keep a copy somewhere safe (a password manager
+   or an encrypted backup). If it is lost, Play support can reset it, but that takes days.
+
+   ```sh
+   mkdir -p ~/keys
+   "/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool" -genkeypair \
+     -keystore ~/keys/dough-upload.jks -alias dough-upload \
+     -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. Add the four properties to `~/.gradle/gradle.properties` (outside the repo):
+
+   ```properties
+   DOUGH_UPLOAD_STORE_FILE=/Users/<you>/keys/dough-upload.jks
+   DOUGH_UPLOAD_STORE_PASSWORD=…
+   DOUGH_UPLOAD_KEY_ALIAS=dough-upload
+   DOUGH_UPLOAD_KEY_PASSWORD=…
+   ```
+
+3. `npm run mobile:bundle` runs `expo prebuild`, then `./gradlew :app:bundleRelease -PdoughUpload`,
+   and prints the path of `app-release.aab`. Raise `android.versionCode` in `app.json` before every
+   upload after the first.
+
+4. Play Console: create the app (default language English (Australia), app, free), choose
+   **Use Google-generated key** for Play App Signing, upload the `.aab` to **Internal testing**
+   first, install it from the Play link on the owner's phone (uninstall the sideloaded copy first:
+   the signatures differ), then promote to the **Closed test** for 12 testers for 14 days.

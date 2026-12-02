@@ -11,6 +11,7 @@
     "android": {
       "package": "au.com.designandinspire.doughplanner",
       "versionCode": 1,
+      "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#C23B22"
@@ -39,7 +40,8 @@
           ]
         }
       ],
-      "./plugins/with-release-permissions"
+      "./plugins/with-release-permissions",
+      "./plugins/with-upload-signing"
     ]
   }
 }

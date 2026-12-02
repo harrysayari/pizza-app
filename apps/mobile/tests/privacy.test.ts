@@ -103,3 +103,51 @@ test('the alarm module asks only for the permissions the privacy check recorded'
     ].sort(),
   );
 });
+
+test("Android's own backup is off, so the saved plan never leaves the phone (Data safety: no data)", () => {
+  const { expo } = readJson(join(APP, 'app.json'));
+  expect(expo.android.allowBackup).toBe(false);
+});
+
+describe('upload signing (with-upload-signing)', () => {
+  const { addUploadSigning } = require('../plugins/with-upload-signing');
+  const TEMPLATE = [
+    'android {',
+    '    signingConfigs {',
+    '        debug {',
+    "            storeFile file('debug.keystore')",
+    '        }',
+    '    }',
+    '    buildTypes {',
+    '        debug {',
+    '            signingConfig signingConfigs.debug',
+    '        }',
+    '        release {',
+    '            // Caution! In production, you need to generate your own keystore file.',
+    '            signingConfig signingConfigs.debug',
+    '        }',
+    '    }',
+    '}',
+  ].join('\n');
+
+  test('release uses the upload key only with -PdoughUpload, read from Gradle properties', () => {
+    const out: string = addUploadSigning(TEMPLATE);
+    expect(out).toContain("if (project.hasProperty('doughUpload')) {");
+    expect(out).toContain("storeFile file(project.property('DOUGH_UPLOAD_STORE_FILE'))");
+    expect(out).toContain(
+      "signingConfig project.hasProperty('doughUpload') ? signingConfigs.upload : signingConfigs.debug",
+    );
+    // Debug keeps the debug key, and no password is written into the file.
+    expect(out.match(/signingConfig signingConfigs\.debug$/gm)).toHaveLength(1);
+    expect(out).not.toMatch(/storePassword '/);
+  });
+
+  test('running it twice changes nothing', () => {
+    const once = addUploadSigning(TEMPLATE);
+    expect(addUploadSigning(once)).toBe(once);
+  });
+
+  test('fails loudly when the template changes shape', () => {
+    expect(() => addUploadSigning('android {}')).toThrow(/expected signing blocks/);
+  });
+});

@@ -92,9 +92,10 @@ Verified: `./gradlew :app:processReleaseManifest` lists only the seven permissio
 - The saved plan, progress, running rest and reminder state: `expo-sqlite` key-value store in the
   app's private storage. The dough-alarm module keeps its alarm journal in the app's private
   `SharedPreferences`. **Clear saved data** removes both (FR-035).
-- `android:allowBackup="true"` (the Expo default) is left as it is: Android's own backup may copy
-  the saved plan into the cook's Google account backup, under the cook's control. Nothing reaches
-  the developer. Owner: confirm this matches Play's Data safety guidance before submitting.
+- Android's own backup is off: `android.allowBackup: false` in `app.json` (owner's decision,
+  2026-12-02; the merged manifest has `android:allowBackup="false"`, and `privacy.test.ts` guards
+  it). The saved plan is never copied to the cook's Google account, so the Data safety answer
+  "no data collected" needs no caveat.
 
 ## By hand, on a phone (part of T083)
 
