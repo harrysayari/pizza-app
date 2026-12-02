@@ -148,3 +148,47 @@ following spec 008 contracts/alarm-copy.md: short, second person, `formatClock`,
 "today", "tomorrow" or "on <weekday>" in sentences. The alarm says "Time to start your pizza
 dough." and "Open to begin: Mix the poolish." (the recipe's first step title); the heads-up keeps
 spec 008's "Pizza dough: start in 30 minutes.".
+
+## Decisions taken while building
+
+### R11. The "fits" band and "Start in 20 minutes"
+
+A meal between 29 hr 53 min and 30 hr 23 min away is not too early (spec 005's limit), so its tile
+says "Start now", while buildPlan (spec 009) starts it up to 30 minutes later because the fridge is
+already at 24 hours. This feature changes no rule (FR-007), so that stays. It follows that a too-early
+meal's suggested start is always more than 30 minutes away with the poolish recipe, so the card's
+"Start in 20 minutes" (spec edge case) cannot appear with it; the words are kept for other recipe
+data and tested directly (`apps/mobile/tests/meal-words.test.tsx`), and the heads-up is skipped by
+the engine whenever it would not be in the future.
+
+### R12. What ends a start alarm
+
+Every Make my plan from the When question (Make my plan, Make my plan without an alarm, the too-soon
+banner's earliest tap) cancels a start alarm, whatever the meal; Set an alarm then sets a new one.
+This is simpler than comparing plans and matches "Make my plan without an alarm" literally. Start
+step-by-step (after Start anyway) cancels it too, since the cook has started. New plan and Clear
+saved data cancel it through the module's `cancelAll`.
+
+### R13. "How long until then" beyond a day
+
+"That's in 99 hours 37 minutes" reads badly, so beyond 24 hours the card says "That's in about 4
+days" (rounded to whole days); under a day it spells hours and minutes out (contracts/meal-copy.md).
+
+### R14. Alerts off is remembered
+
+When Set an alarm finds alerts off, `startAlarm` is saved with `blocked: true`: the schedule keeps
+saying the app can't ring (with Turn on alerts) after the app is reopened, and coming back from the
+settings with alerts on sets the alarm. A blocked alarm is never re-set on open and is never
+cancelled with the module (nothing was set).
+
+### R15. Later and the phone's back action
+
+The Later list shows when `wizard.later` is true or the chosen meal is in it (so Back from the
+schedule of a Later meal shows it chosen). Fewer days and the back action close it and keep the
+choice only if it is in the first list (spec Story 2 scenario 3). `goBack` takes the clock for this.
+
+### R16. CLAUDE.md
+
+CLAUDE.md's one-line list of specs is not edited on this branch, to avoid a conflict with spec 010,
+which edits the same line; the lead adds "011-meal-picker-start-alarm/ (the meal list on the When
+question and the start alarm; Android only)" when merging. No command changed.

@@ -24,7 +24,7 @@ abbreviated `…/alarm/`).
 
 - [X] T002 [P] Write failing tests for `maximumLeadMinutes`, `startWindow` and `suggestedStart` (FR-006 table, 7 am clamp, 10 pm clamp with test recipe data, window outside the day range, not before now, too-soon fallback) in `packages/domain/tests/start-alarm.test.ts`
 - [X] T003 [P] Write the exhaustive SC-002 sweep (every meal in the Later range, reference clocks every 30 minutes across an ordinary week and the Sydney daylight-saving week of October 2026: inside the window, 07:00 to 22:00, not before now, earliest such minute) in `packages/domain/tests/suggested-start-sweep.test.ts`
-- [X] T004 [P] Write failing tests for `mealOptions`, `mealLists`, `isOfferedMeal` and `mealDayLabel` (Monday 9 am example, 11 pm, statuses against `isTooSoon`/`isTooEarly`, Later up to the end of day 5, a buildPlan-valid day for every listed meal) in `packages/domain/tests/meals.test.ts`
+- [X] T004 [P] Write failing tests for `mealOptions`, `mealLists`, `findMeal` and `mealDayLabel` (Monday 9 am example, 11 pm, statuses against `isTooSoon`/`isTooEarly`, Later up to the end of day 5, a buildPlan-valid day for every listed meal) in `packages/domain/tests/meals.test.ts`
 - [X] T005 Implement `packages/domain/src/start-alarm.ts` (window, suggestion, `startAlarmPlan`, `startAlarmText`) and `packages/domain/src/meals.ts`; export both from `packages/domain/src/index.ts`; T002 to T004 pass; golden plans and every existing engine test unchanged
 - [X] T006 Add `startAlarmPlan`/`startAlarmText` tests (heads-up only when after now; words from the recipe's first step) to `packages/domain/tests/start-alarm.test.ts`
 
@@ -69,13 +69,13 @@ abbreviated `…/alarm/`).
 - [X] T021 [US3] Rewrite `apps/mobile/src/components/too-early.tsx` as the schedule's start-alarm note and use it in `apps/mobile/src/screens/schedule.tsx` (Start anyway text uses the suggested start); the card's Set an alarm and without-an-alarm buttons in `meal-card.tsx`
 - [X] T022 [P] [US3] Robolectric `…/test/…/alarm/StartAlarmTest.kt`: alarm clock at `at` with the start show-intent; heads-up set only when ahead, posts its text on the reminder channel opening the schedule; ring: insistent alarm notification with full-screen intent to the start screen, Open and Stop; the ring cycle to the missed notice; Open and Stop on the screen; cancel and cancelAll clear everything; boot sets it again or posts missed; time set rings it; inexact without exact alarms
 - [X] T023 [US3] Native: `…/alarm/StartAlarm.kt`, `StartAlarmReceiver.kt`, `StartAlarmActivity.kt`, `StartAlarmRecord.kt`, `res/values/start_alarm_strings.xml`; one-line hooks in `DoughAlarmModule.kt`, `AlarmScheduler.cancelAll`, `BootReceiver.restore` and `AndroidManifest.xml`; T022 passes
-- [ ] T024 [US3] Update Maestro flows: `apps/mobile/e2e/us4-plan.yaml` (meal list), `apps/mobile/e2e/us6/*` (plan, heads-up, start alarm), any flow that picks a day and time tile, and `run-device-flows.sh` names (written, not run: device runs are the lead's)
+- [X] T024 [US3] Update Maestro flows: `apps/mobile/e2e/us4-plan.yaml` (meal list), `apps/mobile/e2e/us6/*` (plan, heads-up, start alarm), any flow that picks a day and time tile, and `run-device-flows.sh` names (written, not run: device runs are the lead's)
 
 ## Phase 6: Polish
 
-- [ ] T025 [P] Accessibility tests in `apps/mobile/tests/a11y.test.tsx`: meal tiles 48 dp and 8 dp apart, one-sentence labels, the card announced, largest font scale wraps, selection not by colour alone
-- [ ] T026 Record decisions taken while building in `research.md`; update CLAUDE.md's spec list with 011
-- [ ] T027 Gates: `npm run lint`, `npm test`, `npm run mobile:test`, `npm run mobile:test:native`, `npm run build` (budget unchanged), web e2e (`E2E_PORT=4520 npm run test:e2e`: 300 passed, 38 skipped), `git status` clean
+- [X] T025 [P] Accessibility tests in `apps/mobile/tests/a11y.test.tsx`: meal tiles 48 dp and 8 dp apart, one-sentence labels, the card announced, largest font scale wraps, selection not by colour alone
+- [X] T026 Record decisions taken while building in `research.md` (R11 to R16); CLAUDE.md's spec list is left for the lead to update at merge (R16)
+- [X] T027 Gates: `npm run lint`, `npm test`, `npm run mobile:test`, `npm run mobile:test:native`, `npm run build` (budget unchanged), web e2e (`E2E_PORT=4520 npm run test:e2e`: 300 passed, 38 skipped), `git status` clean
 - [ ] T028 Device checks (SC-003: rings within a minute locked, Open shows step 1; Maestro us4 and us6 flows): left for the lead after merging
 
 ## Dependencies

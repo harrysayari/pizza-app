@@ -18,7 +18,7 @@ Times are `Instant` (ms since the epoch, UTC); local dates are `YYYY-MM-DD` on t
 `mealOptions(recipe, now)`: every meal of days 0 to 5, in time order, with status.
 
 `mealLists(recipe, now)`: `{ first, later }`: the options not too soon; `first` is the first three,
-`later` the rest. `isOfferedMeal(lists, day, time)` tells whether a saved choice is still offered.
+`later` the rest. `findMeal(lists, day, time)` returns the offered meal for a saved choice, or null.
 
 `mealDayLabel(option, now)`: "Today", "Tomorrow" or the full weekday name.
 
@@ -38,7 +38,8 @@ Times are `Instant` (ms since the epoch, UTC); local dates are `YYYY-MM-DD` on t
 AppState {
   wizard: { slide, size?, count?, day?, time?, later?: boolean }   # day + time = the chosen meal
   plan?: SavedPlan                                                 # unchanged
-  startAlarm?: { planId: string, at: Instant }                     # NEW: set by Set an alarm
+  startAlarm?: { planId: string, at: Instant, blocked?: true }     # NEW: set by Set an alarm;
+                                                                   # blocked: asked, but alerts are off
   # reminder (spec 008 Story 6) is no longer written; an old one is dropped on load
   ...everything else unchanged
 }
@@ -57,9 +58,10 @@ State transitions:
 ```text
 When question --tap meal--> wizard.day/time set (card shows)
               --Later--> wizard.later = true ; --Fewer days or back--> wizard.later = false
-card fits     --Make my plan--> plan made; any start alarm cancelled
+card fits     --Make my plan--> plan made; any start alarm cancelled (research R12)
 card too early --Make my plan without an alarm--> plan made; any start alarm cancelled
-               --Set an alarm--> plan made; ask for alerts; granted: scheduleStartAlarm, startAlarm saved
+               --Set an alarm--> plan made; ask for alerts; granted: scheduleStartAlarm, startAlarm saved;
+                                 denied: startAlarm saved as blocked (research R14)
 schedule note --Cancel alarm--> cancelStartAlarm, startAlarm removed
                --Set an alarm--> as above, from the schedule
 start alarm Open / doughplanner://start --> plan rebuilt at now (if no step started and not too soon),

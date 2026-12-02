@@ -96,7 +96,7 @@ specs/011-meal-picker-start-alarm/
 
 ```text
 packages/domain/
-├── src/meals.ts               # NEW: mealOptions, mealLists, mealDayLabel
+├── src/meals.ts               # NEW: mealOptions, mealLists, findMeal, mealDayLabel
 ├── src/start-alarm.ts         # NEW: startWindow, suggestedStart, startAlarmPlan, startAlarmText
 ├── src/index.ts               # exports the two new modules
 └── tests/meals.test.ts, tests/start-alarm.test.ts, tests/suggested-start-sweep.test.ts   # NEW
