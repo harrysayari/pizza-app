@@ -1,0 +1,50 @@
+# Spec 011 Story 3, part 1 (clock: Sun 15 Nov 2026, 10:00 am Sydney): Later, Friday dinner is too
+# early; the card suggests Thursday 1:37 pm; Set an alarm makes the plan and sets the start alarm;
+# Start step-by-step still asks first (spec 008 FR-031).
+appId: au.com.designandinspire.doughplanner
+---
+- launchApp:
+    clearState: true
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Later"
+- scrollUntilVisible:
+    element:
+      text: "Friday dinner, 7:30 pm, start on Thursday at 1:37 pm"
+    direction: DOWN
+- tapOn: "Friday dinner, 7:30 pm, start on Thursday at 1:37 pm"
+- scrollUntilVisible:
+    element:
+      text: "Set an alarm for 1:37 pm"
+    direction: DOWN
+- assertVisible: "Start on Thursday at 1:37 pm"
+- assertVisible: "That's in about 4 days\\. Starting now would leave the dough resting too long\\."
+- tapOn: "Set an alarm for 1:37 pm"
+# First time: the explanation (Story 5), then the phone's prompt.
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- tapOn:
+    id: "com.android.permissioncontroller:id/permission_allow_button"
+    optional: true
+# Allow may open the exact-alarm setting when exact alarms are off: come back from it.
+- runFlow:
+    when:
+      visible: "Alarms & reminders|Alarms and reminders"
+    commands:
+      - pressKey: Back
+- assertVisible: "Ready to bake Fri 7:30 pm"
+- assertVisible: "Start alarm set for Thursday at 1:37 pm"
+- assertVisible: "Cancel alarm"
+# Start step-by-step asks first; Not yet changes nothing.
+- scrollUntilVisible:
+    element:
+      text: "Start step-by-step"
+    direction: DOWN
+- tapOn: "Start step-by-step"
+- assertVisible: "It is too early to start\\. Start anyway\\?"
+- assertVisible: "Come back on Thursday at 1:37 pm for the best dough\\."
+- tapOn: "Not yet"
+- pressKey: Home

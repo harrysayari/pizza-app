@@ -37,6 +37,13 @@ export interface CardWords {
   text: string;
 }
 
+/** "4 hours 37 minutes" under a day; "about 4 days" beyond (a sentence, not a countdown). */
+export function untilWords(minutes: number): string {
+  if (minutes < 24 * 60) return formatSpokenDuration(minutes);
+  const days = Math.round(minutes / (24 * 60));
+  return `about ${days} ${days === 1 ? 'day' : 'days'}`;
+}
+
 /** FR-005: the result card's title and sentence for the chosen meal. */
 export function cardWords(o: MealOption, now: Instant): CardWords {
   if (o.status !== 'tooEarly' || o.startAt === null) {
@@ -46,6 +53,6 @@ export function cardWords(o: MealOption, now: Instant): CardWords {
   if (minutes < 30) return { title: `Start in ${formatSpokenDuration(minutes)}`, text: REASON };
   return {
     title: `Start ${formatDayWords(o.startAt, now)} at ${formatClock(o.startAt)}`,
-    text: `That's in ${formatSpokenDuration(minutes)}. ${REASON}`,
+    text: `That's in ${untilWords(minutes)}. ${REASON}`,
   };
 }

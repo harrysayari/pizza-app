@@ -6,8 +6,7 @@ appId: au.com.designandinspire.doughplanner
     clearState: true
 - tapOn: "Next"
 - tapOn: "Next"
-- tapOn: "Tomorrow.*"
-- tapOn: "Dinner.*"
+- tapOn: "Tomorrow dinner, 7:30 pm, start now"
 - scrollUntilVisible:
     element:
       text: "Make my plan"

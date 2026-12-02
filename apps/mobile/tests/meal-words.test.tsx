@@ -5,7 +5,7 @@ process.env.TZ = 'Australia/Sydney';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { mealLists, type MealOption } from '@pizza/domain/meals';
 import { POOLISH } from '@pizza/domain/recipes';
-import { cardWords, dayName, mealName, mealSentence, tileStart } from '../src/components/meal-words';
+import { cardWords, dayName, mealName, mealSentence, tileStart, untilWords } from '../src/components/meal-words';
 import { freshState } from '../src/store/state';
 import * as mock from './__mocks__/alarm';
 import { renderApp } from './helpers';
@@ -42,6 +42,15 @@ describe('the words (contracts/meal-copy.md)', () => {
   it('says "Start in 20 minutes" when the start is less than 30 minutes away (edge case)', () => {
     const soon: MealOption = { ...dinner, startAt: MON_9 + 20 * MIN };
     expect(cardWords(soon, MON_9)).toEqual({ title: 'Start in 20 minutes', text: 'Starting now would leave the dough resting too long.' });
+  });
+
+  it('says how long until the start in hours and minutes under a day, in days beyond', () => {
+    expect(untilWords(277)).toBe('4 hours 37 minutes');
+    expect(untilWords(23 * 60 + 59)).toBe('23 hours 59 minutes');
+    expect(untilWords(24 * 60)).toBe('about 1 day');
+    expect(untilWords(99 * 60 + 37)).toBe('about 4 days');
+    const far: MealOption = { ...dinner, startAt: MON_9 + (99 * 60 + 37) * MIN };
+    expect(cardWords(far, MON_9).text).toBe("That's in about 4 days. Starting now would leave the dough resting too long.");
   });
 
   it('days are "today", "tomorrow" or the weekday, without "on"', () => {

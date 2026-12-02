@@ -27,7 +27,7 @@ With no meal chosen, the disabled **Make my plan** button and its hint: "Choose 
 | Case | Title | Text | Buttons |
 |---|---|---|---|
 | Fits | Start now | Your dough will be ready `<day words>` at `<clock>`. | **Make my plan** |
-| Too early, 30 minutes or more away | Start `<day words>` at `<clock>` | That's in `<spoken duration>`. Starting now would leave the dough resting too long. | **Set an alarm for `<clock>`**, **Make my plan without an alarm** |
+| Too early, 30 minutes or more away | Start `<day words>` at `<clock>` | That's in `<spoken duration>` (under a day) or "about `<n>` days". Starting now would leave the dough resting too long. | **Set an alarm for `<clock>`**, **Make my plan without an alarm** |
 | Too early, under 30 minutes away | Start in `<spoken duration>` | Starting now would leave the dough resting too long. | as above |
 
 Example: "Start today at 1:37 pm" / "That's in 4 hours 37 minutes. Starting now would leave the

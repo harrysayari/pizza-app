@@ -1,4 +1,4 @@
-# Spec 008 T064 (quickstart Story 4, SC-005): make 14", 4 pizzas, Saturday, Dinner and compare the
+# Spec 008 T064 (quickstart Story 4, SC-005), spec 011: make 14", 4 pizzas, Saturday dinner and compare the
 # schedule with the web app's golden plan `ordinary/14x4/day3/dinner` (spec 007 fixture, as amended by
 # spec 009). The values below hold only at the golden test's "ordinary" clock: set the phone to
 # Wednesday 18 November 2026, 9:00 am, Australia/Sydney, before running this flow
@@ -14,15 +14,25 @@ appId: au.com.designandinspire.doughplanner
 # How many: 4 is chosen already.
 - assertVisible: "How many pizzas?"
 - tapOn: "Next"
-# When: Saturday, Dinner.
+# When (spec 011): the next three meals, then Later; Saturday dinner is in Later, too early to start
+# now, so its card offers the alarm and Make my plan without an alarm (the same plan).
 - assertVisible: "When do you want to eat?"
-- tapOn: "Sat"
-- tapOn: "Dinner.*"
+- assertVisible: "Tomorrow lunch, 12:30 pm, start now"
+- assertVisible: "Tomorrow early dinner, 6:00 pm, start today at 12:07 pm"
+- assertVisible: "Tomorrow dinner, 7:30 pm, start today at 1:37 pm"
+- tapOn: "Later"
 - scrollUntilVisible:
     element:
-      text: "Make my plan"
+      text: "Saturday dinner, 7:30 pm, start on Friday at 1:37 pm"
     direction: DOWN
-- tapOn: "Make my plan"
+- tapOn: "Saturday dinner, 7:30 pm, start on Friday at 1:37 pm"
+- scrollUntilVisible:
+    element:
+      text: "Make my plan without an alarm"
+    direction: DOWN
+- assertVisible: "Start on Friday at 1:37 pm"
+- assertVisible: "Set an alarm for 1:37 pm"
+- tapOn: "Make my plan without an alarm"
 # The schedule: amounts.
 - assertVisible: "Your schedule"
 - assertVisible: "4 × 14\""

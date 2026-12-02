@@ -12,19 +12,7 @@ appId: au.com.designandinspire.doughplanner
     clearState: true
 - tapOn: "Next"
 - tapOn: "Next"
-- tapOn: "Tomorrow.*"
-- tapOn: "Dinner.*"
-- scrollUntilVisible:
-    element:
-      text: "Make my plan"
-    direction: DOWN
-- tapOn:
-    text: "Use .*"
-    optional: true
-- tapOn:
-    text: "Make my plan"
-    optional: true
-- assertVisible: "Your schedule"
+- runFlow: subflows/plan-first-meal.yaml
 - scrollUntilVisible:
     element:
       text: "Start step-by-step"
