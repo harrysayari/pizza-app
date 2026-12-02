@@ -52,6 +52,21 @@ export interface ReminderItem {
   text: string;
 }
 
+/** Spec 010 contracts/work-timer-module.md: a hands-on step's optional timer (the engine's workTimerAlarm). */
+export interface WorkTimerAlarm {
+  stepId: string;
+  startedAt: Instant;
+  endAt: Instant;
+  /** Alarm first line, e.g. "Mixing time is up." */
+  title: string;
+  /** "Tap Done when the dough has come together." */
+  body: string;
+  /** The countdown notification's title: the step's title, e.g. "Mix the dough". */
+  countdownText: string;
+  /** Its text: "Timer for 15 minutes." */
+  countdownBody: string;
+}
+
 export interface DoughAlarm {
   // Permissions (FR-026, FR-027)
   getPermissions(): Promise<Permissions>;
@@ -75,6 +90,10 @@ export interface DoughAlarm {
 
   // New plan / Clear saved data (FR-035)
   cancelAll(): Promise<void>;
+
+  // Spec 010: the hands-on step timer (replaces any previous one; cancel clears alarm, ring and countdown)
+  scheduleWorkTimer(timer: WorkTimerAlarm): Promise<void>;
+  cancelWorkTimer(): Promise<void>;
 
   // What happened while the app was closed (research R7)
   readJournal(afterSeq: number): Promise<JournalEntry[]>;

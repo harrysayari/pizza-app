@@ -389,3 +389,25 @@ describe('large text', () => {
     expect(found).toEqual(FIXED_HEIGHT);
   });
 });
+
+// ---- Spec 010: a hands-on step's timer (FR-012) ----
+
+describe('the hands-on timer', () => {
+  const mix = built.steps.findIndex((s) => s.id === 'final-mix');
+
+  it('offered, running at the largest text with alerts off, then over: every state passes the audit', async () => {
+    mock.setPermissions({ notifications: 'denied', exactAlarms: false, fullScreen: false });
+    const { tick } = await show(steps({ current: mix, doneAt: {} }));
+    expectClean();
+    await fireEvent.press(screen.getByRole('button', { name: 'Set a timer for 15 minutes' }));
+    await act(async () => undefined);
+    expect(announce).toHaveBeenCalledWith('Timer set for 15 minutes.');
+    expect(screen.getByRole('timer')).toBeTruthy();
+    expect(screen.getByTestId('alert-level')).toBeTruthy();
+    expectClean();
+    await tick(15 * MIN);
+    expect(screen.getByText('Mixing time is up.')).toBeTruthy();
+    expect(announce).toHaveBeenCalledWith('Mixing time is up.');
+    expectClean();
+  });
+});

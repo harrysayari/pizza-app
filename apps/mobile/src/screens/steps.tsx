@@ -17,6 +17,7 @@ import { Button } from '../components/button';
 import { ConfirmSheet } from '../components/confirm-sheet';
 import { Countdown } from '../components/countdown';
 import { ProgressDots } from '../components/progress-dots';
+import { WorkTimerPanel } from '../components/work-timer';
 import { useNow } from '../hooks/use-now';
 import { usePermissions } from '../hooks/use-permissions';
 import { markRangAfterJournal } from '../store/actions/journal';
@@ -140,6 +141,8 @@ export function StepsScreen({ deps }: { deps: StepDeps }) {
               ))}
             </View>
           )}
+          {/* Spec 010: the optional timer of a hands-on step. */}
+          <WorkTimerPanel deps={deps} plan={plan} state={state} now={now} permissions={permissions} onPermissions={setPermissions} />
         </>
       )}
 

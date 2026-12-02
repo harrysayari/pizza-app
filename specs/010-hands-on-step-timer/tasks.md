@@ -63,17 +63,17 @@ end: the alarm shows over the lock screen with "Mixing time is up."; the step is
 
 - [X] T007 [P] [US1] Robolectric tests in `DT/WorkTimerTest.kt`: `schedule` sets one alarm-clock alarm at `endAt` (inexact without exact alarms), stores the record and posts the countdown (title, text, chronometer); rejects `endAt <= startedAt`; at `endAt` it rings an insistent alarm notification with the full-screen intent to `WorkAlarmActivity`, actions Stop and Open only, the words; ring 2 min, quiet, ring 7 to 9, then the missed notice; no journal entries; Stop clears everything; `cancel` stops ringing and removes alarm, countdown and record; quiet while `InAppRinger` rings; the rest alarm and its countdown are untouched by schedule and cancel, and vice versa; `AlarmScheduler.cancelAll` cancels it
 - [X] T008 [P] [US1] Robolectric tests in `DT/WorkAlarmActivityTest.kt`: shows the title and body, Stop (primary, labelled) and Open, hides Done's 5 more minutes; Stop stops ringing and clears the record and finishes; Open opens `doughplanner://step/<id>` and clears; finishes when no timer is ringing; every button at least 48 dp is the shared style
-- [ ] T009 [P] [US1] Jest tests in `apps/mobile/tests/work-timer-actions.test.ts`: `setWorkTimer` on Mix the dough saves `{stepId, startedAt: now, endAt: now + 15 min}` and calls `scheduleWorkTimer` with the engine's `workTimerAlarm`; does nothing on a rest; `stopWorkTimer` cancels and clears (and `stopRing` when it rang); `markWorkRang` rings in the app once at the end; Done with a timer cancels it before opening the next step (and the next rest still starts by itself, FR-008/FR-013); the schedule and ready estimate do not change (FR-009)
-- [ ] T010 [P] [US1] Jest tests in `apps/mobile/tests/work-timer-screen.test.tsx`: on Mix the dough the button "Set a timer for 15 minutes" (accessibility label and role) with no countdown; after the tap the countdown, the sentence, "Stop timer"; announcements on set and stop; at the end the words and the in-app ring; Stop timer goes back to the offer; Done remains and works; the alert-level line shows while running with alarms off; the largest text renders without errors
+- [X] T009 [P] [US1] Jest tests in `apps/mobile/tests/work-timer-actions.test.ts`: `setWorkTimer` on Mix the dough saves `{stepId, startedAt: now, endAt: now + 15 min}` and calls `scheduleWorkTimer` with the engine's `workTimerAlarm`; does nothing on a rest; `stopWorkTimer` cancels and clears (and `stopRing` when it rang); `markWorkRang` rings in the app once at the end; Done with a timer cancels it before opening the next step (and the next rest still starts by itself, FR-008/FR-013); the schedule and ready estimate do not change (FR-009)
+- [X] T010 [P] [US1] Jest tests in `apps/mobile/tests/work-timer-screen.test.tsx`: on Mix the dough the button "Set a timer for 15 minutes" (accessibility label and role) with no countdown; after the tap the countdown, the sentence, "Stop timer"; announcements on set and stop; at the end the words and the in-app ring; Stop timer goes back to the offer; Done remains and works; the alert-level line shows while running with alarms off; the largest text renders without errors
 
 ### Implementation
 
-- [ ] T011 [US1] Add `WorkTimerAlarm`, `scheduleWorkTimer` and `cancelWorkTimer` to `apps/mobile/modules/dough-alarm/src/DoughAlarm.types.ts`, `apps/mobile/src/platform/alarm.ts` and `apps/mobile/tests/__mocks__/alarm.ts`
+- [X] T011 [US1] Add `WorkTimerAlarm`, `scheduleWorkTimer` and `cancelWorkTimer` to `apps/mobile/modules/dough-alarm/src/DoughAlarm.types.ts`, `apps/mobile/src/platform/alarm.ts` and `apps/mobile/tests/__mocks__/alarm.ts`
 - [X] T012 [US1] `DA/WorkTimer.kt`: record and store (`work_timer`), scheduling, ring cycle, missed notice, Stop, restore, `WorkTimerReceiver`, the Expo record (contracts/work-timer-module.md)
 - [X] T013 [US1] `DA/WorkAlarmActivity.kt` on `activity_alarm.xml`; manifest entries for it and `WorkTimerReceiver` in `apps/mobile/modules/dough-alarm/android/src/main/AndroidManifest.xml`
 - [X] T014 [US1] Wire it: `scheduleWorkTimer`/`cancelWorkTimer` in `DA/DoughAlarmModule.kt`; `WorkTimer.cancel` in `AlarmScheduler.cancelAll`; `WorkTimer.silence` in `InAppRinger.start`; `npm run mobile:test:native` green
-- [ ] T015 [US1] `Progress.workTimer` in `apps/mobile/src/store/state.ts`; `apps/mobile/src/store/actions/work-timer.ts` (set, stop, mark rang); `stopRunning` in `apps/mobile/src/store/actions/steps.ts` also cancels the work timer
-- [ ] T016 [US1] `apps/mobile/src/components/work-timer.tsx` (research R4) rendered on hands-on steps by `apps/mobile/src/screens/steps.tsx`; T009 and T010 green
+- [X] T015 [US1] `Progress.workTimer` in `apps/mobile/src/store/state.ts`; `apps/mobile/src/store/actions/work-timer.ts` (set, stop, mark rang); `stopRunning` in `apps/mobile/src/store/actions/steps.ts` also cancels the work timer
+- [X] T016 [US1] `apps/mobile/src/components/work-timer.tsx` (research R4) rendered on hands-on steps by `apps/mobile/src/screens/steps.tsx`; T009 and T010 green
 
 **Checkpoint**: Story 1 works in tests; device check left for the lead (T024).
 
@@ -86,8 +86,8 @@ end: the alarm shows over the lock screen with "Mixing time is up."; the step is
 **Independent Test**: walk through every step: each hands-on step shows Set a timer with its
 length, no rest does, arriving never starts a countdown.
 
-- [ ] T017 [P] [US2] Jest walk in `apps/mobile/tests/work-timer-screen.test.tsx`: Done through all 14 steps (Rest is over early on rests): each hands-on step shows its own "Set a timer for N minutes" and no countdown, no rest shows it, and no `scheduleWorkTimer` call happens without a tap (FR-002, SC-001, SC-004); a rest still shows its spec 008 screen
-- [ ] T018 [US2] Make T017 pass (expected to pass from Phases 2 and 3; fix anything it finds)
+- [X] T017 [P] [US2] Jest walk in `apps/mobile/tests/work-timer-screen.test.tsx`: Done through all 14 steps (Rest is over early on rests): each hands-on step shows its own "Set a timer for N minutes" and no countdown, no rest shows it, and no `scheduleWorkTimer` call happens without a tap (FR-002, SC-001, SC-004); a rest still shows its spec 008 screen
+- [X] T018 [US2] Make T017 pass (expected to pass from Phases 2 and 3; fix anything it finds)
 
 ---
 
@@ -101,13 +101,13 @@ the countdown continues; restart the phone: it still rings.
 
 ### Tests
 
-- [ ] T019 [P] [US3] Jest tests in `apps/mobile/tests/work-timer-actions.test.ts` and `apps/mobile/tests/persistence.test.ts` (or `restore.test.tsx`): `parseState` keeps a valid `workTimer` and drops one on the wrong step, on a rest, or with bad times; on open a timer still ahead is set again, one past its ring cycle is marked rung at its end and shows "(N minutes ago)"; Undo and Back one step bring the step back with no timer and cancel the alarm; New plan and Clear saved data call `cancelAll` and drop it; Change choices keeps it
+- [X] T019 [P] [US3] Jest tests in `apps/mobile/tests/work-timer-actions.test.ts` and `apps/mobile/tests/persistence.test.ts` (or `restore.test.tsx`): `parseState` keeps a valid `workTimer` and drops one on the wrong step, on a rest, or with bad times; on open a timer still ahead is set again, one past its ring cycle is marked rung at its end and shows "(N minutes ago)"; Undo and Back one step bring the step back with no timer and cancel the alarm; New plan and Clear saved data call `cancelAll` and drop it; Change choices keeps it
 - [X] T020 [P] [US3] Robolectric tests in `DT/WorkTimerTest.kt`: after a restart a waiting timer is set again at `endAt` with its countdown; one that ended while the phone was off posts the missed notice; a ring cut short by the restart is missed; after a clock change a past timer is set anyway; `BootReceiver` does it
 
 ### Implementation
 
-- [ ] T021 [US3] `parseState` validation in `apps/mobile/src/store/state.ts`; `resetWorkTimer` in `apps/mobile/src/store/actions/work-timer.ts` called from `restoreOnOpen` in `apps/mobile/src/store/actions/restore.ts`
-- [ ] T022 [US3] `WorkTimer.restore` called from `DA/BootReceiver.kt`; T019 and T020 green
+- [X] T021 [US3] `parseState` validation in `apps/mobile/src/store/state.ts`; `resetWorkTimer` in `apps/mobile/src/store/actions/work-timer.ts` called from `restoreOnOpen` in `apps/mobile/src/store/actions/restore.ts`
+- [X] T022 [US3] `WorkTimer.restore` called from `DA/BootReceiver.kt`; T019 and T020 green
 
 ---
 
