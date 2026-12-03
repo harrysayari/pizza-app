@@ -38,10 +38,27 @@ boot_wait() {
   until [ "$(sh_ getprop sys.boot_completed)" = 1 ]; do sleep 2; done
   for _ in $(seq 30); do [ -n "$(pending_rest)" ] && return 0; sleep 3; done
 }
+unlocked() { sh_ dumpsys trust | grep -q 'current.*deviceLocked=0'; }
+wait_unlock() {  # a phone with a PIN: wait (up to 3 minutes) for someone to unlock it
+  adb_ shell input keyevent KEYCODE_WAKEUP; adb_ shell wm dismiss-keyguard >/dev/null 2>&1
+  unlocked && return 0
+  echo ">> Unlock the phone to go on"
+  for _ in $(seq 90); do unlocked && { sleep 1; return 0; }; sleep 2; done
+  return 1
+}
+# Samsung turns Do Not Disturb on with silent mode and did not keep NORMAL across the restart:
+# set both and check, so later rests run with sound allowed.
+normal_sound() {
+  adb_ shell cmd notification set_dnd off >/dev/null 2>&1
+  adb_ shell cmd audio set-ringer-mode NORMAL >/dev/null 2>&1
+  [ "$(sh_ settings get global mode_ringer)" = 2 ] && [ "$(sh_ settings get global zen_mode)" = 0 ] ||
+    echo "note: ringer $(sh_ settings get global mode_ringer), Do Not Disturb $(sh_ settings get global zen_mode)"
+}
 FAIL=0
 result() { echo "$1 $2"; if [ "$1" = FAIL ]; then FAIL=1; fi; return 0; }
 
 restore() {
+  adb_ shell settings put global stay_on_while_plugged_in "${STAY_ON:-0}"
   adb_ shell settings put global auto_time 1
   adb_ shell cmd connectivity airplane-mode disable >/dev/null 2>&1
   adb_ shell cmd notification set_dnd off >/dev/null 2>&1
@@ -52,6 +69,8 @@ restore() {
   adb_ shell wm density reset
 }
 trap restore EXIT
+STAY_ON=$(sh_ settings get global stay_on_while_plugged_in)
+adb_ shell settings put global stay_on_while_plugged_in 7
 
 
 echo "== device: $(sh_ getprop ro.product.model), Android $(sh_ getprop ro.build.version.release)"
@@ -63,10 +82,11 @@ else
 fi
 adb_ shell cmd connectivity airplane-mode enable
 adb_ shell settings put global auto_time 0
-adb_ shell input keyevent KEYCODE_WAKEUP; adb_ shell wm dismiss-keyguard
+wait_unlock
 
 maestro_ checklist/start.yaml || { result FAIL "could not make a plan and start the first rest"; exit 1; }
 grant
+wait_unlock
 # clearState dropped the exact-alarm grant, so the first rest's alarm may be inexact: open the app
 # once with the grant in place so it sets the alarm again as an alarm clock.
 adb_ shell monkey -p $APP -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 4
@@ -79,8 +99,15 @@ for i in 1 2 3 4 5 6 7; do
   case $i in
     1) adb_ shell cmd notification set_dnd priority >/dev/null; note=" (Do Not Disturb on)" ;;
     2) adb_ shell cmd notification set_dnd off >/dev/null; adb_ shell cmd audio set-ringer-mode SILENT >/dev/null; note=" (ringer silent)" ;;
-    3) adb_ shell cmd audio set-ringer-mode NORMAL >/dev/null
-       adb_ reboot; boot_wait; adb_ shell input keyevent KEYCODE_SLEEP
+    3) normal_sound
+       adb_ reboot; adb_ wait-for-device
+       until [ "$(sh_ getprop sys.boot_completed)" = 1 ]; do sleep 2; done; sleep 45
+       if [ -n "$(pending_rest)" ]; then
+         result PASS "item 2: after a restart, before anyone unlocks the phone, the fridge alarm is set again"
+       else
+         result FAIL "item 2: after a restart the fridge alarm is not set until the phone is unlocked"
+       fi
+       wait_unlock; boot_wait; normal_sound; adb_ shell input keyevent KEYCODE_SLEEP
        again=$(pending_rest)
        [ "$again" = "$at" ] && result PASS "item 2: after a restart the fridge alarm is set again for the same time" \
          || result FAIL "item 2: after a restart the alarm is at '${again}', was $at"
@@ -107,7 +134,7 @@ for i in 1 2 3 4 5 6 7; do
     || result FAIL "rest $i$note: alarm screen ${late} s after the end, sound $sound"
   adb_ shell input keyevent KEYCODE_WAKEUP
   maestro_ checklist/alarm-done.yaml || { result FAIL "rest $i: Done on the alarm"; break; }
-  [ $i -lt 7 ] && { maestro_ checklist/to-next-rest.yaml || { result FAIL "rest $i: Done through to the next rest"; break; }; }
+  [ $i -lt 7 ] && { wait_unlock; maestro_ checklist/to-next-rest.yaml || { result FAIL "rest $i: Done through to the next rest"; break; }; }
 done
 [ $FAIL = 0 ] && echo "== all checks passed" || echo "== some checks failed"
 exit $FAIL

@@ -33,3 +33,25 @@ Found and fixed on the way (both in this branch):
 
 Still needed for T083: the same run on a real Pixel and a real Samsung (the script takes a serial:
 `apps/mobile/e2e/device-checklist.sh <serial>`), items 3 and 4 as written, and item 6 by hand.
+
+## 2026-12-03: Samsung SM-S947B, Android 17 (real phone, PIN lock)
+
+Release build of this branch (with both fixes above), same script, the owner unlocking when asked.
+
+| Item | Result |
+|---|---|
+| 1. 7 rest alarms of one bake | Alarm screen 0 to 4 s after every rest's end. Sound on 5 of 7: the two silent ones are item 3 below |
+| 2. Restart during the fridge rest | Pass: set again before anyone unlocked the phone, for the same time; rang 4 s after the end without opening the app |
+| 3. Do Not Disturb and silent | DND priority: pass (rest 1, sound). **Silent: fail.** The alarm screen shows but no sound plays (rest 2, and rest 4, which ran still silent because Samsung had kept silent mode and DND on). The phone's Clock app rings in silent mode, so this does not meet item 3 |
+| 4. Sleeping apps | Not judged: rest 4 ran with the ringer still silent (see 3). To repeat with Samsung's own Sleeping apps setting |
+| 5. Largest font and display size | Not run on this phone (passed on the emulator) |
+| 6. TalkBack | Not run |
+| 7. Aeroplane mode, no requests | Pass: the whole run in aeroplane mode; no INTERNET permission |
+| 8. App updated during a rest | Pass: set again for the same time; rang 0 s after the end, with sound |
+
+**Open problem (needs the owner's decision):** the alarm sound is the `rest-alarm` notification
+channel's sound. The emulator's Android plays alarm-usage notification sounds in silent mode; Samsung
+does not, while its Clock app still rings. The usual remedy is for the module to play the alarm
+itself (a short foreground service playing the alarm ringtone on the alarm stream, as clock apps
+do), which adds foreground-service permissions to the release manifest and a foreground-service
+declaration in the Play Console.
