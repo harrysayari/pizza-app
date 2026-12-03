@@ -149,7 +149,7 @@
 - [X] T031 [P] Update `CLAUDE.md`: add spec `005-too-early-reminder` to the spec list, and note `components/confirm.ts` and the `too-early` slot in the Architecture section.
 - [X] T032 [P] Correct the stale Notes in `specs/005-too-early-reminder/checklists/requirements.md`: the note now also shows in the wizard, and the reminder state is saved.
 - [X] T033 Run the full check: `npm run lint && npm test && npm run build` (the JS budget stays under 50 KB) and `E2E_PORT=4396 npx playwright test`. Fix any existing spec broken by the new note or the confirm dialog. Those are likely specs that plan a bake six days ahead and then tap Start step-by-step, such as `steps.spec.ts`, `resume.spec.ts`, `scroll-top.spec.ts`, `alert.spec.ts` and `notify.spec.ts`: they need to click "Start anyway", or use a fake clock within 30 hr 23 min.
-- [ ] T034 Walk through `specs/005-too-early-reminder/quickstart.md` scenarios 1 to 11 in `npm run preview` on a phone-width window.
+- [x] T034 Walk through `specs/005-too-early-reminder/quickstart.md` scenarios 1 to 11 in `npm run preview` on a phone-width window. *2026-12-03: Chromium at 390 px (Pixel 7), fake clock Sun 15 Nov 10:00, build 0e801df. Scenarios 1 to 9 walked by hand with screenshots, with spec 009's times (come back Friday 1:37 pm, about 30 hours; the .ics event at Fri 1:37 pm with two alerts). 10 and 11 by `too-early.spec.ts` (US3 within reach, US2 file refused); full e2e 300 passed, 38 skipped.*
 
 ---
 
