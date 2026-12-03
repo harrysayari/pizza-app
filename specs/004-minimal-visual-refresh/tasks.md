@@ -119,7 +119,7 @@ description: "Task list for the Minimal Visual Refresh (design system v2)"
 - [X] T036 Check the budget: `npm run build` keeps gzipped JavaScript within 3 KB of the T001 baseline and under 50 KB (FR-017, SC-004)
 - [X] T037 Update `CLAUDE.md` (Tile, icons, `decor`, v2 tokens, the emoji rule) and `specs/001-pizza-dough-planner/checklists/coverage.md` and `quickstart.md` for FR-002 (number tiles replace the stepper)
 - [X] T038 Run the whole of `quickstart.md` for this feature (scenarios 1 to 16)
-- [ ] T039 Owner's real-device checks V1 to V3 from `quickstart.md` on one iPhone and one Android phone (the owner's phones; deploy only after the owner asks) *2026-12-03, iPhone 16e simulator and Android emulator: V3 passes (emoji fine on both). V1: tiles fine, but on iPhone the selected tile's tick covers the end of "Tomorrow" when the tile has a second line ("Too soon"); left for the owner to decide. V2 no longer applies (light theme only).*
+- [ ] T039 Owner's real-device checks V1 to V3 from `quickstart.md` on one iPhone and one Android phone (the owner's phones; deploy only after the owner asks) *2026-12-03, iPhone 16e simulator and Android emulator: V3 passes (emoji fine on both). V1: tiles fine, but on iPhone the selected tile's tick covers the end of "Tomorrow" when the tile has a second line ("Too soon"); fixed (owner's choice: room under the tick; day tiles with a second line start their label below it, `design-v2.spec.ts` V1). V2 no longer applies (light theme only).*
 - [X] T040 Run `/speckit-analyze` for features 003 and 004 together and resolve findings above LOW before the final deploy (done together with 003 T042 on 2026-11-17)
 
 ---

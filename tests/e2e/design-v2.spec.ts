@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations, expectTapTargets, expectTextSizes, useFakeClock } from './helpers';
-import { NOW, answerWizard, nextButton, tile } from './steps-helpers';
+import { NOW, answerWizard, goToWhen, nextButton, tile } from './steps-helpers';
 
 // Feature 004 T020: the minimalist planning slides (FR-002, FR-003, FR-005 to FR-008, SC-001).
 async function open(page: Page, width = 360, height = 640): Promise<void> {
@@ -187,4 +187,22 @@ test('time-of-day icons use their token colours and sit next to their words', as
     // The tile's own words name the choice, so the icon is never the only carrier of meaning.
     expect((await svg.locator('xpath=ancestor::label[1]').innerText()).trim().length).toBeGreaterThan(0);
   }
+});
+
+// Found on the iPhone simulator (spec 004 T039, V1): late in the evening "Tomorrow" is chosen and says
+// "Too soon", which puts its label at the top of the tile, where the tick covered "Tomorro|w".
+test('V1: the tick never covers a day tile\'s label, even with "Too soon" under it', async ({ page }) => {
+  await useFakeClock(page, '2026-11-19T21:55:00');
+  await page.goto('/');
+  await goToWhen(page);
+  await tile(page, 'Tomorrow').click();
+  const face = page.locator('.tiles-row .tile-face').filter({ hasText: 'Tomorrow' });
+  await expect(face.locator('.tile-sub')).toHaveText('Too soon');
+  const label = await face.locator('.tile-main').boundingBox();
+  const check = await face.locator('.tile-check').boundingBox();
+  expect(label && check).toBeTruthy();
+  const overlaps =
+    label!.x < check!.x + check!.width && check!.x < label!.x + label!.width &&
+    label!.y < check!.y + check!.height && check!.y < label!.y + label!.height;
+  expect(overlaps).toBe(false);
 });
