@@ -1,9 +1,12 @@
 package au.com.designandinspire.doughplanner.alarm
 
+import android.app.ActivityManager
+import android.app.KeyguardManager
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.Ringtone
 import android.media.RingtoneManager
+import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 
@@ -17,8 +20,28 @@ object InAppRinger {
   val isRinging: Boolean
     @Synchronized get() = ringtone != null || vibrator != null
 
+  /**
+   * Whether the cook can see the app: its process in the foreground, the screen on and not locked.
+   * The step screen's ticker keeps running for a while after Home and lock; without this it would
+   * start a ring Android mutes in the background and quiet the phone's alarm (found in the spec 008
+   * T083 rehearsal). Replaceable in tests.
+   */
+  @Volatile
+  var onScreen: (Context) -> Boolean = ::appOnScreen
+
+  private fun appOnScreen(context: Context): Boolean {
+    val info = ActivityManager.RunningAppProcessInfo()
+    ActivityManager.getMyMemoryState(info)
+    val power = context.getSystemService(PowerManager::class.java)
+    val keyguard = context.getSystemService(KeyguardManager::class.java)
+    return info.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND &&
+      power?.isInteractive != false && keyguard?.isKeyguardLocked != true
+  }
+
+  /** FR-025: rings in the app only while it is on screen; otherwise the phone's alarm rings. */
   @Synchronized
   fun start(context: Context) {
+    if (!onScreen(context)) return
     stop()
     RingCycle(context).silence()
     WorkTimer(context).silence() // spec 010: one ring at a time

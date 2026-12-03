@@ -42,6 +42,7 @@ class WorkTimerTest {
   private lateinit var context: Context
   private lateinit var store: Store
   private lateinit var work: WorkTimerStore
+  private val defaultOnScreen = InAppRinger.onScreen
   private val start = 1_795_000_000_000L
   private val endAt = start + 15 * MINUTE
   private var now = start
@@ -70,6 +71,7 @@ class WorkTimerTest {
   fun tearDown() {
     DoughClock.reset()
     InAppRinger.stop()
+    InAppRinger.onScreen = defaultOnScreen
     ShadowAlarmManager.setCanScheduleExactAlarms(true)
   }
 
@@ -206,6 +208,7 @@ class WorkTimerTest {
 
   @Test
   fun staysQuietWhileTheAppRingsOnScreen() {
+    InAppRinger.onScreen = { true }
     timer().schedule(mixTimer(start))
     InAppRinger.start(context)
     now = endAt
@@ -217,10 +220,34 @@ class WorkTimerTest {
 
   @Test
   fun ringingInTheAppQuietsTheAlarmThatRangFirst() {
+    InAppRinger.onScreen = { true }
     ringIt()
     InAppRinger.start(context)
     assertNull(alarm)
     assertTrue(context.alarmTimes(WorkTimer.ACTION_STEP).isEmpty())
+  }
+
+  // FR-025 is "on screen": the step screen's ticker can still run after Home and lock.
+  @Test
+  fun anInAppRingAskedForOffScreenIsIgnoredAndTheAlarmStillRings() {
+    InAppRinger.onScreen = { false }
+    timer().schedule(mixTimer(start))
+    now = endAt
+    InAppRinger.start(context)
+    assertFalse(InAppRinger.isRinging)
+    context.fireWork(WorkTimer.ACTION_ALARM)
+    assertEquals(Channels.ALARM, alarm!!.channelId)
+    assertTrue(alarm!!.insistent())
+    assertNotNull(alarm!!.fullScreenIntent)
+  }
+
+  @Test
+  fun anInAppRingAskedForOffScreenLeavesTheRingingAlarmAlone() {
+    ringIt()
+    InAppRinger.onScreen = { false }
+    InAppRinger.start(context)
+    assertTrue(alarm!!.insistent())
+    assertFalse(context.alarmTimes(WorkTimer.ACTION_STEP).isEmpty())
   }
 
   @Test
