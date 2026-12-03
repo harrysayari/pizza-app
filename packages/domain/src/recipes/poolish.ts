@@ -1,6 +1,8 @@
 // The poolish recipe as data (spec 007). Values and wording are exactly those of
 // specs/001-pizza-dough-planner/data-model.md and design/reference/copy.md. The rest words and
 // nextText (spec 008) are those of specs/008-android-app/contracts/alarm-copy.md, approved 2026-11-30.
+// The hands-on timer words (spec 010) are specs/010-hands-on-step-timer/contracts/work-timer-copy.md
+// (draft, owner to approve).
 // Only type imports, so Node can load this file with type stripping (scripts/export-step-ids.mjs).
 
 import type { Recipe } from '../recipe';
@@ -29,6 +31,7 @@ export const POOLISH: Recipe = {
       kind: 'active',
       minutes: 3,
       uses: ['p-water', 'p-honey', 'p-yeast', 'p-flour'],
+      timer: { endText: 'Mixing time is up.', doneText: 'Tap Done when no dry flour is left.' },
     },
     {
       id: 'poolish-rest-open',
@@ -92,6 +95,7 @@ export const POOLISH: Recipe = {
       minutes: 5,
       uses: ['f-manitoba', 'f-flour'],
       nextText: 'add the flours',
+      timer: { endText: 'Time to check the flours.', doneText: 'Tap Done when both flours are in.' },
     },
     {
       id: 'final-water',
@@ -102,6 +106,7 @@ export const POOLISH: Recipe = {
       minutes: 5,
       uses: ['f-water', 'f-salt'],
       nextText: 'add the salt water slowly',
+      timer: { endText: 'Time to check the salt water.', doneText: 'Tap Done when all the salt water is mixed in.' },
     },
     {
       id: 'final-mix',
@@ -111,6 +116,7 @@ export const POOLISH: Recipe = {
       minutes: 15,
       uses: [],
       nextText: 'mix the dough',
+      timer: { endText: 'Mixing time is up.', doneText: 'Tap Done when the dough has come together.' },
     },
     {
       id: 'final-work',
@@ -120,6 +126,7 @@ export const POOLISH: Recipe = {
       minutes: 10,
       uses: [],
       nextText: 'work the dough into a ball',
+      timer: { endText: 'Working time is up.', doneText: 'Tap Done when no lumps are left.' },
     },
     {
       id: 'final-oil-rest',
@@ -143,6 +150,7 @@ export const POOLISH: Recipe = {
       minutes: 5,
       uses: [],
       nextText: 'form a smooth ball',
+      timer: { endText: 'Shaping time is up.', doneText: 'Tap Done when the ball is smooth and oiled.' },
     },
     {
       id: 'final-bulk',
@@ -166,6 +174,7 @@ export const POOLISH: Recipe = {
       uses: [],
       usesBallWeight: true,
       nextText: 'cut into balls',
+      timer: { endText: 'Cutting time is up.', doneText: 'Tap Done when every ball is cut.' },
     },
     {
       id: 'final-proof',

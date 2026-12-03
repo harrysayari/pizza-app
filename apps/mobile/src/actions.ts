@@ -1,6 +1,8 @@
 // Spec 008: the app-wide actions so far. Each one changes state through the store, and anything the
 // native module holds is cancelled first (FR-035). Story tasks add the step actions.
 import type { DoughAlarm } from '../modules/dough-alarm';
+import type { Clock } from './platform/clock';
+import { hideLater, laterOpen } from './store/actions/plan';
 import type { Persistence } from './store/persistence';
 import { freshState, type AppState, type WizardState } from './store/state';
 import type { Store } from './store/store';
@@ -24,9 +26,14 @@ export async function clearSavedData({ store, persistence, alarm }: Deps): Promi
   store.reset(freshState());
 }
 
-/** Android back (FR-004): one question or one screen back; false on the first question lets Android leave. */
-export function goBack(store: Store): boolean {
+/** Android back (FR-004): one question or one screen back; false on the first question lets Android leave.
+ * Spec 011: on the "when" question an open Later list closes first. */
+export function goBack(store: Store, clock?: Clock): boolean {
   const s = store.getState();
+  if (clock !== undefined && s.screen === 'wizard' && s.wizard.slide === 3 && laterOpen(s, clock.now())) {
+    hideLater({ store, clock });
+    return true;
+  }
   const back = backFrom(s);
   if (back === null) return false;
   store.dispatch(() => back);

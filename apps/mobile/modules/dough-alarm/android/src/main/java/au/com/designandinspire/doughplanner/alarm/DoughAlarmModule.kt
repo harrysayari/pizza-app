@@ -38,12 +38,6 @@ class ChainRecord : Record {
   @Field val ranged: Boolean = false
 }
 
-class ReminderRecord : Record {
-  @Field val id: String = ""
-  @Field val at: Double = 0.0
-  @Field val text: String = ""
-}
-
 class DoughAlarmModule : Module() {
   private val context: Context get() = requireNotNull(appContext.reactContext) { "no React context" }
 
@@ -103,14 +97,12 @@ class DoughAlarmModule : Module() {
 
     AsyncFunction("cancelRest") { AlarmScheduler(context).cancel() }
 
-    // Story 6 (T072, FR-030): the too-early reminders.
-    AsyncFunction("scheduleReminders") { items: List<ReminderRecord> ->
-      Reminders(context).schedule(items.map { Reminder(it.id, it.at.toLong(), it.text) })
-    }
+    // Spec 011: the start alarm of a too-early plan (StartAlarm.kt).
+    AsyncFunction("scheduleStartAlarm") { alarm: StartAlarmRecord -> StartAlarm(context).schedule(alarm.toRequest()) }
 
-    AsyncFunction("cancelReminders") { Reminders(context).cancel() }
+    AsyncFunction("cancelStartAlarm") { StartAlarm(context).cancel() }
 
-    // FR-035: alarm, ringing, countdown, chain, reminders and every notification of the app.
+    // FR-035: alarm, ringing, countdown, chain, hands-on timer, start alarm and every notification of the app.
     AsyncFunction("cancelAll") { AlarmScheduler(context).cancelAll() }
 
     AsyncFunction("ringInApp") { InAppRinger.start(context) }
@@ -119,6 +111,17 @@ class DoughAlarmModule : Module() {
       InAppRinger.stop()
       RingCycle(context).silence()
     }
+
+    // Spec 010: the hands-on step timer (WorkTimer.kt, contracts/work-timer-module.md).
+    AsyncFunction("scheduleWorkTimer") { timer: WorkTimerRecord ->
+      try {
+        WorkTimer(context).schedule(timer.toRequest())
+      } catch (e: AlarmError) {
+        throw CodedException(e.code, e.message, null)
+      }
+    }
+
+    AsyncFunction("cancelWorkTimer") { WorkTimer(context).cancel() }
 
     AsyncFunction("readJournal") { afterSeq: Double -> Store(context).readJournal(afterSeq.toLong()).map(::entryMap) }
 

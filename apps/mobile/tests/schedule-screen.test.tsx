@@ -128,11 +128,11 @@ it('Change choices opens the first question with the plan’s answers; ticks cle
   expect(header('What size are you making?')).toBeTruthy();
   expect(store.getState().wizard).toEqual({ slide: 1, size: 14, count: 4, day: '2026-11-21', time: 'dinner' });
 
-  // Same size and count, another time: the ticks stay.
+  // Same size and count, another meal: the ticks stay.
   await fireEvent.press(button('Next'));
   await fireEvent.press(button('Next'));
-  await fireEvent.press(screen.getByRole('radio', { name: 'Lunch, 12:30' }));
-  await fireEvent.press(button('Make my plan'));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Saturday lunch, 12:30 pm, start on Friday at 7:00 am' }));
+  await fireEvent.press(button('Make my plan without an alarm'));
   expect(store.getState().plan!.request.time).toBe('lunch');
   expect(store.getState().ticked).toEqual(['p-water']);
 
@@ -141,7 +141,7 @@ it('Change choices opens the first question with the plan’s answers; ticks cle
   await fireEvent.press(button('Next'));
   await fireEvent.press(screen.getByRole('radio', { name: '6' }));
   await fireEvent.press(button('Next'));
-  await fireEvent.press(button('Make my plan'));
+  await fireEvent.press(button('Make my plan without an alarm'));
   expect(store.getState().plan!.request.pizzas).toBe(6);
   expect(store.getState().ticked).toEqual([]);
 });

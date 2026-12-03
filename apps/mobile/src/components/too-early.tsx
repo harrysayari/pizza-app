@@ -1,70 +1,61 @@
-// Spec 008 T073 (FR-029, FR-030; specs 005, 006 and 009): the bake is further away than the longest
-// the dough can take, so starting now would over-rest it. A warning line on the "when" question, and
-// a note on the schedule that says when to come back and offers Remind me instead of the web's
-// calendar file. Copy: the web's src/ui/slots/too-early.ts and contracts/alarm-copy.md.
+// Spec 011 FR-010, FR-011 (replacing spec 008's Remind me, FR-030): on the schedule of a too-early
+// plan, directly under "Ready to bake …". With the start alarm set: when it rings, with Cancel alarm.
+// Asked for but alerts are off: the app can't ring, when to come back, Turn on alerts (and the alarm
+// is set on coming back with alerts on). Otherwise: why it is too early, the suggested start and
+// Set an alarm. Copy: contracts/meal-copy.md (draft).
+import { formatDayWords } from '@pizza/domain/alarm-copy';
 import { planPrepMinutes } from '@pizza/domain/earliest';
-import type { Plan } from '@pizza/domain/schedule';
+import { formatClock, type Plan } from '@pizza/domain/schedule';
 import type { Instant } from '@pizza/domain/time';
-import { useEffect, useState } from 'react';
-import { AppState as PhoneApp, StyleSheet, Text, View } from 'react-native';
-import { comeBackText, remindMe, reminderSet, tooEarlyStart, turnOnAlerts, type AskForAlerts } from '../store/actions/reminder';
+import { useEffect } from 'react';
+import { AppState as PhoneApp } from 'react-native';
+import { cancelStartAlarm, setStartAlarm, startAlarmFor, tooEarlyStart, type AskForAlerts } from '../store/actions/start-alarm';
 import type { StepDeps } from '../store/actions/steps';
 import { useAppState } from '../store/store';
-import { colors, radius, spacing, type } from '../theme/tokens';
 import { Banner } from './banner';
-import { Icon } from './icons';
-
-/** Under the time tiles: one line, no button, never blocks Make my plan (spec 005 FR-003a, spec 006 FR-012). */
-export function TooEarlyLine({ at }: { at: Instant }) {
-  const text = `Too early to start now: come back on ${comeBackText(at)}.`;
-  return (
-    <View
-      testID="too-early-line"
-      accessible
-      accessibilityLabel={`Warning: ${text}`}
-      accessibilityLiveRegion="polite"
-      style={styles.line}
-    >
-      <Icon name="warning" />
-      <Text style={styles.lineText}>{text}</Text>
-    </View>
-  );
-}
+import { dayName } from './meal-words';
 
 export interface TooEarlyNoteProps {
   deps: StepDeps;
   plan: Plan;
   now: Instant;
-  /** Story 5 seam: how Remind me asks for alerts (the explanation screen, once). */
+  /** Story 5 seam: how Set an alarm asks for alerts (the explanation screen, once). */
   ask?: AskForAlerts;
 }
 
-/** On the schedule, directly under "Ready to bake …" (spec 005 FR-003, FR-005; spec 008 FR-029, FR-030). */
 export function TooEarlyNote({ deps, plan, now, ask }: TooEarlyNoteProps) {
-  const set = useAppState(deps.store, (s) => reminderSet(s, plan));
-  const [noAlerts, setNoAlerts] = useState(false);
-  const start = tooEarlyStart(plan, now);
+  const alarm = useAppState(deps.store, (s) => startAlarmFor(s, plan, now));
+  const blocked = alarm?.blocked === true;
 
-  // Back from the phone's settings with alerts on: set the reminders the cook asked for.
+  // Back from the phone's settings with alerts on: set the alarm the cook asked for.
   useEffect(() => {
-    if (!noAlerts) return;
+    if (!blocked) return;
     const sub = PhoneApp.addEventListener('change', (s) => {
-      if (s !== 'active') return;
-      void remindMe(deps, ({ alarm }) => alarm.getPermissions()).then((r) => r !== 'no-alerts' && setNoAlerts(false));
+      if (s === 'active') void setStartAlarm(deps, ({ alarm: a }) => a.getPermissions());
     });
     return () => sub.remove();
-  }, [noAlerts, deps]);
+  }, [blocked, deps]);
 
+  const start = alarm?.at ?? tooEarlyStart(plan, now);
   if (start === null) return null;
-  const when = comeBackText(start);
+  const clock = formatClock(start);
 
-  if (set) return <Banner variant="ok" title="Reminder set" body={`Come back on ${when} to start your dough.`} />;
-  if (noAlerts) {
+  if (alarm !== null && !blocked) {
+    return (
+      <Banner
+        variant="ok"
+        title={`Start alarm set for ${dayName(start, now)} at ${clock}`}
+        body={`It rings even with your phone locked. Open it to begin: ${plan.recipe.steps[0]!.title}.`}
+        action={{ label: 'Cancel alarm', onPress: () => void cancelStartAlarm(deps) }}
+      />
+    );
+  }
+  if (alarm !== null && blocked) {
     return (
       <Banner
         title="Too early to start"
-        body={`The app can't remind you without alerts. Come back on ${when}.`}
-        action={{ label: 'Turn on alerts', onPress: () => void turnOnAlerts(deps) }}
+        body={`The app can't ring without alerts. Come back ${formatDayWords(start, now)} at ${clock} to start.`}
+        action={{ label: 'Turn on alerts', onPress: () => void deps.alarm.openNotificationSettings() }}
       />
     );
   }
@@ -72,23 +63,8 @@ export function TooEarlyNote({ deps, plan, now, ask }: TooEarlyNoteProps) {
   return (
     <Banner
       title="Too early to start"
-      body={`This dough takes about ${hours} hours, so starting now would leave it resting too long. Come back on ${when} to start. Do you want a reminder?`}
-      action={{
-        label: 'Remind me',
-        onPress: () => void remindMe(deps, ask).then((r) => setNoAlerts(r === 'no-alerts')),
-      }}
+      body={`This dough takes about ${hours} hours, so starting now would leave it resting too long. Start ${formatDayWords(start, now)} at ${clock}.`}
+      action={{ label: `Set an alarm for ${clock}`, onPress: () => void setStartAlarm(deps, ask) }}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  line: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.space2,
-    padding: spacing.space3,
-    borderRadius: radius.radiusMd,
-    backgroundColor: colors.semolinaSoft,
-  },
-  lineText: { ...type.body, flex: 1, color: colors.semolinaText },
-});

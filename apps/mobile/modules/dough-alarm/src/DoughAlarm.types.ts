@@ -46,10 +46,32 @@ export type JournalEntry =
   | { seq: number; type: 'rang'; stepId: string; at: Instant }
   | { seq: number; type: 'missed'; stepId: string; at: Instant };
 
-export interface ReminderItem {
-  id: string;
+/** Spec 010 contracts/work-timer-module.md: a hands-on step's optional timer (the engine's workTimerAlarm). */
+export interface WorkTimerAlarm {
+  stepId: string;
+  startedAt: Instant;
+  endAt: Instant;
+  /** Alarm first line, e.g. "Mixing time is up." */
+  title: string;
+  /** "Tap Done when the dough has come together." */
+  body: string;
+  /** The countdown notification's title: the step's title, e.g. "Mix the dough". */
+  countdownText: string;
+  /** Its text: "Timer for 15 minutes." */
+  countdownBody: string;
+}
+
+/** Spec 011 contracts/start-alarm-module.md: the alarm at the suggested start time. */
+export interface StartAlarm {
   at: Instant;
-  text: string;
+  /** "Time to start your pizza dough." */
+  title: string;
+  /** "Open to begin: Mix the poolish." */
+  body: string;
+  /** 30 minutes before `at`; absent when that is not in the future. */
+  headsUpAt?: Instant;
+  /** "Pizza dough: start in 30 minutes." */
+  headsUpText?: string;
 }
 
 export interface DoughAlarm {
@@ -69,12 +91,17 @@ export interface DoughAlarm {
   ringInApp(): Promise<void>;
   stopRing(): Promise<void>;
 
-  // Too-early reminders (FR-030)
-  scheduleReminders(items: ReminderItem[]): Promise<void>;
-  cancelReminders(): Promise<void>;
+
+  // Spec 011: the start alarm for a too-early plan (replaces the reminders above for the app)
+  scheduleStartAlarm(alarm: StartAlarm): Promise<void>;
+  cancelStartAlarm(): Promise<void>;
 
   // New plan / Clear saved data (FR-035)
   cancelAll(): Promise<void>;
+
+  // Spec 010: the hands-on step timer (replaces any previous one; cancel clears alarm, ring and countdown)
+  scheduleWorkTimer(timer: WorkTimerAlarm): Promise<void>;
+  cancelWorkTimer(): Promise<void>;
 
   // What happened while the app was closed (research R7)
   readJournal(afterSeq: number): Promise<JournalEntry[]>;

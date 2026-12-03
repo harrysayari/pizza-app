@@ -178,16 +178,28 @@ describe('the wizard', () => {
     expect(headers()).toContain('How many pizzas?');
   });
 
-  it('when, with a day and time chosen, too soon', async () => {
-    await show({ ...freshState(), wizard: { slide: 3, day: '2026-11-20', time: 'lunch' } });
+  it('when (spec 011): the meal list with a meal that fits chosen, and its card', async () => {
+    await show({ ...freshState(), wizard: { slide: 3, day: '2026-11-20', time: 'dinner' } });
     expectClean();
-    expect(screen.getByRole('radio', { name: /^Lunch/ }).props.accessibilityState).toMatchObject({ checked: true });
+    expect(screen.getByRole('radio', { name: 'Tomorrow dinner, 7:30 pm, start now' }).props.accessibilityState).toMatchObject({
+      checked: true,
+    });
+    expect(screen.getByTestId('meal-card').props.accessibilityLiveRegion).toBe('polite');
   });
 
-  it('when, too early (the warning line)', async () => {
-    await show({ ...freshState(), wizard: { slide: 3, day: '2026-11-25', time: 'dinner' } });
-    expect(screen.getByTestId('too-early-line')).toBeTruthy();
+  it('when (spec 011): Later open with a too-early meal chosen, and its card with two buttons', async () => {
+    await show({ ...freshState(), wizard: { slide: 3, day: '2026-11-24', time: 'dinner', later: true } });
+    expect(screen.getByRole('button', { name: 'Set an alarm for 1:37 pm' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Fewer days' })).toBeTruthy();
     expectClean();
+  });
+
+  it('when (spec 011): a new meal’s card is announced', async () => {
+    await show({ ...freshState(), wizard: { slide: 3 } });
+    await fireEvent.press(screen.getByRole('radio', { name: 'Tomorrow dinner, 7:30 pm, start now' }));
+    announce.mockClear();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Saturday lunch, 12:30 pm, start tomorrow at 7:00 am' }));
+    expect(announce).toHaveBeenCalledWith("Start tomorrow at 7:00 am. That's in 11 hours 20 minutes. Starting now would leave the dough resting too long.");
   });
 
   it('announces each new question', async () => {
@@ -208,10 +220,10 @@ describe('the schedule', () => {
     expect(headers()).toEqual(expect.arrayContaining(['Your schedule', 'Ingredients', 'Your steps']));
   });
 
-  it('too early, with Remind me and the start-anyway question open', async () => {
+  it('too early, with Set an alarm and the start-anyway question open', async () => {
     const far: Request = { ...SAT_DINNER, day: '2026-11-25' };
     await show(withPlan({ screen: 'schedule' }, far));
-    expect(screen.getByRole('button', { name: 'Remind me' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Set an alarm for 1:37 pm' })).toBeTruthy();
     expectClean();
     await fireEvent.press(screen.getByRole('button', { name: 'Start step-by-step' }));
     expect(screen.getByRole('header', { name: 'It is too early to start. Start anyway?' })).toBeTruthy();
@@ -374,6 +386,7 @@ describe('large text', () => {
   // any fixed height above a Text). Everything else uses minHeight and grows with its words.
   const FIXED_HEIGHT: Record<string, number> = {
     [join('components', 'icons.tsx')]: 2, // the drawn icon and the size question's pizza: SVG only
+    [join('components', 'meal-tile.tsx')]: 1, // the chosen meal's tick badge: holds the tick icon
     [join('components', 'progress-dots.tsx')]: 1, // a part dot: holds the tick icon
     [join('components', 'tile.tsx')]: 1, // the chosen tile's tick badge: holds the tick icon
     [join('components', 'wizard-progress.tsx')]: 2, // the dough-ball dots: empty, hidden from TalkBack
@@ -387,5 +400,27 @@ describe('large text', () => {
       if (n > 0) found[file] = n;
     }
     expect(found).toEqual(FIXED_HEIGHT);
+  });
+});
+
+// ---- Spec 010: a hands-on step's timer (FR-012) ----
+
+describe('the hands-on timer', () => {
+  const mix = built.steps.findIndex((s) => s.id === 'final-mix');
+
+  it('offered, running at the largest text with alerts off, then over: every state passes the audit', async () => {
+    mock.setPermissions({ notifications: 'denied', exactAlarms: false, fullScreen: false });
+    const { tick } = await show(steps({ current: mix, doneAt: {} }));
+    expectClean();
+    await fireEvent.press(screen.getByRole('button', { name: 'Set a timer for 15 minutes' }));
+    await act(async () => undefined);
+    expect(announce).toHaveBeenCalledWith('Timer set for 15 minutes.');
+    expect(screen.getByRole('timer')).toBeTruthy();
+    expect(screen.getByTestId('alert-level')).toBeTruthy();
+    expectClean();
+    await tick(15 * MIN);
+    expect(screen.getByText('Mixing time is up.')).toBeTruthy();
+    expect(announce).toHaveBeenCalledWith('Mixing time is up.');
+    expectClean();
   });
 });

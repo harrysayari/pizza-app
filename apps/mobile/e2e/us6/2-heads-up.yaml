@@ -1,0 +1,7 @@
+# Spec 011 Story 3, part 2 (clock: Thu 19 Nov 2026, 1:07 pm): the heads-up 30 minutes before.
+appId: au.com.designandinspire.doughplanner
+---
+# The runner opens the notification shade first.
+- assertVisible: "Pizza dough: start in 30 minutes\\."
+- pressKey: Back
+- pressKey: Lock

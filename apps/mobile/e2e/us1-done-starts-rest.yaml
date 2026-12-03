@@ -1,6 +1,6 @@
 # Spec 008 T037 (quickstart Story 1): Done starts the rest with its sentence and countdown; Undo
-# goes back. The plan is made through the wizard (Story 4): 14", 4 pizzas, tomorrow, Dinner, or the
-# earliest time the too-soon banner offers when tomorrow's dinner is too soon.
+# goes back. The plan is made through the wizard (Story 4): 14", 4 pizzas, and (spec 011) the first
+# meal that fits in the meal list.
 # The alarm itself is checked with `adb shell dumpsys alarm` (one alarm-clock alarm, none after Undo).
 appId: au.com.designandinspire.doughplanner
 ---
@@ -8,19 +8,7 @@ appId: au.com.designandinspire.doughplanner
     clearState: true
 - tapOn: "Next"
 - tapOn: "Next"
-- tapOn: "Tomorrow.*"
-- tapOn: "Dinner.*"
-- scrollUntilVisible:
-    element:
-      text: "Make my plan"
-    direction: DOWN
-- tapOn:
-    text: "Use .*"
-    optional: true
-- tapOn:
-    text: "Make my plan"
-    optional: true
-- assertVisible: "Your schedule"
+- runFlow: subflows/plan-first-meal.yaml
 - scrollUntilVisible:
     element:
       text: "Start step-by-step"

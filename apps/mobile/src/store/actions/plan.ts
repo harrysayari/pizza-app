@@ -2,10 +2,11 @@
 // web app's src/state/actions/plan.ts. The answers so far live in `state.wizard` and are saved with
 // the rest of the state; nothing is built until Make my plan, which uses the shared engine with
 // DEFAULT_RECIPE. All rules come from @pizza/domain; this file only moves state.
-import { TIME_CHOICES, type TimeChoiceId } from '@pizza/domain/choices';
-import { earliestReady, isTooEarly, isTooSoon, type EarliestReady } from '@pizza/domain/earliest';
+import { type TimeChoiceId } from '@pizza/domain/choices';
+import { earliestReady, type EarliestReady } from '@pizza/domain/earliest';
+import { findMeal, mealLists, type MealLists, type MealOption } from '@pizza/domain/meals';
 import { DEFAULT_RECIPE } from '@pizza/domain/recipes';
-import { buildPlan, formatClock, type Plan, type Request } from '@pizza/domain/schedule';
+import { buildPlan, formatClock, type Request } from '@pizza/domain/schedule';
 import { localDateOf, type Instant } from '@pizza/domain/time';
 import { nextSlide as slideAfter, prevSlide as slideBefore, sanitizeDraft, type Draft } from '@pizza/domain/wizard';
 import type { DoughAlarm } from '../../../modules/dough-alarm';
@@ -13,89 +14,70 @@ import type { Clock } from '../../platform/clock';
 import type { AppState, WizardState } from '../state';
 import type { Store } from '../store';
 import { explainFirst, openStepsNow } from './permissions';
-import { dropStaleReminder } from './reminder';
-import { startSteps, type StepDeps } from './steps';
+import { cancelStartAlarm } from './start-alarm';
+import type { StepDeps } from './steps';
 
 export interface PlanDeps {
   store: Store;
   clock: Clock;
-  /** With the module, making a different plan cancels the old plan's reminders (FR-030). */
+  /** With the module, making a different plan cancels the old plan's start alarm (spec 011 FR-010). */
   alarm?: DoughAlarm;
 }
 
-export interface OfferedDay {
-  /** YYYY-MM-DD */
-  value: string;
-  /** "Tomorrow" or a short weekday name. */
-  label: string;
-}
-
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
-
-/** Tomorrow plus the next six days, by weekday name. Never dates, never a date picker. */
-export function offeredDays(now: Instant): OfferedDay[] {
-  const t = new Date(now);
-  const out: OfferedDay[] = [];
-  for (let i = 1; i <= 7; i++) {
-    const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i, 12);
-    out.push({ value: localDateOf(d.getTime()), label: i === 1 ? 'Tomorrow' : WEEKDAYS[d.getDay()]! });
-  }
-  return out;
-}
-
-/** "6:00" style, no am or pm (the time tiles' second line). */
-export function timeChoiceSub(id: TimeChoiceId): string {
-  const t = TIME_CHOICES.find((c) => c.id === id)!.time;
-  const [h, m] = t.split(':') as [string, string];
-  return `${Number(h) % 12 === 0 ? 12 : Number(h) % 12}:${m}`;
-}
 
 /** "Saturday 7:30 pm" (the too-soon banner). */
 export function dayTime(instant: Instant): string {
   return `${DAY_NAMES[new Date(instant).getDay()]} ${formatClock(instant)}`;
 }
 
+/** Spec 011: the meals the "when" question offers now (engine: first three, then Later). */
+export function mealsNow(now: Instant): MealLists {
+  return mealLists(DEFAULT_RECIPE, now);
+}
+
+/** The chosen meal, when it is still offered (too soon or past the Later range: none, FR-013). */
+export function chosenMeal(state: AppState, now: Instant): MealOption | null {
+  const { day, time } = state.wizard;
+  return day === undefined || time === undefined ? null : findMeal(mealsNow(now), day, time);
+}
+
+/** The chosen meal is one of the first list's. */
+function inFirstList(state: AppState, now: Instant): boolean {
+  const { day, time } = state.wizard;
+  return mealsNow(now).first.some((m) => m.day === day && m.time.id === time);
+}
+
+/** The Later list shows: opened, or the chosen meal is in it (Back from the schedule). */
+export function laterOpen(state: AppState, now: Instant): boolean {
+  if (state.wizard.later === true) return true;
+  return chosenMeal(state, now) !== null && !inFirstList(state, now);
+}
+
+/** What the disabled Make my plan button says is missing (spec 003 FR-005). */
+export const MEAL_HINT = 'Choose a meal';
+
 function draftOf(w: WizardState): Partial<Record<keyof Draft, unknown>> {
-  return { size: w.size, pizzas: w.count, day: w.day, time: w.time };
+  return { size: w.size, pizzas: w.count };
 }
 
-function wizardOf(slide: WizardState['slide'], d: Draft): WizardState {
-  const w: WizardState = { slide, size: d.size, count: d.pizzas };
-  if (d.day !== null) w.day = d.day;
-  if (d.time !== null) w.time = d.time;
-  return w;
+function wizardOf(w: WizardState, d: Draft): WizardState {
+  const next: WizardState = { slide: w.slide, size: d.size, count: d.pizzas };
+  if (d.day !== null) next.day = d.day;
+  if (d.time !== null) next.time = d.time;
+  if (w.later === true) next.later = true;
+  return next;
 }
 
-/** The answers to show (14" and 4 by default), with a day that is no longer offered cleared (spec 003 FR-013). */
+/** The answers to show (14" and 4 by default), with a meal that is no longer offered cleared (FR-013). */
 export function currentDraft(state: AppState, now: Instant): Draft {
-  return sanitizeDraft(draftOf(state.wizard), offeredDays(now).map((d) => d.value));
+  const d = sanitizeDraft(draftOf(state.wizard), []);
+  const meal = chosenMeal(state, now);
+  return meal === null ? d : { ...d, day: meal.day, time: meal.time.id };
 }
 
 function complete(d: Draft): d is Draft & Request {
   return d.day !== null && d.time !== null;
-}
-
-/** The plan the answers would give (for the too-soon banner), or null while day or time is missing. */
-export function draftPlan(state: AppState, now: Instant): Plan | null {
-  const d = currentDraft(state, now);
-  return complete(d) ? buildPlan(DEFAULT_RECIPE, { size: d.size, pizzas: d.pizzas, day: d.day, time: d.time }, now) : null;
-}
-
-/** True when the answers are complete but leave too little time (the too-soon banner shows instead). */
-export function draftIsTooSoon(state: AppState, now: Instant): boolean {
-  const d = currentDraft(state, now);
-  if (!complete(d)) return false;
-  return isTooSoon(DEFAULT_RECIPE, now, d.day, TIME_CHOICES.find((t) => t.id === d.time)!);
-}
-
-/** Every time of day on `day` is too soon: the day tile says "Too soon". */
-export function dayIsTooSoon(day: string, now: Instant): boolean {
-  return TIME_CHOICES.every((t) => isTooSoon(DEFAULT_RECIPE, now, day, t));
-}
-
-export function timeIsTooSoon(day: string, time: TimeChoiceId, now: Instant): boolean {
-  return isTooSoon(DEFAULT_RECIPE, now, day, TIME_CHOICES.find((t) => t.id === time)!);
 }
 
 /** The earliest bake the dough can be ready for, from now. */
@@ -103,20 +85,30 @@ export function earliest(now: Instant): EarliestReady {
   return earliestReady(DEFAULT_RECIPE, now, localDateOf(now));
 }
 
-/**
- * Spec 005: when the answers give a bake further away than the longest preparation, the
- * instant to come back (the first step of the plan they would give). Null when incomplete or not too early.
- * Story 6 shows it as the too-early line on the "when" question and the note on the schedule.
- */
-export function comeBackAt(state: AppState, now: Instant): Instant | null {
-  const plan = draftPlan(state, now);
-  return plan !== null && isTooEarly(DEFAULT_RECIPE, now, plan.bakeAt) ? plan.steps[0]!.startAt : null;
-}
-
 /** Change one or more answers. Only the wizard changes; the plan is built by makePlan (spec 003 FR-006). */
 export function setAnswer({ store, clock }: PlanDeps, patch: Partial<Draft>): void {
   const now = clock.now();
-  store.dispatch((s) => ({ ...s, wizard: wizardOf(s.wizard.slide, { ...currentDraft(s, now), ...patch }) }));
+  store.dispatch((s) => ({ ...s, wizard: wizardOf(s.wizard, { ...currentDraft(s, now), ...patch }) }));
+}
+
+/** Spec 011: one tap picks a meal (a day and a meal time). */
+export function chooseMeal(deps: PlanDeps, day: string, time: TimeChoiceId): void {
+  setAnswer(deps, { day, time });
+}
+
+/** Later (spec 011 FR-003): every meal up to the end of the 5th day after today. */
+export function showLater({ store }: PlanDeps): void {
+  store.dispatch((s) => ({ ...s, wizard: { ...s.wizard, later: true } }));
+}
+
+/** Fewer days, or the phone's back action: the first list again, keeping a choice only if it is in it. */
+export function hideLater({ store, clock }: PlanDeps): void {
+  const now = clock.now();
+  store.dispatch((s) => {
+    const { later: _open, day, time, ...rest } = s.wizard;
+    const keep = inFirstList(s, now);
+    return { ...s, wizard: keep && day !== undefined && time !== undefined ? { ...rest, day, time } : rest };
+  });
 }
 
 export function nextSlide({ store }: PlanDeps): void {
@@ -129,14 +121,14 @@ export function prevSlide({ store }: PlanDeps): void {
 
 /**
  * Make my plan: build the plan from the answers with the shared engine and show the schedule. Nothing
- * happens while incomplete or too soon. Making it again (after Change choices) keeps the steps done and
+ * happens until an offered meal is chosen (a too-soon meal is never offered). Making it again (after Change choices) keeps the steps done and
  * a running rest, and clears the ticks only when the size or the count changed (spec 003 FR-022).
  */
 export function makePlan({ store, clock, alarm }: PlanDeps): void {
   const now = clock.now();
   const state = store.getState();
   const d = currentDraft(state, now);
-  if (!complete(d) || draftIsTooSoon(state, now)) return;
+  if (!complete(d)) return;
   const plan = buildPlan(DEFAULT_RECIPE, { size: d.size, pizzas: d.pizzas, day: d.day, time: d.time }, now);
   store.dispatch((s) => {
     const prev = s.plan?.request;
@@ -149,7 +141,9 @@ export function makePlan({ store, clock, alarm }: PlanDeps): void {
       wizard: { slide: 1 },
     };
   });
-  if (alarm !== undefined) void dropStaleReminder({ store, clock, alarm });
+  // Spec 011 FR-010: a plan made again (with or without changes) ends the start alarm; Set an alarm
+  // sets a new one after this.
+  if (alarm !== undefined) void cancelStartAlarm({ store, alarm });
 }
 
 /** The too-soon banner's one tap: the earliest day and time, then Make my plan (spec 001 FR-013). */
@@ -191,5 +185,7 @@ export function toggleTick({ store }: PlanDeps, id: string): void {
  * (Story 5, FR-026); the schedule asks the too-early question before a first start (Story 6).
  */
 export function openSteps(deps: StepDeps): Promise<void> {
+  // Spec 011: starting by hand means the start alarm is no longer needed.
+  if (deps.store.getState().progress === undefined) void cancelStartAlarm(deps);
   return explainFirst(deps, () => openStepsNow(deps));
 }

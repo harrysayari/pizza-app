@@ -9,6 +9,7 @@ import type { ChainedRest, DoughAlarm, RestAlarm } from '../../../modules/dough-
 import type { Clock } from '../../platform/clock';
 import { planOf, type AppState, type Progress, type Running } from '../state';
 import type { Store } from '../store';
+import { cancelWorkTimerOf } from './work-timer';
 
 export interface StepDeps {
   store: Store;
@@ -70,6 +71,7 @@ async function open(deps: StepDeps, plan: Plan, progress: Progress, index: numbe
 }
 
 async function stopRunning(deps: StepDeps, progress: Progress): Promise<void> {
+  await cancelWorkTimerOf(deps.alarm, progress.workTimer); // spec 010 FR-008, FR-010
   if (progress.running === undefined) return;
   if (progress.running.rangAt !== undefined) await deps.alarm.stopRing();
   await deps.alarm.cancelRest();

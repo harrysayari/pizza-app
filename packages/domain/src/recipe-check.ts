@@ -3,6 +3,7 @@
 
 import { PIZZA_SIZES } from './choices';
 import type { Recipe } from './recipe';
+import { offersWorkTimer } from './work-timer';
 
 /** One plain message per problem; an empty list when the recipe is consistent. */
 export function checkRecipe(recipe: Recipe): string[] {
@@ -44,6 +45,16 @@ export function checkRecipe(recipe: Recipe): string[] {
       }
     }
     if (i > 0 && !s.nextText?.trim()) problems.push(`step "${s.id}" has no nextText`);
+    // Spec 010 data-model.md §1.1: timer words exactly where a timer is offered.
+    if (offersWorkTimer(s)) {
+      if (s.timer === undefined) problems.push(`hands-on step "${s.id}" offers a timer but has no timer words`);
+      else {
+        if (!s.timer.endText.trim()) problems.push(`hands-on step "${s.id}" has an empty timer endText`);
+        if (!s.timer.doneText.trim()) problems.push(`hands-on step "${s.id}" has an empty timer doneText`);
+      }
+    } else if (s.timer !== undefined) {
+      problems.push(`step "${s.id}" offers no timer but has timer words`);
+    }
   });
 
   if (recipe.longRest !== null) {

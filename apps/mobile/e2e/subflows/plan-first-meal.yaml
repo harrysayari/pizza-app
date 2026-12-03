@@ -1,0 +1,31 @@
+# Spec 011: on the "when" question, the first meal that fits ("…, start now"), or the first meal
+# when none in the first list fits at this hour, then its card's Make my plan (or Make my plan
+# without an alarm). Replaces spec 008's "Tomorrow, Dinner, or the too-soon banner's Use …".
+appId: au.com.designandinspire.doughplanner
+---
+- assertVisible: "When do you want to eat?"
+- runFlow:
+    when:
+      visible: ".*, start now"
+    commands:
+      - tapOn:
+          text: ".*, start now"
+          index: 0
+- runFlow:
+    when:
+      notVisible: ".*, start now"
+    commands:
+      - tapOn:
+          text: ".*, start .* at .*"
+          index: 0
+- scrollUntilVisible:
+    element:
+      text: "Make my plan.*"
+    direction: DOWN
+- tapOn:
+    text: "Make my plan"
+    optional: true
+- tapOn:
+    text: "Make my plan without an alarm"
+    optional: true
+- assertVisible: "Your schedule"

@@ -1,0 +1,31 @@
+# Spec 010 Story 1, part 1: walk to Mix the dough (Rest is over early on each rest), see the offer,
+# set the 15-minute timer, then swipe the app away and lock the phone.
+appId: au.com.designandinspire.doughplanner
+---
+- runFlow: ../subflows/start-first-rest.yaml
+# Story 2: no rest offers a timer; each starts by itself.
+- assertNotVisible: "Set a timer for .*"
+- tapOn: "Rest is over early"
+- assertVisible: "Seal it and rest"
+- tapOn: "Rest is over early"
+- assertVisible: "Into the fridge"
+- tapOn: "Rest is over early"
+- assertVisible: "Poolish out of the fridge"
+- tapOn: "Rest is over early"
+- assertVisible: "Add the flours"
+- assertVisible: "Set a timer for 5 minutes"
+- tapOn: "Done"
+- assertVisible: "Add the salt water slowly"
+- tapOn: "Done"
+- assertVisible: "Mix the dough"
+# Scenario 1: one button naming the length; nothing counts down.
+- assertVisible: "Set a timer for 15 minutes"
+- assertNotVisible: "Stop timer"
+# Scenario 2: the tap starts the countdown and the button becomes Stop timer.
+- tapOn: "Set a timer for 15 minutes"
+- assertVisible: "I'll ring you in 15 minutes, at .*"
+- assertVisible: "1[45]:\\d\\d"
+- assertVisible: "Stop timer"
+- pressKey: Home
+- killApp
+- pressKey: Lock

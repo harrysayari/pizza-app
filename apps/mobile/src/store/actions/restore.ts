@@ -7,8 +7,8 @@
 //   ended (the engine's ringTimes: 9 minutes) it is shown as missed: rung at its alarm time, with how
 //   long ago it ended and what is next (the steps screen, missedTitle). Before that, the steps screen
 //   rings it in the app as if it had ended on screen (FR-025).
-// Reminders are set again on open by Story 6 (actions/reminder.ts); the boot receiver sets them after
-// a restart or update.
+// A start alarm still ahead is set again on open too (spec 011, actions/start-alarm.ts); the boot
+// receiver sets it after a restart or update.
 //
 // Change choices while a rest runs (spec 003 FR-022 keeps a running rest): the running rest keeps its
 // alarm time, which the cook was told, and the alarm's chain is set again from the new plan, so a Done
@@ -17,12 +17,16 @@ import { ringTimes } from '@pizza/domain/alarm-timing';
 import { planOf } from '../state';
 import { drainJournal } from './journal';
 import { makePlan } from './plan';
+import { resetStartAlarm, setStartAlarm, type AskForAlerts, type SetResult } from './start-alarm';
 import { restAlarmFor, type StepDeps } from './steps';
+import { resetWorkTimer } from './work-timer';
 
 /** On app start: the journal first, then the running rest's alarm (FR-033, FR-034). */
 export async function restoreOnOpen(deps: StepDeps): Promise<void> {
   await drainJournal(deps);
   await resetRunningRest(deps);
+  await resetWorkTimer(deps); // spec 010 Story 3
+  await resetStartAlarm(deps);
 }
 
 /** The running rest's alarm set again while it is ahead; shown as missed once its ring would have ended. */
@@ -51,4 +55,16 @@ export async function remakePlan(deps: StepDeps, make: (deps: StepDeps) => void 
   const before = deps.store.getState().plan;
   make(deps);
   if (deps.store.getState().plan !== before) await resetRunningRest(deps);
+}
+
+/**
+ * Spec 011 Set an alarm (FR-008): Make my plan, then the start alarm for it. The plan is made even
+ * when alerts are off (FR-011); the result says whether the alarm was set.
+ */
+export async function remakePlanWithAlarm(deps: StepDeps, ask?: AskForAlerts): Promise<SetResult | null> {
+  const before = deps.store.getState().plan;
+  makePlan(deps);
+  if (deps.store.getState().plan === before) return null;
+  await resetRunningRest(deps);
+  return setStartAlarm(deps, ask);
 }

@@ -46,8 +46,31 @@ const roundTrip = (s: AppState, now = NOW): AppState => parseState(JSON.stringif
 
 describe('parseState', () => {
   it('round-trips a full state', () => {
-    const s = stateWithPlan({ reminder: { planId: 'p1', at: [NOW, NOW + 30 * MIN] }, permissionsExplained: true, journalSeq: 7 });
+    const s = stateWithPlan({ startAlarm: { planId: 'p1', at: NOW + 30 * MIN }, permissionsExplained: true, journalSeq: 7 });
     expect(roundTrip(s)).toEqual(s);
+    const blocked = stateWithPlan({ startAlarm: { planId: 'p1', at: NOW + 30 * MIN, blocked: true } });
+    expect(roundTrip(blocked)).toEqual(blocked);
+  });
+
+  // Spec 011 FR-013, research R5: state saved before the meal list still loads.
+  it('keeps a saved wizard day and time (the chosen meal) and the Later list when open', () => {
+    const wizard = { slide: 3 as const, size: 16 as const, count: 6, day: '2026-11-17', time: 'early' as const };
+    expect(roundTrip({ ...freshState(), wizard }).wizard).toEqual(wizard);
+    expect(roundTrip({ ...freshState(), wizard: { ...wizard, later: true } }).wizard).toEqual({ ...wizard, later: true });
+    const raw = JSON.stringify({ ...freshState(), wizard: { ...wizard, later: 'yes' } });
+    expect(parseState(raw, NOW).wizard).toEqual(wizard);
+  });
+
+  it('drops spec 008’s saved Remind me reminder', () => {
+    const raw = JSON.stringify({ ...stateWithPlan(), reminder: { planId: 'p1', at: [NOW, NOW + 30 * MIN] } });
+    expect(parseState(raw, NOW)).toEqual(stateWithPlan());
+  });
+
+  it('drops a start alarm that is not well formed', () => {
+    for (const startAlarm of [{ planId: 1, at: NOW }, { planId: 'p1' }, { planId: 'p1', at: 'soon' }, 'p1']) {
+      const raw = JSON.stringify({ ...stateWithPlan(), startAlarm });
+      expect(parseState(raw, NOW).startAlarm).toBeUndefined();
+    }
   });
 
   it('starts fresh with nothing saved, bad JSON or an unknown version', () => {
@@ -65,12 +88,12 @@ describe('parseState', () => {
     expect(planOf(back, NOW)!.recipe).toBe(POOLISH);
   });
 
-  it('drops a plan whose recipe is unknown, with its progress and reminder', () => {
-    const s = stateWithPlan({ reminder: { planId: 'p1', at: [NOW, NOW] } });
+  it('drops a plan whose recipe is unknown, with its progress and start alarm', () => {
+    const s = stateWithPlan({ startAlarm: { planId: 'p1', at: NOW } });
     const back = roundTrip({ ...s, plan: { ...s.plan!, recipe: 'sourdough' } });
     expect(back.plan).toBeUndefined();
     expect(back.progress).toBeUndefined();
-    expect(back.reminder).toBeUndefined();
+    expect(back.startAlarm).toBeUndefined();
     expect(back.screen).toBe('wizard');
   });
 

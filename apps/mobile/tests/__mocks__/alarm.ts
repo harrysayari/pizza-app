@@ -58,9 +58,11 @@ export const alarm = {
   cancelRest: record('cancelRest', () => undefined),
   ringInApp: record('ringInApp', () => undefined),
   stopRing: record('stopRing', () => undefined),
-  scheduleReminders: record('scheduleReminders', () => undefined),
-  cancelReminders: record('cancelReminders', () => undefined),
+  scheduleStartAlarm: record('scheduleStartAlarm', () => undefined),
+  cancelStartAlarm: record('cancelStartAlarm', () => undefined),
   cancelAll: record('cancelAll', () => undefined),
+  scheduleWorkTimer: record('scheduleWorkTimer', () => undefined), // spec 010
+  cancelWorkTimer: record('cancelWorkTimer', () => undefined),
   readJournal: (...args: unknown[]) => {
     calls.push({ method: 'readJournal', args });
     return Promise.resolve(journal.filter((e) => e.seq > (args[0] as number)));

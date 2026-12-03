@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlarmManager
 
 // Spec 008 T075 (FR-033, FR-034, research R8, contracts/alarm-module.md guarantee 5): after the
-// phone restarts, the app is updated or the clock is set, the stored rest and reminders are set
+// phone restarts, the app is updated or the clock is set, the stored rest is set
 // again for the same time without the app; a rest that ended while the phone was off posts the
 // missed notification at once and journals `missed`.
 @RunWith(RobolectricTestRunner::class)
@@ -179,24 +179,6 @@ class BootReceiverTest {
     assertTrue(context.alarmManager().scheduledAlarms.isEmpty())
     assertNull(alarm)
     assertNull(countdown)
-  }
-
-  @Test
-  fun remindersStillDueAreSetAgainAndPastOnesAreDropped() {
-    store.reminders = listOf(
-      Reminder("start-soon", start + 2 * HOUR, "Pizza dough: start in 30 minutes."),
-      Reminder("start-now", start + 2 * HOUR + 30 * MINUTE, "Time to start your pizza dough."),
-    )
-    reboot()
-    now = start + 2 * HOUR + 10 * MINUTE
-
-    receive(Intent.ACTION_BOOT_COMPLETED)
-
-    assertEquals(listOf(start + 2 * HOUR + 30 * MINUTE), context.alarmTimes(Reminders.ACTION_REMINDER))
-    val intent = context.alarmIntent(Reminders.ACTION_REMINDER)!!
-    // The text is read from the store when it fires (Reminders.fire), so only the id travels.
-    assertEquals("start-now", intent.getStringExtra(Reminders.EXTRA_ID))
-    assertNull(context.alarmIntent(AlarmReceiver.ACTION_ALARM))
   }
 
   @Test

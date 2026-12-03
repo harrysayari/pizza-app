@@ -176,7 +176,7 @@
 - [X] T040 [P] Add a test for FR-011 in `tests/e2e/design-v2.spec.ts`: each icon's computed stroke colour equals its assigned token colour, and every icon sits next to text or has an accessible name (colour never the only carrier).
 - [X] T041 [P] Mark the conflicting requirements in `specs/001-pizza-dough-planner/spec.md`, `specs/002-timer-notifications/spec.md`, `specs/004-minimal-visual-refresh/spec.md` and `specs/005-too-early-reminder/spec.md` (FR-012 "both themes") with "Superseded by spec 006" notes (constitution 2.0.0 governance: open specs must be checked). Then remove the Sync Impact Report comment from `.specify/memory/constitution.md`.
 - [X] T037 Run the full check: `npm run tokens && npm run lint && npm test && npm run build`. The gzipped JS must be ≤ 29.5 KB (SC-006). Then run `E2E_PORT=4396 npx playwright test` on both browsers and fix any remaining spec still using removed controls.
-- [ ] T038 Walk through `specs/006-kitchen-simplification/quickstart.md` scenarios 1 to 10 in `npm run preview` at 390 px, then on a real phone (dark mode on).
+- [ ] T038 Walk through `specs/006-kitchen-simplification/quickstart.md` scenarios 1 to 10 in `npm run preview` at 390 px, then on a real phone (dark mode on). *2026-12-03: preview part done: Chromium at 390 px with `colorScheme: 'dark'`, build 0e801df. Scenarios 1 to 7 and 9 walked by hand with screenshots (light page in dark mode, warning line with icon and "Warning:", about 30 hours (spec 009), 7 events each with an at-start alert, first Seal it and rest Fri 1:55 pm, "1 step until the rest", "Resting: 15 min left"); 8 and 10 by `simplified.spec.ts` and `notify.spec.ts`. Left: the real-phone pass in dark mode.*
 - [X] T039 Deploy with `npm run deploy` only when the user asks.
 
 ---

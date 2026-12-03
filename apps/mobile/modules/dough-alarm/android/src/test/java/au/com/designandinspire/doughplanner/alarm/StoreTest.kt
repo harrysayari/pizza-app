@@ -53,12 +53,9 @@ class StoreTest {
   }
 
   @Test
-  fun chainAndRemindersRoundTrip() {
+  fun chainRoundTrips() {
     store.chain = listOf(link, link.copy(stepId = "x", target = 9L, ranged = true))
     assertEquals(listOf(link, link.copy(stepId = "x", target = 9L, ranged = true)), store.chain)
-    val reminders = listOf(Reminder("start-30", 100L, "Pizza dough: start in 30 minutes."), Reminder("start", 200L, "Time to start your pizza dough."))
-    store.reminders = reminders
-    assertEquals(reminders, store.reminders)
   }
 
   @Test
@@ -90,12 +87,10 @@ class StoreTest {
   fun cancelAllClearsEverythingButTheJournal() {
     store.scheduledRest = rest
     store.chain = listOf(link)
-    store.reminders = listOf(Reminder("start", 1L, "Time to start your pizza dough."))
     store.appendJournal("missed", "poolish-fridge", 1L)
     store.cancelAll()
     assertNull(store.scheduledRest)
     assertEquals(emptyList<ChainLink>(), store.chain)
-    assertEquals(emptyList<Reminder>(), store.reminders)
     assertEquals(1, store.readJournal(0).size)
   }
 }
