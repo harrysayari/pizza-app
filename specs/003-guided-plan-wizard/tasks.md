@@ -128,7 +128,7 @@ description: "Task list for the Guided Plan Wizard"
 - [X] T038 Update `specs/001-pizza-dough-planner/checklists/coverage.md` and `quickstart.md` for FR-001 to FR-005 and FR-014 (the plan form is now the wizard; tests named), and `CLAUDE.md` (the wizard state, the saved `wizard` field, `wizard-history.ts`)
 - [X] T039 Check the budget and the suite: `npm run build` keeps gzipped JavaScript under 50 KB and within feature 004's 3 KB allowance; lint, all unit tests, all e2e tests in both browsers pass
 - [X] T040 Run the whole of `quickstart.md` for this feature (scenarios 1 to 20)
-- [ ] T041 Owner's real-device checks W1 to W3 from `quickstart.md` on one iPhone and one Android phone (the owner's phones; deploy only after the owner asks)
+- [ ] T041 Owner's real-device checks W1 to W3 from `quickstart.md` on one iPhone and one Android phone (the owner's phones; deploy only after the owner asks) *2026-12-03, iPhone 16e simulator (390 pt, the narrowest iPhone simulator): W1 passes on slides 1 and 2; W2 passes with Safari's back button (the same history step; the simulator cannot make Safari's edge swipe); W3 passes. Left: W1 at 360 px and W2 by thumb on a real phone.*
 - [X] T042 Run `/speckit-analyze` for features 003 and 004 together and resolve findings above LOW before the deploy (2026-11-17: no CRITICAL or HIGH; fixed the stale voice wording in spec 001 plan, research, quickstart and T074; added "Back to my plan" to FR-022 with unit and e2e tests; budget 28.2 KB, +1.9 KB)
 
 ---

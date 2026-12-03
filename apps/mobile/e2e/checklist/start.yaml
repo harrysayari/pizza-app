@@ -1,0 +1,7 @@
+# Spec 008 T083 rehearsal: a fresh plan, the first rest running, the app swiped away, the phone locked.
+appId: au.com.designandinspire.doughplanner
+---
+- runFlow: ../subflows/start-first-rest.yaml
+- pressKey: Home
+- killApp
+- pressKey: Lock

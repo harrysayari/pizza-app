@@ -67,8 +67,9 @@ Each item passes on both phones. Record the phone, Android version and result.
    rings within 5 seconds of its time (SC-002), with the alarm screen over the lock screen.
 2. Phone restarted during the fridge rest: the fridge alarm still rings on time without opening
    the app.
-3. Do Not Disturb on (priority, alarms allowed) and silent mode: the app's alarm rings exactly when
-   a clock-app alarm set for the same minute rings, and is silent exactly when that one is.
+3. Do Not Disturb on (priority, alarms allowed): the app's alarm rings with sound. Silent mode: the
+   alarm screen shows on time and the alarm makes no sound (owner's decision, 2026-12-03: the app
+   respects silent mode; Samsung mutes alarm-channel sounds there).
 4. Samsung: battery set to "Optimised" and the app put in "Sleeping apps": the alarm still rings
    (setAlarmClock). Note the result for the release notes either way.
 5. Largest font and display size: every screen, the alarm screen and the notifications show all

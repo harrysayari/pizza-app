@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '../components/icons';
 import { Tile } from '../components/tile';
-import { TileGrid } from '../components/tile-grid';
+import { GridSpan, TileGrid } from '../components/tile-grid';
 import { colors, radius, spacing, type } from '../theme/tokens';
 
 const FIRST_ROW = 6;
@@ -19,17 +19,20 @@ export function CountQuestion({ value, onChoose }: { value: number; onChoose: (n
     <View accessibilityRole="radiogroup" accessibilityLabel="Number of pizzas" style={styles.wrap}>
       <TileGrid columns={4}>
         {Array.from({ length: FIRST_ROW }, (_, i) => tile(i + 1))}
-        <Pressable
-          key="more"
-          accessibilityRole="button"
-          accessibilityLabel="More"
-          accessibilityState={{ expanded: open }}
-          onPress={() => setMore(!open || value > FIRST_ROW)}
-          style={({ pressed }) => [styles.more, pressed && styles.pressed]}
-        >
-          <Icon name="more" color={colors.ink} />
-          <Text style={styles.moreText}>More</Text>
-        </Pressable>
+        {/* Two columns wide (the row's last cell is otherwise empty), so "More" fits whole at the
+            largest text size (FR-040) instead of breaking as "Mo / re". */}
+        <GridSpan key="more" span={2}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="More"
+            accessibilityState={{ expanded: open }}
+            onPress={() => setMore(!open || value > FIRST_ROW)}
+            style={({ pressed }) => [styles.more, pressed && styles.pressed]}
+          >
+            <Icon name="more" color={colors.ink} />
+            <Text style={styles.moreText}>More</Text>
+          </Pressable>
+        </GridSpan>
       </TileGrid>
       {open && <TileGrid columns={4}>{Array.from({ length: MAX - FIRST_ROW }, (_, i) => tile(FIRST_ROW + 1 + i))}</TileGrid>}
     </View>

@@ -115,7 +115,7 @@ the countdown continues; restart the phone: it still rings.
 
 - [X] T023 [P] Maestro flow `apps/mobile/e2e/us10-work-timer.yaml` (plus subflow steps) and its `us10` case in `apps/mobile/e2e/run-device-flows.sh` (written, not run here)
 - [x] T024 Device checks (quickstart.md §2) on the emulator and a phone, including SC-003 (rings within 1 minute, locked, app closed) and the `us10` flow. *2026-12-03: `us10` passed on the emulator (Medium Phone, Android 36) and a Samsung SM-S947B (Android 17, PIN lock), release build of `integrate-010-011`; the alarm rang over the lock screen at its time on both. Restart (step 5) on the emulator: the boot receiver set the timer again about 30 s after boot and `WORK_TIMER_OVER` was delivered at its time. Rests offer no timer (asserted in `us10`). Flow fixes for taller screens and PIN-locked phones in `apps/mobile/e2e/`.*
-- [ ] T025 Owner review of the alarm words in contracts/work-timer-copy.md (draft). *Left for the owner.*
+- [x] T025 Owner review of the alarm words in contracts/work-timer-copy.md (draft). *Approved as drafted, 2026-12-03.*
 - [X] T026 Gates: `npm run lint`, `npm test`, `npm run mobile:test`, `npm run mobile:test:native`, `npm run build` (web budget unchanged), `npm run steps` leaves `service/src/steps.json` unchanged, `git status` clean
 
 ---

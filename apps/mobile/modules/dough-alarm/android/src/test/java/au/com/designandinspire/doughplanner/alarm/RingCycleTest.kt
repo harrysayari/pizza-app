@@ -27,6 +27,7 @@ import org.robolectric.shadows.ShadowAlarmManager
 class RingCycleTest {
   private lateinit var context: Context
   private lateinit var store: Store
+  private val defaultOnScreen = InAppRinger.onScreen
   private val start = 1_795_000_000_000L
   private val alarmAt = start + 15 * MINUTE
   private var now = start
@@ -48,10 +49,46 @@ class RingCycleTest {
   @After
   fun tearDown() {
     DoughClock.reset()
+    InAppRinger.stop()
+    InAppRinger.onScreen = defaultOnScreen
     ShadowAlarmManager.setCanScheduleExactAlarms(true)
   }
 
   private fun journalTypes() = store.readJournal(0).map { it.type }
+
+  // FR-025 is "on screen": found in the spec 008 T083 rehearsal, where the step screen's ticker,
+  // still running after Home and lock, rang in the app (muted by Android) and quieted this alarm.
+  @Test
+  fun anInAppRingAskedForOffScreenIsIgnoredSoTheRestAlarmStillRings() {
+    InAppRinger.onScreen = { false }
+    now = alarmAt
+    InAppRinger.start(context)
+    assertFalse(InAppRinger.isRinging)
+    context.fire(AlarmReceiver.ACTION_ALARM)
+    assertEquals(Channels.ALARM, alarm!!.channelId)
+    assertTrue(alarm!!.insistent())
+    assertNotNull(alarm!!.fullScreenIntent)
+  }
+
+  @Test
+  fun anInAppRingAskedForOffScreenDoesNotSilenceTheRingingRestAlarm() {
+    now = alarmAt
+    context.fire(AlarmReceiver.ACTION_ALARM)
+    InAppRinger.onScreen = { false }
+    InAppRinger.start(context)
+    assertTrue(alarm!!.insistent())
+    assertEquals(listOf(alarmAt + 2 * MINUTE), context.alarmTimes(RingCycle.ACTION_STEP))
+  }
+
+  @Test
+  fun onScreenTheAppTakesOverTheRing() {
+    InAppRinger.onScreen = { true }
+    now = alarmAt
+    context.fire(AlarmReceiver.ACTION_ALARM)
+    InAppRinger.start(context)
+    assertTrue(InAppRinger.isRinging)
+    assertNull(alarm)
+  }
 
   @Test
   fun atAlarmAtItRingsAnInsistentAlarmThatOpensTheAlarmScreen() {

@@ -1,0 +1,20 @@
+# Spec 008 T083 rehearsal: open the app (without force-stopping it, which would drop its alarms)
+# and tap Done on each hands-on step until the next rest is running, then leave and lock.
+appId: au.com.designandinspire.doughplanner
+---
+- launchApp:
+    stopApp: false
+# Wait for the step screen before deciding whether a rest is running.
+- extendedWaitUntil:
+    visible: "Rest is over early|Done"
+    timeout: 15000
+- repeat:
+    times: 6
+    while:
+      notVisible: "Rest is over early"
+    commands:
+      - tapOn: "Done"
+      - waitForAnimationToEnd
+- pressKey: Home
+- killApp
+- pressKey: Lock

@@ -1,6 +1,6 @@
 # Contract: hands-on timer copy (poolish)
 
-**Status: draft, owner to approve** (as spec 008 T019 did for the rest words). The alarm words
+**Status: approved by the owner as drafted, 2026-12-03** (as spec 008 T019 did for the rest words). The alarm words
 are recipe data (`RecipeStep.timer`, data-model.md §1.1); the screen sentences and labels are
 assembled by the engine (`work-timer.ts`). They follow spec 008 contracts/alarm-copy.md and
 `design/reference/copy.md`: short, plain, second person, one action. Durations are spoken
