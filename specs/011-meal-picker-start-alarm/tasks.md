@@ -76,7 +76,7 @@ abbreviated `…/alarm/`).
 - [X] T025 [P] Accessibility tests in `apps/mobile/tests/a11y.test.tsx`: meal tiles 48 dp and 8 dp apart, one-sentence labels, the card announced, largest font scale wraps, selection not by colour alone
 - [X] T026 Record decisions taken while building in `research.md` (R11 to R16); CLAUDE.md's spec list is left for the lead to update at merge (R16)
 - [X] T027 Gates: `npm run lint`, `npm test`, `npm run mobile:test`, `npm run mobile:test:native`, `npm run build` (budget unchanged), web e2e (`E2E_PORT=4520 npm run test:e2e`: 300 passed, 38 skipped), `git status` clean
-- [ ] T028 Device checks (SC-003: rings within a minute locked, Open shows step 1; Maestro us4 and us6 flows): left for the lead after merging
+- [x] T028 Device checks (SC-003: rings within a minute locked, Open shows step 1; Maestro us4 and us6 flows). *2026-12-03: `us4` and `us6` passed on the emulator (Android 36) and a Samsung SM-S947B (Android 17); the start alarm rang over the lock screen at 1:37 pm and Open showed Mix the poolish with no too-early question. When the phone is in use, Android shows the same alarm as a heads-up instead of full screen.*
 
 ## Dependencies
 

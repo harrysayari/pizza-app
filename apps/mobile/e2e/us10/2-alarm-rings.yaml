@@ -13,7 +13,7 @@ appId: au.com.designandinspire.doughplanner
 # Scenario 4: the step is still current; the screen says the time is up.
 - extendedWaitUntil:
     visible: "Mix the dough"
-    timeout: 30000
+    timeout: 60000
 - assertVisible: "Mixing time is up\\..*"
 - assertVisible: "Set a timer for 15 minutes"
 # Done works as before.

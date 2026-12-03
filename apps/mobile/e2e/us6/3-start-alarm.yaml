@@ -8,5 +8,8 @@ appId: au.com.designandinspire.doughplanner
 - assertVisible: "Open to begin: Mix the poolish\\."
 - assertVisible: "Stop"
 - tapOn: "Open"
-- assertVisible: "Mix the poolish"
+# A phone with a PIN asks for it first.
+- extendedWaitUntil:
+    visible: "Mix the poolish"
+    timeout: 60000
 - assertNotVisible: "It is too early to start\\. Start anyway\\?"

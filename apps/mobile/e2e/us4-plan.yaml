@@ -44,7 +44,11 @@ appId: au.com.designandinspire.doughplanner
       text: "Honey, 5\\.0 g"
     direction: DOWN
 - assertVisible: "Water, 202 g"
-- assertVisible: "00 flour, 202 g"
+# A taller phone (or larger text) puts the flour row below the fold: scroll on to it.
+- scrollUntilVisible:
+    element:
+      text: "00 flour, 202 g"
+    direction: DOWN
 # Times and the part headings.
 - scrollUntilVisible:
     element:
@@ -54,11 +58,15 @@ appId: au.com.designandinspire.doughplanner
     element:
       text: "Part 4: Rest, 3 hr.*"
     direction: DOWN
-- assertVisible: "Start step-by-step"
 - assertVisible: "Part 1: Poolish, 3 min, Mix the poolish by hand\\. Fri 1:37 pm to 1:40 pm"
 - assertVisible: "Part 2: Rest, 26 hr 15 min, .* Fri 1:40 pm to Sat 3:55 pm"
 - assertVisible: "Part 3: Make the final dough, 35 min, .* Sat 3:55 pm to 4:30 pm"
 - assertVisible: "Part 4: Rest, 3 hr, .* Sat 4:30 pm to 7:30 pm"
+# The button sits above the parts; on a taller phone it has scrolled off the top by now.
+- scrollUntilVisible:
+    element:
+      text: "Start step-by-step"
+    direction: UP
 # Parts are closed at first; opening one shows its steps with their times.
 - assertNotVisible: "Mix the poolish"
 - tapOn: "Part 1: Poolish.*"
