@@ -43,9 +43,9 @@ Release build of this branch (with both fixes above), same script, the owner unl
 | 1. 7 rest alarms of one bake | Alarm screen 0 to 4 s after every rest's end. Sound on 5 of 7: the two silent ones are item 3 below |
 | 2. Restart during the fridge rest | Pass: set again before anyone unlocked the phone, for the same time; rang 4 s after the end without opening the app |
 | 3. Do Not Disturb and silent | DND priority: pass (rest 1, sound). Silent: no sound, accepted by the owner (below). The alarm screen shows but no sound plays (rest 2, and rest 4, which ran still silent because Samsung had kept silent mode and DND on). Samsung's Clock app alarms normally ring in silent mode (not compared side by side in this run), so this does not meet item 3 |
-| 4. Sleeping apps | Not judged: rest 4 ran with the ringer still silent (see 3). To repeat with Samsung's own Sleeping apps setting |
-| 5. Largest font and display size | Not run on this phone (passed on the emulator) |
-| 6. TalkBack | Not run |
+| 4. Sleeping apps | Pass (repeated the same evening): with the app added to Samsung's Sleeping apps by the owner, a rest alarm screen showed 1 s after the end, with sound. adb cannot read Samsung's list, so this relies on the owner having added it |
+| 5. Largest font and display size | Pass: font scale 2.0 and density 608 (physical 450). Wizard, meal card, schedule, permissions explanation, step, rest and alarm screen all show every word; "More" fits whole (fix above) |
+| 6. TalkBack by touch | Pass: Google TalkBack on; the owner made a plan and did three steps by touch and reported every control named and each new step announced |
 | 7. Aeroplane mode, no requests | Pass: the whole run in aeroplane mode; no INTERNET permission |
 | 8. App updated during a rest | Pass: set again for the same time; rang 0 s after the end, with sound |
 
