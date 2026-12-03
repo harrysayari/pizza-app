@@ -1,0 +1,17 @@
+# Spec 008 T083 rehearsal: a rest alarm is on screen. Done when the next step is a rest (it starts
+# that rest); otherwise the alarm offers only Open, which opens the app on the finished rest.
+appId: au.com.designandinspire.doughplanner
+---
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 30000
+- runFlow:
+    when:
+      notVisible: "Done"
+    commands:
+      - tapOn: "Open"
+- runFlow:
+    when:
+      visible: "Done"
+    commands:
+      - tapOn: "Done"
